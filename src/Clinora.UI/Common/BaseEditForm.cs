@@ -14,7 +14,11 @@ public class BaseEditForm : XtraForm
     private readonly UiOperation _operation;
     private ExceptionPresenter? _presenter;
 
-    public BaseEditForm() => _operation = new UiOperation(this);
+    public BaseEditForm()
+    {
+        _operation = new UiOperation(this);
+        IconOptions.Icon = Branding.AppIcon;
+    }
 
     [Browsable(false)]
     public bool IsBusy => _operation.IsBusy;
@@ -22,6 +26,12 @@ public class BaseEditForm : XtraForm
     protected void Attach(ExceptionPresenter presenter) => _presenter = presenter;
 
     protected virtual Task LoadDataAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    protected override void OnLoad(EventArgs e)
+    {
+        Icons.Decorate(this);
+        base.OnLoad(e);
+    }
 
     protected override void OnShown(EventArgs e)
     {

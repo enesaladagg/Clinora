@@ -36,6 +36,13 @@ partial class MainForm
         ((System.ComponentModel.ISupportInitialize)(this.tabbedView)).BeginInit();
         this.SuspendLayout();
         this.ribbon.ExpandCollapseItem.Id = 0;
+        this.ribbon.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonControlStyle.OfficeUniversal;
+        this.ribbon.ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False;
+        this.ribbon.ShowPageHeadersMode = DevExpress.XtraBars.Ribbon.ShowPageHeadersMode.Hide;
+        this.ribbon.ShowExpandCollapseButton = DevExpress.Utils.DefaultBoolean.False;
+        this.ribbon.ShowToolbarCustomizeItem = false;
+        this.ribbon.Toolbar.ShowCustomizeItem = false;
+        this.ribbon.ToolbarLocation = DevExpress.XtraBars.Ribbon.RibbonQuickAccessToolbarLocation.Hidden;
         this.ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { this.ribbon.ExpandCollapseItem, this.btnSignOut, this.btnCloseAll, this.itemUser, this.itemAi, this.btnPassword });
         this.ribbon.MaxItemId = 6;
         this.ribbon.Name = "ribbon";

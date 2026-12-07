@@ -58,10 +58,13 @@ public partial class PrescriptionForm : BaseEditForm
 
     private void Show(RiskAssessmentResult risk)
     {
-        var lines = risk.Findings.Take(3)
+        var lines = risk.Findings
             .Select(f => $"{Captions.Of(f.Severity)}: {f.Subject} / {f.ConflictsWith}. {f.Recommendation}");
         // This screen uses the deterministic rules only; it works without any network.
-        labelRisk.Text = risk.Findings.Count == 0
+        // A scrolling box, so that no finding can be hidden by the size of the window.
+        memoRisk.BackColor = risk.Findings.Count == 0 ? Color.Empty : Color.FromArgb(255, 205, 210);
+        memoRisk.ForeColor = risk.Findings.Count == 0 ? Color.Empty : Color.FromArgb(33, 33, 33);
+        memoRisk.Text = risk.Findings.Count == 0
             ? $"Güvenlik kuralı: {risk.Summary}"
             : "Güvenlik kuralı uyarısı" + Environment.NewLine + string.Join(Environment.NewLine, lines);
         if (risk.RequiresAcknowledgement)

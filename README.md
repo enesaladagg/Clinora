@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="Clinora logosu" width="96">
+
 # Clinora
 
 Klinik Yönetimi, Tedavi Süreci Takibi ve Yapay Zeka Destek Otomasyonu.

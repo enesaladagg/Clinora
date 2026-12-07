@@ -1,4 +1,5 @@
 using Clinora.Business;
+using Clinora.UI.Common;
 using DevExpress.XtraEditors;
 using Microsoft.Extensions.Logging;
 
@@ -15,6 +16,10 @@ public partial class SplashForm : XtraForm
         _startup = startup;
         _logger = logger;
         InitializeComponent();
+        IconOptions.Icon = Branding.AppIcon;
+        labelTitle.ImageOptions.Image = Branding.CreateMark(LogicalToDeviceUnits(40));
+        labelTitle.ImageAlignToText = ImageAlignToText.LeftCenter;
+        labelTitle.IndentBetweenImageAndText = LogicalToDeviceUnits(12);
     }
 
     protected override async void OnShown(EventArgs e)

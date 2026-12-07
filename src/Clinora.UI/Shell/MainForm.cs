@@ -14,6 +14,18 @@ namespace Clinora.UI.Shell;
 
 public partial class MainForm : RibbonForm
 {
+    private static readonly Dictionary<string, string> NavigationIcons = new()
+    {
+        ["dashboard"] = "dashboard",
+        ["patients"] = "patients",
+        ["calendar"] = "calendar",
+        ["treatments"] = "clipboard",
+        ["aireports"] = "sparkle",
+        ["doctors"] = "doctor",
+        ["departments"] = "building",
+        ["staff"] = "staff",
+    };
+
     private readonly IServiceScopeFactory _scopes;
     private readonly IUserSessionContext _session;
     private readonly IAIAnalysisService _ai;
@@ -28,6 +40,10 @@ public partial class MainForm : RibbonForm
         _session = session;
         _ai = ai;
         InitializeComponent();
+        IconOptions.Icon = Branding.AppIcon;
+        btnCloseAll.ImageOptions.SvgImage = Icons.Get("tabs");
+        btnPassword.ImageOptions.SvgImage = Icons.Get("key");
+        btnSignOut.ImageOptions.SvgImage = Icons.Get("logout");
         BuildNavigation();
         ShowStatus();
 
@@ -102,6 +118,8 @@ public partial class MainForm : RibbonForm
             foreach (var module in group)
             {
                 var item = new AccordionControlElement(ElementStyle.Item) { Text = module.Title, Name = module.Key };
+                item.ImageOptions.SvgImage = Icons.Get(NavigationIcons[module.Key]);
+                item.ImageOptions.SvgImageSize = new Size(18, 18);
                 item.Click += (_, _) => OpenModule(module.Key);
                 groupElement.Elements.Add(item);
             }

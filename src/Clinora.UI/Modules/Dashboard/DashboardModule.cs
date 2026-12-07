@@ -2,11 +2,15 @@ using Clinora.Business.Services;
 using Clinora.Entities.Common;
 using Clinora.UI.Common;
 using DevExpress.Utils;
+using DevExpress.XtraGauges.Core.Base;
+using DevExpress.XtraGauges.Core.Drawing;
+using DevExpress.XtraGauges.Core.Model;
 using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGauges.Win;
 using DevExpress.XtraGauges.Win.Gauges.Circular;
+using DevExpress.XtraLayout;
 
 namespace Clinora.UI.Modules.Dashboard;
 
@@ -14,9 +18,9 @@ namespace Clinora.UI.Modules.Dashboard;
 public partial class DashboardModule : BaseModuleControl
 {
     private readonly IDashboardService _dashboard;
-    private readonly ArcScaleComponent _occupancy;
-    private readonly ArcScaleComponent _completion;
-    private readonly ArcScaleComponent _attendance;
+    private readonly Meter _occupancy;
+    private readonly Meter _completion;
+    private readonly Meter _attendance;
 
     public DashboardModule(IDashboardService dashboard, ExceptionPresenter presenter)
     {
@@ -36,6 +40,19 @@ public partial class DashboardModule : BaseModuleControl
         foreach (var item in new[] { itemGaugeOccupancy, itemGaugeCompletion, itemGaugeAttendance })
         {
             item.TextLocation = Locations.Top;
+        }
+
+        itemGaugeOccupancy.Text = "Klinik doluluk";
+        itemGaugeCompletion.Text = "Tedavi planı tamamlanma";
+        itemGaugeAttendance.Text = "Seansa katılım";
+
+        // Without a fixed height the layout cuts the second line of the cards off.
+        var cardHeight = LogicalToDeviceUnits(86);
+        foreach (var item in new[] { itemKpiPatients, itemKpiToday, itemKpiPeriod, itemKpiPlans, itemKpiNoShow })
+        {
+            item.SizeConstraintsType = SizeConstraintsType.Custom;
+            item.MaxSize = new Size(0, cardHeight);
+            item.MinSize = new Size(1, cardHeight);
         }
 
         var today = DateTime.Today;
@@ -60,12 +77,9 @@ public partial class DashboardModule : BaseModuleControl
         Fill(kpiPlans, snapshot.ActiveTherapyPlans.ToString(TurkishText.Culture), "Süren tedavi planı");
         Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Gelmeme oranı");
 
-        _occupancy.Value = snapshot.OccupancyPercent;
-        _completion.Value = snapshot.PlanCompletionPercent;
-        _attendance.Value = snapshot.SessionAttendancePercent;
-        itemGaugeOccupancy.Text = $"Klinik doluluk: %{snapshot.OccupancyPercent}";
-        itemGaugeCompletion.Text = $"Tedavi planı tamamlanma: %{snapshot.PlanCompletionPercent}";
-        itemGaugeAttendance.Text = $"Seansa katılım: %{snapshot.SessionAttendancePercent}";
+        _occupancy.Show(snapshot.OccupancyPercent);
+        _completion.Show(snapshot.PlanCompletionPercent);
+        _attendance.Show(snapshot.SessionAttendancePercent);
 
         Plot(chartDaily, "Günlük randevu sayısı", ViewType.Bar,
             snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count)));
@@ -92,16 +106,51 @@ public partial class DashboardModule : BaseModuleControl
     private static void Fill(LabelControl card, string value, string caption)
         => card.Text = $"<size=20><b>{value}</b></size><br>{caption}";
 
-    private static ArcScaleComponent Gauge(GaugeControl control)
+    /// <summary>A ring that fills with the rate and carries the number in its middle.</summary>
+    private static Meter Gauge(GaugeControl control)
     {
         var gauge = (CircularGauge)control.AddCircularGauge();
-        gauge.AddDefaultElements();
-        var scale = gauge.Scales[0];
+        var center = new PointF2D(125F, 125F);
+
+        var scale = gauge.AddScale();
+        scale.Center = center;
+        scale.RadiusX = scale.RadiusY = 100F;
+        scale.StartAngle = -225F;
+        scale.EndAngle = 45F;
         scale.MinValue = 0;
         scale.MaxValue = 100;
-        scale.MajorTickCount = 6;
-        scale.MajorTickmark.FormatString = "{0:F0}";
-        return scale;
+        scale.MajorTickCount = 2;
+        scale.MinorTickCount = 0;
+        scale.MajorTickmark.ShowText = false;
+        scale.MajorTickmark.ShowTick = false;
+
+        var ring = gauge.AddRangeBar();
+        ring.ArcScale = scale;
+        // The ring runs from this radius out to the scale radius minus EndOffset.
+        ring.StartOffset = 72F;
+        ring.EndOffset = 0F;
+        ring.RoundedCaps = true;
+        ring.ShowBackground = true;
+        ring.AppearanceRangeBar.BackgroundBrush = new SolidBrushObject(Color.FromArgb(222, 228, 235));
+        ring.AppearanceRangeBar.ContentBrush = new SolidBrushObject(Color.FromArgb(11, 95, 179));
+
+        var label = gauge.AddLabel();
+        label.Position = center;
+        label.Size = new SizeF(150F, 70F);
+        label.AppearanceText.Font = new Font("Segoe UI", 28F, FontStyle.Bold);
+        label.AppearanceText.TextBrush = new SolidBrushObject(Color.FromArgb(33, 33, 33));
+        label.ZOrder = -100;
+
+        return new Meter(scale, label);
+    }
+
+    private sealed record Meter(ArcScaleComponent Scale, DevExpress.XtraGauges.Win.Base.LabelComponent Label)
+    {
+        public void Show(int percent)
+        {
+            Scale.Value = percent;
+            Label.Text = $"%{percent}";
+        }
     }
 
     private static void Plot(ChartControl chart, string title, ViewType type, IEnumerable<(string Argument, int Value)> points)

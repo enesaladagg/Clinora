@@ -189,6 +189,13 @@ public partial class TreatmentForm : BaseEditForm
         labelProfile.Appearance.Options.UseForeColor = true;
         labelProfile.Appearance.Options.UseTextOptions = true;
         labelProfile.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
+
+        // Without a fixed height the layout keeps the strip one line tall and cuts long profiles off.
+        var height = LogicalToDeviceUnits(40);
+        itemLabelProfile.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+        itemLabelProfile.MaxSize = new Size(0, height);
+        itemLabelProfile.MinSize = new Size(1, height);
+        labelProfile.ToolTip = string.Join(Environment.NewLine, parts).Replace("<b>", string.Empty).Replace("</b>", string.Empty);
     }
 
     private void ShowSteps(TreatmentDetail detail)

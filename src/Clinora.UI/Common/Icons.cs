@@ -1,0 +1,125 @@
+using System.IO;
+using System.Text;
+using DevExpress.Utils.Svg;
+using DevExpress.XtraEditors;
+
+namespace Clinora.UI.Common;
+
+/// <summary>
+/// Line icons of the application, drawn here so that no image files are needed. Buttons get theirs
+/// by name, which keeps the designer files free of image data.
+/// </summary>
+internal static class Icons
+{
+    private const string Neutral = "#37474F";
+    private const string Accent = "#0B5FB3";
+    private const string Danger = "#C62828";
+
+    private static readonly Dictionary<string, string> Shapes = new()
+    {
+        ["dashboard"] = "M4 4h7v7H4z M13 4h7v4h-7z M13 11h7v9h-7z M4 14h7v6H4z",
+        ["patients"] = "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c0-3.5 2.7-6 6-6s6 2.500 6 6 M16 4.500a3.5 3.5 0 0 1 0 6.500 M18 14.500c2 .9 3 3 3 5.500",
+        ["calendar"] = "M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",
+        ["clipboard"] = "M8 5H5v16h14V5h-3 M8 3h8v4H8z M12 11v6 M9 14h6",
+        ["sparkle"] = "M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z",
+        ["doctor"] = "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M5 21c0-4 3-7 7-7s7 3 7 7 M12 16v4 M10 18h4",
+        ["building"] = "M5 21V4h10v17 M15 9h4v12 M3 21h18 M8 8h4 M8 12h4 M8 16h4",
+        ["staff"] = "M4 7h16v13H4z M9 7V4h6v3 M12 11v5 M9.500 13.500h5",
+        ["plus"] = "M12 5v14 M5 12h14",
+        ["edit"] = "M4 20h4L19 9l-4-4L4 16z M13 7l4 4",
+        ["trash"] = "M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13",
+        ["refresh"] = "M19 12a7 7 0 1 1-2-4.900 M17 3v4.500h-4.500",
+        ["check"] = "M5 12.500l4.500 4.500L19 7",
+        ["close"] = "M6 6l12 12 M18 6L6 18",
+        ["ban"] = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M6 6l12 12",
+        ["play"] = "M7 5l12 7-12 7z",
+        ["pause"] = "M8 5v14 M16 5v14",
+        ["open"] = "M4 7h6l2 3h8v9H4z",
+        ["key"] = "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 11h9 M18 11v4 M15 11v3",
+        ["logout"] = "M14 4H5v16h9 M10 12h11 M17 8l4 4-4 4",
+        ["login"] = "M10 4h9v16h-9 M3 12h11 M10 8l4 4-4 4",
+        ["tabs"] = "M4 5h16v14H4z M9 10l6 5 M15 10l-6 5",
+        ["pdf"] = "M6 3h8l4 4v14H6z M12 10v7 M9 14.500l3 3 3-3",
+        ["document"] = "M6 3h8l4 4v14H6z M9 12h6 M9 16h6",
+        ["shield"] = "M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z M12 8v5 M12 16v.500",
+    };
+
+    private static readonly Dictionary<string, (string Shape, string Color)> Buttons = new()
+    {
+        ["btnNew"] = ("plus", Accent),
+        ["btnNewPlan"] = ("plus", Accent),
+        ["btnPrescribe"] = ("plus", Accent),
+        ["btnSchedule"] = ("calendar", Accent),
+        ["btnEdit"] = ("edit", Neutral),
+        ["btnOpen"] = ("open", Neutral),
+        ["btnExamine"] = ("clipboard", Accent),
+        ["btnRefresh"] = ("refresh", Neutral),
+        ["btnSave"] = ("check", Accent),
+        ["btnAiApply"] = ("check", Accent),
+        ["btnComplete"] = ("check", Accent),
+        ["btnSessionDone"] = ("check", Accent),
+        ["btnReview"] = ("check", Accent),
+        ["btnCancel"] = ("close", Neutral),
+        ["btnClose"] = ("close", Neutral),
+        ["btnAiClose"] = ("close", Neutral),
+        ["btnExit"] = ("close", Neutral),
+        ["btnDelete"] = ("trash", Danger),
+        ["btnRemove"] = ("trash", Danger),
+        ["btnRemoveAllergies"] = ("trash", Danger),
+        ["btnRemoveConditions"] = ("trash", Danger),
+        ["btnRemoveHours"] = ("trash", Danger),
+        ["btnRemoveMedications"] = ("trash", Danger),
+        ["btnCancelRecord"] = ("ban", Danger),
+        ["btnSessionCancel"] = ("ban", Danger),
+        ["btnAiCancel"] = ("ban", Danger),
+        ["btnRevoke"] = ("ban", Danger),
+        ["btnSessionMissed"] = ("ban", Neutral),
+        ["btnStart"] = ("play", Accent),
+        ["btnResume"] = ("play", Accent),
+        ["btnSuspend"] = ("pause", Neutral),
+        ["btnAccount"] = ("key", Neutral),
+        ["btnSignIn"] = ("login", Accent),
+        ["btnCopilot"] = ("sparkle", Accent),
+        ["btnAiSummary"] = ("document", Accent),
+        ["btnAiParse"] = ("edit", Accent),
+        ["btnAiRisk"] = ("shield", Accent),
+        ["btnCheck"] = ("shield", Accent),
+        ["btnAiCare"] = ("clipboard", Accent),
+        ["btnDraft"] = ("document", Neutral),
+        ["btnPrescriptionPdf"] = ("pdf", Neutral),
+        ["btnEpicrisisPdf"] = ("pdf", Neutral),
+    };
+
+    private static readonly Dictionary<(string, string), SvgImage> Cache = [];
+
+    public static SvgImage Get(string shape, string color = Accent)
+    {
+        if (!Cache.TryGetValue((shape, color), out var image))
+        {
+            var svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">" +
+                $"<path d=\"{Shapes[shape]}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"1.8\" " +
+                "stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(svg));
+            Cache[(shape, color)] = image = SvgImage.FromStream(stream);
+        }
+
+        return image;
+    }
+
+    /// <summary>Gives every known button below <paramref name="root"/> its icon.</summary>
+    public static void Decorate(Control root)
+    {
+        foreach (Control child in root.Controls)
+        {
+            if (child is SimpleButton button && Buttons.TryGetValue(button.Name, out var icon))
+            {
+                button.ImageOptions.SvgImage = Get(icon.Shape, icon.Color);
+                button.ImageOptions.SvgImageSize = new Size(16, 16);
+                button.ImageOptions.ImageToTextAlignment = ImageAlignToText.LeftCenter;
+                button.ImageOptions.ImageToTextIndent = 6;
+            }
+
+            Decorate(child);
+        }
+    }
+}
