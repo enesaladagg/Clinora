@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Clinora.Entities\Clinora.Entities.csproj" />
+    <!-- The UI must not compile against data access types. -->
+    <ProjectReference Include="..\Clinora.DataAccess\Clinora.DataAccess.csproj" PrivateAssets="compile" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="AI\Rules\*.json" />
+    <InternalsVisibleTo Include="Clinora.Tests" />
+  </ItemGroup>
+</Project>

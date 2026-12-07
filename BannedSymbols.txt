@@ -1,0 +1,8 @@
+P:System.Threading.Tasks.Task`1.Result;Use await; blocking can deadlock the UI thread
+M:System.Threading.Tasks.Task.Wait;Use await; blocking can deadlock the UI thread
+M:System.Threading.Tasks.Task.Wait(System.Int32);Use await; blocking can deadlock the UI thread
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Use await; blocking can deadlock the UI thread
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Use await; blocking can deadlock the UI thread
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[]);Use await Task.WhenAll
+M:System.Runtime.CompilerServices.TaskAwaiter.GetResult;Use await; blocking can deadlock the UI thread
+M:System.Runtime.CompilerServices.TaskAwaiter`1.GetResult;Use await; blocking can deadlock the UI thread

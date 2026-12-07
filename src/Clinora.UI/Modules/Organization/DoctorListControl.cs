@@ -1,0 +1,71 @@
+using Clinora.Business.Dtos;
+using Clinora.Business.Services;
+using Clinora.UI.Common;
+
+namespace Clinora.UI.Modules.Organization;
+
+public partial class DoctorListControl : BaseModuleControl
+{
+    private readonly IDoctorService _doctors;
+    private readonly IDialogFactory _dialogs;
+
+    public DoctorListControl(IDoctorService doctors, IDialogFactory dialogs, ExceptionPresenter presenter)
+    {
+        _doctors = doctors;
+        _dialogs = dialogs;
+        InitializeComponent();
+        Attach(presenter);
+
+        btnNew.Click += (_, _) => Edit(null);
+        btnEdit.Click += (_, _) => EditFocused();
+        btnDelete.Click += OnDelete;
+        btnRevoke.Click += OnRevoke;
+        btnRefresh.Click += (_, _) => Reload();
+        gridView.DoubleClick += (_, _) => EditFocused();
+    }
+
+    protected override async Task LoadDataAsync(CancellationToken cancellationToken)
+        => gridControl.DataSource = (await _doctors.ListAsync(cancellationToken)).ToList();
+
+    private void EditFocused()
+    {
+        if (gridView.Focused<DoctorDto>() is { } doctor)
+        {
+            Edit(doctor.Id);
+        }
+    }
+
+    private void Edit(Guid? id)
+    {
+        using var form = _dialogs.Create<DoctorEditForm>(new EditTarget(id));
+        if (form.ShowDialog(FindForm()) == DialogResult.OK)
+        {
+            Reload();
+        }
+    }
+
+    private void OnDelete(object? sender, EventArgs e)
+    {
+        if (gridView.Focused<DoctorDto>() is { } doctor
+            && GridHelpers.Confirm(this, $"{doctor.DisplayName} silinsin mi?"))
+        {
+            Apply(token => _doctors.DeleteAsync(doctor.Id, token));
+        }
+    }
+
+    private void OnRevoke(object? sender, EventArgs e)
+    {
+        if (gridView.Focused<DoctorDto>() is { HasAccount: true } doctor
+            && GridHelpers.Confirm(this, $"{doctor.DisplayName} için giriş hesabı kapatılsın mı?"))
+        {
+            Apply(token => _doctors.RevokeAccountAsync(doctor.Id, token));
+        }
+    }
+
+    private void Apply(Func<CancellationToken, Task> change)
+        => Execute(async cancellationToken =>
+        {
+            await change(cancellationToken);
+            await LoadDataAsync(cancellationToken);
+        });
+}

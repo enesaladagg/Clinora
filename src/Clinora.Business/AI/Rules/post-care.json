@@ -1,0 +1,25 @@
+{
+  "general": {
+    "instructions": [ "İlaçlarınızı hekiminizin önerdiği doz ve sürede kullanın.", "Yeni bir ilaca başlamadan önce hekiminize danışın." ],
+    "warningSigns": [ "Nefes darlığı, yüzde veya boğazda şişme (acil başvurun)", "Yaygın döküntü veya kaşıntı", "Şikâyetlerinizde belirgin artış" ]
+  },
+  "departments": [
+    { "keyword": "KARDİYOLOJİ", "instructions": [ "Tansiyon ve nabzınızı düzenli ölçüp not edin.", "Tuz tüketimini azaltın." ], "warningSigns": [ "Göğüs ağrısı veya baskı hissi", "Bayılma" ] },
+    { "keyword": "FİZİK TEDAVİ", "instructions": [ "Ev egzersiz programınızı aksatmadan uygulayın.", "Ağır kaldırmaktan kaçının." ], "warningSigns": [ "Kollarda veya bacaklarda güç kaybı", "İdrar veya gaita kontrolünde bozulma" ] },
+    { "keyword": "DİŞ", "instructions": [ "İşlemden sonra iki saat bir şey yemeyin.", "Ağız hijyenine özen gösterin." ], "warningSigns": [ "Durmayan kanama", "Yüzde şişlik ve ateş" ] },
+    { "keyword": "ORTOPEDİ", "instructions": [ "Etkilenen bölgeyi dinlendirin ve gerekirse soğuk uygulayın." ], "warningSigns": [ "Parmaklarda uyuşma veya renk değişikliği" ] },
+    { "keyword": "DAHİLİYE", "instructions": [ "Bol sıvı tüketin ve dinlenin." ], "warningSigns": [ "38,5 °C üzerinde, üç günden uzun süren ateş" ] }
+  ],
+  "drugClasses": [
+    { "drugClass": "Nsaid", "instructions": [ "Ağrı kesicinizi tok karnına alın." ], "warningSigns": [ "Siyah renkli dışkı veya mide ağrısı" ] },
+    { "drugClass": "Penicillin", "instructions": [ "Kendinizi iyi hissetseniz de antibiyotiği sürenin sonuna kadar kullanın." ], "warningSigns": [ "Şiddetli ishal" ] },
+    { "drugClass": "Cephalosporin", "instructions": [ "Antibiyotiği sürenin sonuna kadar kullanın." ], "warningSigns": [ "Şiddetli ishal" ] },
+    { "drugClass": "Anticoagulant", "instructions": [ "Kanama riskine karşı darbelerden korunun." ], "warningSigns": [ "Olağan dışı morarma veya kanama" ] },
+    { "drugClass": "MuscleRelaxant", "instructions": [ "İlaç uyku yapabilir; araç kullanırken dikkatli olun." ], "warningSigns": [ "Aşırı uyku hali" ] }
+  ],
+  "followUp": [
+    { "dayOffset": 3, "action": "Şikâyetlerinizi değerlendirin; düzelme yoksa kliniği arayın." },
+    { "dayOffset": 10, "action": "Kontrol muayenesi" },
+    { "dayOffset": 30, "action": "Tedavi sonucunun değerlendirilmesi" }
+  ]
+}

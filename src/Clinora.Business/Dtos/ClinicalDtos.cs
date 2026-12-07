@@ -1,0 +1,145 @@
+using Clinora.Entities.Clinical;
+using Clinora.Entities.Enums;
+using Clinora.Entities.Json;
+
+namespace Clinora.Business.Dtos;
+
+public sealed record AppointmentDto(
+    Guid Id, Guid PatientId, string PatientName, Guid DoctorId, string DoctorName,
+    DateTime StartAt, DateTime EndAt, AppointmentStatus Status, AppointmentType Type, string? Reason, uint Version);
+
+public sealed class AppointmentEditModel
+{
+    public Guid? Id { get; set; }
+
+    public Guid PatientId { get; set; }
+
+    public Guid DoctorId { get; set; }
+
+    /// <summary>UTC.</summary>
+    public DateTime StartAt { get; set; }
+
+    /// <summary>UTC.</summary>
+    public DateTime EndAt { get; set; }
+
+    public AppointmentType Type { get; set; }
+
+    public string? Reason { get; set; }
+
+    public uint Version { get; set; }
+}
+
+public sealed record TimeSlot(DateTime StartAt, DateTime EndAt);
+
+public sealed record SessionDto(
+    Guid Id, int SequenceNo, SessionStatus Status, DateTime PlannedAt, DateTime? PerformedAt,
+    string ProcedureName, int? PainScore, string? Notes);
+
+public sealed record PrescriptionItemDto(
+    Guid MedicationId, string MedicationName, string Dose, string Frequency, int DurationDays, string? Instructions);
+
+public sealed record PrescriptionDto(
+    Guid Id, string PrescriptionNumber, DateTime IssuedAt, string? Notes, string? RiskAcknowledgementReason,
+    IReadOnlyList<PrescriptionItemDto> Items);
+
+public sealed record TreatmentListItem(
+    Guid Id, string RecordType, Guid PatientId, string PatientName, string DoctorName,
+    TreatmentStatus Status, string? Diagnosis, DateTime CreatedAt, int Progress);
+
+public sealed record TreatmentDetail(
+    Guid Id,
+    string RecordType,
+    bool IsTherapyPlan,
+    Guid PatientId,
+    string PatientName,
+    Guid DoctorId,
+    string DoctorName,
+    TreatmentStatus Status,
+    string? StatusReason,
+    string? ChiefComplaint,
+    string? ClinicalNotes,
+    string? DiagnosisCode,
+    string? DiagnosisName,
+    string? EpicrisisRtf,
+    ExaminationFindings? Findings,
+    ExaminationSpecialty Specialty,
+    DateOnly? FollowUpDate,
+    int? PlannedSessionCount,
+    string? TherapyGoal,
+    int Progress,
+    IReadOnlyList<ProcessStep> Steps,
+    IReadOnlyList<SessionDto> Sessions,
+    IReadOnlyList<PrescriptionDto> Prescriptions,
+    uint Version);
+
+public sealed class ClinicalDataModel
+{
+    public Guid TreatmentId { get; set; }
+
+    public string? ChiefComplaint { get; set; }
+
+    public string? ClinicalNotes { get; set; }
+
+    public string? DiagnosisCode { get; set; }
+
+    public string? DiagnosisName { get; set; }
+
+    public string? EpicrisisRtf { get; set; }
+
+    public ExaminationFindings? Findings { get; set; }
+
+    /// <summary>Consultations only.</summary>
+    public DateOnly? FollowUpDate { get; set; }
+
+    public uint Version { get; set; }
+}
+
+public sealed class TherapyPlanModel
+{
+    public Guid PatientId { get; set; }
+
+    public int PlannedSessionCount { get; set; }
+
+    public string TherapyGoal { get; set; } = string.Empty;
+
+    public string? ChiefComplaint { get; set; }
+
+    public string? DiagnosisCode { get; set; }
+
+    public string? DiagnosisName { get; set; }
+}
+
+public sealed class SessionScheduleModel
+{
+    public Guid TreatmentId { get; set; }
+
+    /// <summary>UTC.</summary>
+    public DateTime StartAt { get; set; }
+
+    public string ProcedureName { get; set; } = string.Empty;
+}
+
+public sealed class PrescriptionItemModel
+{
+    public Guid MedicationId { get; set; }
+
+    public string Dose { get; set; } = string.Empty;
+
+    public string Frequency { get; set; } = string.Empty;
+
+    public int DurationDays { get; set; } = 7;
+
+    public string? Instructions { get; set; }
+}
+
+public sealed class PrescriptionRequest
+{
+    public Guid TreatmentId { get; set; }
+
+    public string? Notes { get; set; }
+
+    public List<PrescriptionItemModel> Items { get; set; } = [];
+
+    /// <summary>Required when the rule engine reports a high or critical risk.</summary>
+    public string? RiskAcknowledgementReason { get; set; }
+}

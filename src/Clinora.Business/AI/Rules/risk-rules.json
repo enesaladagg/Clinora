@@ -1,0 +1,33 @@
+{
+  "allergyRules": [
+    { "allergen": "PENICILLIN", "drugClass": "Penicillin", "severity": "Critical", "explanation": "İlaç penisilin grubundandır; anafilaksi riski vardır.", "recommendation": "Reçeteden çıkarın; penisilin dışı bir alternatif değerlendirin." },
+    { "allergen": "PENICILLIN", "drugClass": "Cephalosporin", "severity": "Moderate", "explanation": "Sefalosporinlerle penisilinler arasında çapraz reaksiyon görülebilir.", "recommendation": "Alerji öyküsünün ağırlığını sorgulayın; gerekirse başka bir grup seçin." },
+    { "allergen": "CEPHALOSPORIN", "drugClass": "Cephalosporin", "severity": "Critical", "explanation": "Hastanın sefalosporin alerjisi kayıtlı.", "recommendation": "Reçeteden çıkarın." },
+    { "allergen": "CEPHALOSPORIN", "drugClass": "Penicillin", "severity": "Moderate", "explanation": "Beta-laktamlar arasında çapraz reaksiyon görülebilir.", "recommendation": "Alerji öyküsünü değerlendirin." },
+    { "allergen": "NSAID", "drugClass": "Nsaid", "severity": "Critical", "explanation": "Hastanın NSAİİ alerjisi kayıtlı.", "recommendation": "NSAİİ kullanmayın; parasetamol gibi bir alternatif değerlendirin." },
+    { "allergen": "NSAID", "ingredient": "Asetilsalisilik asit", "severity": "Critical", "explanation": "Asetilsalisilik asit NSAİİ aşırı duyarlılığında reaksiyona yol açabilir.", "recommendation": "Reçeteden çıkarın." },
+    { "allergen": "LOCAL_ANESTHETIC", "drugClass": "LocalAnesthetic", "severity": "Critical", "explanation": "Hastanın lokal anestezik alerjisi kayıtlı.", "recommendation": "Alerji değerlendirmesi yapılmadan uygulamayın." },
+    { "allergen": "SULFONAMIDE", "ingredient": "Hidroklorotiyazid", "severity": "Low", "explanation": "Sülfonamid yapılı ilaçtır; çapraz reaksiyon olasılığı düşüktür.", "recommendation": "Döküntü açısından izleyin." },
+    { "allergen": "SULFONAMIDE", "ingredient": "Furosemid", "severity": "Low", "explanation": "Sülfonamid yapılı ilaçtır; çapraz reaksiyon olasılığı düşüktür.", "recommendation": "Döküntü açısından izleyin." }
+  ],
+  "conditionRules": [
+    { "icdPrefixes": [ "J45" ], "drugClass": "NonSelectiveBetaBlocker", "severity": "High", "explanation": "Non-selektif beta blokerler bronkospazmı tetikleyebilir.", "recommendation": "Kardiyoselektif bir ajan veya başka bir grup değerlendirin." },
+    { "icdPrefixes": [ "J45" ], "drugClass": "Nsaid", "severity": "Moderate", "explanation": "Bazı astım hastalarında NSAİİ'ler atak tetikleyebilir.", "recommendation": "Önceki NSAİİ kullanımını sorgulayın." },
+    { "icdPrefixes": [ "N18" ], "drugClass": "Nsaid", "severity": "High", "explanation": "NSAİİ'ler böbrek fonksiyonunu daha da bozabilir.", "recommendation": "NSAİİ yerine böbrek açısından güvenli bir analjezik seçin." },
+    { "icdPrefixes": [ "N18" ], "ingredient": "Metformin", "severity": "High", "explanation": "Böbrek yetmezliğinde metformin laktik asidoz riskini artırır.", "recommendation": "eGFR değerine göre dozu ayarlayın veya ilacı kesin." },
+    { "icdPrefixes": [ "K25", "K26", "K27" ], "drugClass": "Nsaid", "severity": "High", "explanation": "NSAİİ'ler ülser kanaması riskini artırır.", "recommendation": "NSAİİ'den kaçının; zorunluysa mide koruyucu ekleyin." },
+    { "icdPrefixes": [ "E10", "E11" ], "drugClass": "SystemicCorticosteroid", "severity": "Moderate", "explanation": "Kortikosteroidler kan şekerini yükseltir.", "recommendation": "Glukoz takibini sıklaştırın." },
+    { "icdPrefixes": [ "I10" ], "drugClass": "Decongestant", "severity": "Moderate", "explanation": "Dekonjestanlar kan basıncını yükseltebilir.", "recommendation": "Alternatif bir tedavi değerlendirin veya tansiyonu izleyin." }
+  ],
+  "interactionRules": [
+    { "first": "Anticoagulant", "second": "Nsaid", "severity": "High", "explanation": "Birlikte kullanım ciddi kanama riskini artırır.", "recommendation": "NSAİİ yerine parasetamol değerlendirin." },
+    { "first": "Anticoagulant", "second": "Antiplatelet", "severity": "High", "explanation": "Birlikte kullanım kanama riskini artırır.", "recommendation": "Gerekliliği yeniden değerlendirin." },
+    { "first": "Antiplatelet", "second": "Nsaid", "severity": "Moderate", "explanation": "Kanama riski artar; NSAİİ antiplatelet etkiyi azaltabilir.", "recommendation": "Kısa süreli kullanın veya alternatif seçin." },
+    { "first": "AceInhibitor", "second": "PotassiumSparingDiuretic", "severity": "High", "explanation": "Hiperkalemi riski vardır.", "recommendation": "Potasyum ve kreatinin takibi yapın veya birini değiştirin." },
+    { "first": "Nitrate", "second": "Pde5Inhibitor", "severity": "Critical", "explanation": "Ağır ve ölümcül hipotansiyon gelişebilir.", "recommendation": "Birlikte kesinlikle kullanılmamalıdır." }
+  ],
+  "procedureRules": [
+    { "keywords": [ "TENS", "ELEKTROTERAPİ", "ELEKTRİK STİMÜLASYON" ], "requiresPacemaker": true, "severity": "Critical", "explanation": "Elektriksel akım kalp pilinin çalışmasını bozabilir.", "recommendation": "Elektroterapi uygulamayın." },
+    { "keywords": [ "ÇEKİM", "İMPLANT" ], "requiresDrugClass": "Anticoagulant", "severity": "High", "explanation": "Antikoagülan kullanan hastada cerrahi işlem kanama riski taşır.", "recommendation": "INR kontrolü yapın ve hekimiyle koordine edin." }
+  ]
+}

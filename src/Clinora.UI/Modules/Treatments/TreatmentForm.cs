@@ -1,0 +1,391 @@
+using System.ComponentModel;
+using Clinora.Business.Dtos;
+using Clinora.Business.Security;
+using Clinora.Business.Services;
+using Clinora.Entities.Enums;
+using Clinora.Entities.Json;
+using Clinora.UI.Common;
+using DevExpress.Utils;
+using DevExpress.XtraCharts;
+using DevExpress.XtraEditors;
+using DevExpress.XtraLayout.Utils;
+
+namespace Clinora.UI.Modules.Treatments;
+
+/// <summary>Examination and therapy process of one record, with the AI copilot panel.</summary>
+public partial class TreatmentForm : BaseEditForm
+{
+    private readonly ITreatmentService _treatments;
+    private readonly IUserSessionContext _session;
+    private readonly IDialogFactory _dialogs;
+    private readonly BindingList<FindingRow> _findingRows = [];
+    private readonly Guid _treatmentId;
+    private TreatmentDetail? _detail;
+    private bool _canEdit;
+
+    public TreatmentForm(
+        ITreatmentService treatments,
+        IAIAnalysisService ai,
+        IAiReportService reports,
+        IMedicationService medications,
+        IUserSessionContext session,
+        IDialogFactory dialogs,
+        ExceptionPresenter presenter,
+        TreatmentTarget target)
+    {
+        _treatments = treatments;
+        _ai = ai;
+        _reports = reports;
+        _medications = medications;
+        _session = session;
+        _dialogs = dialogs;
+        _presenter = presenter;
+        _treatmentId = target.TreatmentId;
+        InitializeComponent();
+        Attach(presenter);
+
+        GridHelpers.TranslateCells(viewSessions, viewPrescriptions);
+        GridHelpers.PromptForNewRows(viewFindings);
+        gridFindings.DataSource = _findingRows;
+
+        btnSave.Click += (_, _) => Act(_ => Task.CompletedTask);
+        btnStart.Click += (_, _) => Act(t => _treatments.StartAsync(_treatmentId, t));
+        btnSuspend.Click += (_, _) => ActWithReason("Tedaviyi askıya al", (r, t) => _treatments.SuspendAsync(_treatmentId, r, t));
+        btnResume.Click += (_, _) => Act(t => _treatments.ResumeAsync(_treatmentId, t));
+        btnComplete.Click += (_, _) => Act(t => _treatments.CompleteAsync(_treatmentId, t));
+        btnCancelRecord.Click += (_, _) => ActWithReason("Kaydı iptal et", (r, t) => _treatments.CancelAsync(_treatmentId, r, t));
+        btnClose.Click += (_, _) => Close();
+
+        btnSchedule.Click += (_, _) => OpenChild(() => _dialogs.Create<SessionForm>(new PlanTarget(_treatmentId)));
+        btnSessionDone.Click += OnSessionDone;
+        btnSessionMissed.Click += (_, _) => ForSession(s => Act(t => _treatments.MarkSessionMissedAsync(_treatmentId, s.Id, t)));
+        btnSessionCancel.Click += (_, _) => ForSession(s =>
+            ActWithReason("Seansı iptal et", (r, t) => _treatments.CancelSessionAsync(_treatmentId, s.Id, r, t)));
+        btnPrescribe.Click += (_, _) => OpenChild(() => _dialogs.Create<PrescriptionForm>(new TreatmentTarget(_treatmentId)));
+        btnDraft.Click += (_, _) => DraftEpicrisis();
+
+        InitializeCopilot();
+    }
+
+    protected override async Task LoadDataAsync(CancellationToken cancellationToken)
+    {
+        await LoadCopilotAsync(cancellationToken);
+        await RefreshAsync(cancellationToken);
+    }
+
+    private async Task RefreshAsync(CancellationToken cancellationToken)
+    {
+        _detail = await _treatments.GetAsync(_treatmentId, cancellationToken);
+        Show(_detail);
+    }
+
+    private void Show(TreatmentDetail detail)
+    {
+        var owner = _session.Has(Permission.EditClinical) && _session.Current?.DoctorId == detail.DoctorId;
+        _canEdit = owner && detail.Status is not (TreatmentStatus.Completed or TreatmentStatus.Cancelled);
+
+        Text = $"{detail.RecordType} - {detail.PatientName}";
+        labelHeader.Text =
+            $"{detail.PatientName}   |   {detail.DoctorName}   |   Durum: {Captions.Of(detail.Status)}" +
+            $"   |   İlerleme: %{detail.Progress}" + (detail.StatusReason is null ? string.Empty : $"   |   {detail.StatusReason}");
+
+        ShowSteps(detail);
+        ShowExamination(detail);
+        ShowSessions(detail);
+        gridPrescriptions.DataSource = detail.Prescriptions
+            .Select(p => new PrescriptionLine(
+                p.PrescriptionNumber, p.IssuedAt,
+                string.Join(", ", p.Items.Select(i => $"{i.MedicationName} ({i.Frequency}, {i.DurationDays} gün)")),
+                p.RiskAcknowledgementReason))
+            .ToList();
+
+        if (string.IsNullOrEmpty(detail.EpicrisisRtf))
+        {
+            richEpicrisis.Text = string.Empty;
+        }
+        else
+        {
+            richEpicrisis.RtfText = detail.EpicrisisRtf;
+        }
+
+        ApplyPermissions(detail, owner);
+    }
+
+    private void ShowSteps(TreatmentDetail detail)
+    {
+        stepProgress.Items.Clear();
+        foreach (var step in detail.Steps)
+        {
+            var item = new StepProgressBarItem();
+            item.ContentBlock2.Caption = detail.IsTherapyPlan && detail.Steps.Count > 8
+                ? step.Title.Split(' ')[0]
+                : step.Title;
+            // For session plans only finished sessions are filled, so the circles can be counted.
+            item.State = step.State == Entities.Clinical.ProcessStepState.Completed
+                || (!detail.IsTherapyPlan && step.State == Entities.Clinical.ProcessStepState.Active)
+                ? StepProgressBarItemState.Active
+                : StepProgressBarItemState.Inactive;
+            stepProgress.Items.Add(item);
+        }
+    }
+
+    private void ShowExamination(TreatmentDetail detail)
+    {
+        txtComplaint.Text = detail.ChiefComplaint;
+        txtDiagnosisCode.Text = detail.DiagnosisCode;
+        txtDiagnosisName.Text = detail.DiagnosisName;
+        memoNotes.Text = detail.ClinicalNotes;
+        dateFollowUp.EditValue = detail.FollowUpDate?.ToDateTime(TimeOnly.MinValue);
+        itemDateFollowUp.Visibility = detail.IsTherapyPlan ? LayoutVisibility.Never : LayoutVisibility.Always;
+
+        var vitals = detail.Findings?.Vitals;
+        spinSystolic.EditValue = vitals?.Systolic;
+        spinDiastolic.EditValue = vitals?.Diastolic;
+        spinPulse.EditValue = vitals?.Pulse;
+        spinTemperature.EditValue = vitals?.TemperatureC;
+        spinSaturation.EditValue = vitals?.OxygenSaturation;
+        spinWeight.EditValue = vitals?.WeightKg;
+        spinHeight.EditValue = vitals?.HeightCm;
+        spinPain.EditValue = detail.Findings?.Physiotherapy?.PainScore;
+        txtEcg.Text = detail.Findings?.Cardiology?.EcgRhythm;
+        spinEf.EditValue = detail.Findings?.Cardiology?.EjectionFraction;
+
+        var physiotherapy = Visible(detail.Specialty == ExaminationSpecialty.Physiotherapy);
+        var cardiology = Visible(detail.Specialty == ExaminationSpecialty.Cardiology);
+        itemSpinPain.Visibility = physiotherapy;
+        itemTxtEcg.Visibility = cardiology;
+        itemSpinEf.Visibility = cardiology;
+
+        _findingRows.Clear();
+        foreach (var finding in detail.Findings?.Items ?? [])
+        {
+            _findingRows.Add(new FindingRow
+            {
+                Code = finding.Code,
+                Label = finding.Label,
+                Value = finding.Value,
+                Unit = finding.Unit,
+                IsAbnormal = finding.IsAbnormal,
+            });
+        }
+
+        static LayoutVisibility Visible(bool visible) => visible ? LayoutVisibility.Always : LayoutVisibility.Never;
+    }
+
+    private void ShowSessions(TreatmentDetail detail)
+    {
+        pageSessions.PageVisible = detail.IsTherapyPlan;
+        gridSessions.DataSource = detail.Sessions.ToList();
+
+        chartPain.Series.Clear();
+        var series = new Series("Ağrı skoru", ViewType.Line);
+        foreach (var session in detail.Sessions.Where(s => s.PainScore is not null))
+        {
+            series.Points.Add(new SeriesPoint($"{session.SequenceNo}. seans", session.PainScore!.Value));
+        }
+
+        chartPain.Series.Add(series);
+    }
+
+    private void ApplyPermissions(TreatmentDetail detail, bool owner)
+    {
+        var inProgress = _canEdit && detail.Status == TreatmentStatus.InProgress;
+        btnSave.Enabled = _canEdit;
+        btnStart.Enabled = _canEdit && detail.Status == TreatmentStatus.Planned;
+        btnSuspend.Enabled = inProgress && detail.IsTherapyPlan;
+        btnResume.Enabled = _canEdit && detail.Status == TreatmentStatus.Suspended;
+        btnComplete.Enabled = inProgress;
+        btnCancelRecord.Enabled = _canEdit;
+        btnSchedule.Enabled = _canEdit && detail.Status != TreatmentStatus.Suspended;
+        btnSessionDone.Enabled = inProgress;
+        btnSessionMissed.Enabled = inProgress;
+        btnSessionCancel.Enabled = _canEdit;
+        btnPrescribe.Enabled = inProgress;
+        btnDraft.Enabled = _canEdit;
+        btnCopilot.Enabled = owner && _session.Has(Permission.UseAi);
+        btnAiApply.Enabled = false;
+
+        var readOnly = _canEdit ? DefaultBoolean.Default : DefaultBoolean.True;
+        pageExaminationLayout.OptionsView.IsReadOnly = readOnly;
+        pageFindingsLayout.OptionsView.IsReadOnly = readOnly;
+        viewFindings.OptionsBehavior.Editable = _canEdit;
+        richEpicrisis.ReadOnly = !_canEdit;
+    }
+
+    private ClinicalDataModel Collect(TreatmentDetail detail) => new()
+    {
+        TreatmentId = _treatmentId,
+        ChiefComplaint = txtComplaint.Text,
+        ClinicalNotes = memoNotes.Text,
+        DiagnosisCode = txtDiagnosisCode.Text.Trim().ToUpperInvariant(),
+        DiagnosisName = txtDiagnosisName.Text,
+        EpicrisisRtf = string.IsNullOrWhiteSpace(richEpicrisis.Text) ? null : richEpicrisis.RtfText,
+        Findings = CollectFindings(detail),
+        FollowUpDate = dateFollowUp.EditValue is DateTime date ? DateOnly.FromDateTime(date) : null,
+        Version = detail.Version,
+    };
+
+    /// <summary>Updates the loaded document so that sections without editors are preserved.</summary>
+    private ExaminationFindings? CollectFindings(TreatmentDetail detail)
+    {
+        viewFindings.Commit();
+        var findings = detail.Findings ?? new ExaminationFindings { Specialty = detail.Specialty };
+
+        int? systolic = Whole(spinSystolic), diastolic = Whole(spinDiastolic), pulse = Whole(spinPulse);
+        int? saturation = Whole(spinSaturation), height = Whole(spinHeight), pain = Whole(spinPain), ef = Whole(spinEf);
+        var temperature = Number(spinTemperature);
+        var weight = Number(spinWeight);
+        var hasVitals = systolic is not null || diastolic is not null || pulse is not null || saturation is not null
+            || height is not null || temperature is not null || weight is not null;
+
+        findings.Vitals = hasVitals
+            ? new VitalSigns
+            {
+                MeasuredAt = findings.Vitals?.MeasuredAt ?? DateTime.UtcNow,
+                Systolic = systolic,
+                Diastolic = diastolic,
+                Pulse = pulse,
+                OxygenSaturation = saturation,
+                HeightCm = height,
+                TemperatureC = temperature,
+                WeightKg = weight,
+            }
+            : null;
+
+        if (pain is not null)
+        {
+            findings.Physiotherapy ??= new PhysiotherapyFindings();
+            findings.Physiotherapy.PainScore = pain.Value;
+        }
+
+        if (!string.IsNullOrWhiteSpace(txtEcg.Text) || ef is not null)
+        {
+            findings.Cardiology ??= new CardiologyFindings { EcgPerformed = true };
+            findings.Cardiology.EcgRhythm = txtEcg.Text;
+            findings.Cardiology.EjectionFraction = ef;
+        }
+
+        findings.Items = _findingRows
+            .Where(r => !string.IsNullOrWhiteSpace(r.Label))
+            .Select(r => new FindingItem
+            {
+                Code = r.Code ?? "SERBEST",
+                Label = r.Label!,
+                Value = r.Value ?? string.Empty,
+                Unit = r.Unit,
+                IsAbnormal = r.IsAbnormal,
+            })
+            .ToList();
+
+        var empty = findings.Vitals is null && findings.Items.Count == 0 && findings.Physiotherapy is null
+            && findings.Cardiology is null && findings.Dental is null;
+        return empty ? null : findings;
+
+        static int? Whole(BaseEdit edit) => edit.EditValue is null ? null : Convert.ToInt32(edit.EditValue);
+        static decimal? Number(BaseEdit edit) => edit.EditValue is null ? null : Convert.ToDecimal(edit.EditValue);
+    }
+
+    private async Task SaveClinicalAsync(CancellationToken cancellationToken)
+    {
+        if (_canEdit && _detail is not null)
+        {
+            await _treatments.SaveClinicalDataAsync(Collect(_detail), cancellationToken);
+        }
+    }
+
+    /// <summary>Saves what was typed, applies the action and shows the fresh record.</summary>
+    private void Act(Func<CancellationToken, Task> action)
+        => Execute(async cancellationToken =>
+        {
+            await SaveClinicalAsync(cancellationToken);
+            try
+            {
+                await action(cancellationToken);
+            }
+            finally
+            {
+                // Reloaded even after a rejected action: the save above changed the row version.
+                await RefreshAsync(cancellationToken);
+            }
+        });
+
+    private void ActWithReason(string title, Func<string, CancellationToken, Task> action)
+    {
+        if (Prompts.AskReason(this, title) is { } reason)
+        {
+            Act(token => action(reason, token));
+        }
+    }
+
+    /// <summary>Opens a dialog after saving, then reloads.</summary>
+    private void OpenChild(Func<Form> create)
+        => Execute(async cancellationToken =>
+        {
+            await SaveClinicalAsync(cancellationToken);
+            await RefreshAsync(cancellationToken);
+
+            // Posted so that the wait overlay is closed before the dialog opens.
+            BeginInvoke(() =>
+            {
+                using var dialog = create();
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                {
+                    Execute(RefreshAsync);
+                }
+            });
+        });
+
+    private void ForSession(Action<SessionDto> action)
+    {
+        if (viewSessions.Focused<SessionDto>() is { } session)
+        {
+            action(session);
+        }
+    }
+
+    private void OnSessionDone(object? sender, EventArgs e)
+        => ForSession(session => OpenChild(
+            () => _dialogs.Create<SessionResultForm>(new SessionTarget(_treatmentId, session.Id))));
+
+    private void DraftEpicrisis()
+    {
+        if (_detail is null || (!string.IsNullOrWhiteSpace(richEpicrisis.Text)
+            && !GridHelpers.Confirm(this, "Mevcut epikriz metni taslakla değiştirilsin mi?")))
+        {
+            return;
+        }
+
+        var prescriptions = _detail.Prescriptions
+            .SelectMany(p => p.Items)
+            .Select(i => $"- {i.MedicationName}, {i.Frequency}, {i.DurationDays} gün");
+        richEpicrisis.Text = string.Join(Environment.NewLine,
+        [
+            "EPİKRİZ",
+            $"Hasta: {_detail.PatientName}",
+            $"Hekim: {_detail.DoctorName}",
+            $"Tarih: {DateTime.Today:dd.MM.yyyy}",
+            string.Empty,
+            $"Şikâyet: {txtComplaint.Text}",
+            $"Tanı: {txtDiagnosisCode.Text} {txtDiagnosisName.Text}",
+            $"Klinik not: {memoNotes.Text}",
+            string.Empty,
+            "Reçete:",
+            .. prescriptions,
+        ]);
+    }
+
+    private sealed record PrescriptionLine(string PrescriptionNumber, DateTime IssuedAt, string Medications, string? RiskReason);
+
+    private sealed class FindingRow
+    {
+        public string? Code { get; set; }
+
+        public string? Label { get; set; }
+
+        public string? Value { get; set; }
+
+        public string? Unit { get; set; }
+
+        public bool IsAbnormal { get; set; }
+    }
+}

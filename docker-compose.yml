@@ -1,0 +1,40 @@
+name: clinora
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: clinora-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clinora}
+      POSTGRES_USER: ${POSTGRES_USER:-clinora}
+      # Local development default. Override it in the .env file.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clinora_local_dev}
+      TZ: UTC
+    ports:
+      # Bound to the loopback interface only.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - clinora-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: clinora-pgadmin
+    profiles: ["tools"]
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@clinora.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-clinora_local_dev}
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  clinora-pgdata:

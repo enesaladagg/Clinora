@@ -1,0 +1,108 @@
+using Clinora.Entities.Enums;
+
+namespace Clinora.Business.AI.Contracts;
+
+// Everything here may leave the machine: no names, identity numbers, phones or addresses.
+
+public sealed record AllergyContext(string Code, string Name);
+
+public sealed record ConditionContext(string Icd10Code, string Name);
+
+public sealed record MedicationContext(string Name, string? ActiveIngredient, DrugClass? DrugClass);
+
+public sealed record PatientContext(
+    int Age,
+    string Gender,
+    IReadOnlyList<AllergyContext> Allergies,
+    IReadOnlyList<ConditionContext> ChronicConditions,
+    IReadOnlyList<MedicationContext> CurrentMedications,
+    bool HasPacemaker);
+
+public sealed record ProposedDrug(string TradeName, string ActiveIngredient, string AtcCode, DrugClass DrugClass);
+
+public sealed record ClinicalNoteRequest(PatientContext Patient, string DepartmentName, string RawNote);
+
+public sealed record RiskCheckRequest(
+    PatientContext Patient, IReadOnlyList<ProposedDrug> Drugs, IReadOnlyList<string> Procedures);
+
+public sealed record PostCareRequest(
+    PatientContext Patient,
+    string DepartmentName,
+    string Diagnosis,
+    IReadOnlyList<ProposedDrug> Medications,
+    IReadOnlyList<string> Procedures);
+
+public sealed record RecommendedTest(string Name, TestCategory Category, string Rationale);
+
+public sealed record AnamnesisResult(
+    string ChiefComplaint,
+    IReadOnlyList<string> ObjectiveFindings,
+    string PreliminaryAssessment,
+    IReadOnlyList<RecommendedTest> RecommendedTests);
+
+/// <summary>A risk as reported by a provider, before the source is attributed.</summary>
+public sealed record ProviderRiskFinding(
+    RiskSeverity Severity,
+    RiskCategory Category,
+    string Subject,
+    string ConflictsWith,
+    string Explanation,
+    string Recommendation);
+
+public sealed record ProviderRiskResult(string Summary, IReadOnlyList<ProviderRiskFinding> Findings);
+
+public sealed record RiskFinding(
+    RiskSeverity Severity,
+    RiskCategory Category,
+    string Subject,
+    string ConflictsWith,
+    string Explanation,
+    string Recommendation,
+    FindingSource Source);
+
+/// <summary>A null severity means no known risk was found; it does not mean "safe".</summary>
+public sealed record RiskAssessmentResult(
+    RiskSeverity? OverallSeverity, IReadOnlyList<RiskFinding> Findings, string Summary)
+{
+    public bool RequiresAcknowledgement => OverallSeverity >= RiskSeverity.High;
+}
+
+public sealed record FollowUpStep(int DayOffset, string Action);
+
+public sealed record PostCareResult(
+    string Summary,
+    IReadOnlyList<string> Instructions,
+    IReadOnlyList<string> WarningSigns,
+    IReadOnlyList<FollowUpStep> FollowUpTimeline);
+
+public sealed record AiResponse<T>(
+    T Result,
+    AiProviderKind Provider,
+    string ModelId,
+    bool IsOfflineFallback,
+    int LatencyMs,
+    IReadOnlyList<string> FallbackTrail)
+{
+    /// <summary>Stored report, used to record the doctor's review.</summary>
+    public Guid? ReportId { get; init; }
+
+    /// <summary>Provider caption shown in the user interface.</summary>
+    public string ProviderUsed => Provider switch
+    {
+        AiProviderKind.Gemini => "Gemini AI",
+        AiProviderKind.Groq => "Groq AI",
+        _ => "Offline Demo Motoru",
+    };
+}
+
+/// <summary>Combined view of the three analyses.</summary>
+public sealed record ClinicalAiAnalysisDto(
+    string StructuredChiefComplaint,
+    string ObjectiveFindingsSummary,
+    IReadOnlyList<string> PreliminaryAssessments,
+    IReadOnlyList<string> RecommendedTests,
+    RiskSeverity? RiskLevel,
+    IReadOnlyList<string> ContraindicationAlerts,
+    string PatientCareInstructions,
+    string ProviderUsed,
+    bool IsOfflineFallback);

@@ -1,0 +1,223 @@
+using Clinora.Business.Common;
+using Clinora.Business.Dtos;
+using Clinora.Business.Scheduling;
+using Clinora.Business.Security;
+using Clinora.DataAccess.UnitOfWork;
+using Clinora.Entities.Common;
+using Clinora.Entities.Enums;
+using Clinora.Entities.Exceptions;
+using Clinora.Entities.Organization;
+using Clinora.Entities.People;
+using Clinora.Entities.Scheduling;
+using FluentValidation;
+
+namespace Clinora.Business.Services;
+
+public interface IAppointmentService
+{
+    Task<IReadOnlyList<AppointmentDto>> GetCalendarAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        IReadOnlyCollection<Guid>? doctorIds = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Lets the calendar reject a drag or resize before saving it.</summary>
+    Task<IReadOnlyList<AppointmentConflict>> CheckAsync(
+        AppointmentEditModel model, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<TimeSlot>> FindFreeSlotsAsync(
+        Guid doctorId, DateOnly date, CancellationToken cancellationToken = default);
+
+    /// <summary>Creates an appointment or changes its time and details.</summary>
+    Task<Guid> SaveAsync(AppointmentEditModel model, CancellationToken cancellationToken = default);
+
+    Task ConfirmAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task CheckInAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task CompleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task CancelAsync(Guid id, string reason, CancellationToken cancellationToken = default);
+
+    Task MarkNoShowAsync(Guid id, CancellationToken cancellationToken = default);
+}
+
+internal sealed class AppointmentService : IAppointmentService
+{
+    private readonly IUnitOfWorkFactory _unitOfWork;
+    private readonly IUserSessionContext _session;
+    private readonly IValidator<AppointmentEditModel> _validator;
+    private readonly AppointmentConflictDetector _conflicts;
+    private readonly TimeProvider _timeProvider;
+
+    public AppointmentService(
+        IUnitOfWorkFactory unitOfWork,
+        IUserSessionContext session,
+        IValidator<AppointmentEditModel> validator,
+        AppointmentConflictDetector conflicts,
+        TimeProvider timeProvider)
+    {
+        _unitOfWork = unitOfWork;
+        _session = session;
+        _validator = validator;
+        _conflicts = conflicts;
+        _timeProvider = timeProvider;
+    }
+
+    public async Task<IReadOnlyList<AppointmentDto>> GetCalendarAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        IReadOnlyCollection<Guid>? doctorIds = null,
+        CancellationToken cancellationToken = default)
+    {
+        _session.Demand(Permission.ManageAppointments);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var appointments = await work.Appointments.GetInRangeAsync(fromUtc, toUtc, doctorIds, cancellationToken);
+
+        return appointments
+            .Select(a => new AppointmentDto(
+                a.Id, a.PatientId, a.Patient!.FullName, a.DoctorId, a.Doctor!.DisplayName,
+                a.StartAt, a.EndAt, a.Status, a.Type, a.Reason, a.Version))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<AppointmentConflict>> CheckAsync(
+        AppointmentEditModel model, CancellationToken cancellationToken = default)
+    {
+        _session.Demand(Permission.ManageAppointments);
+        await _validator.ValidateAndThrowAsync(model, cancellationToken);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        return await _conflicts.CheckAsync(
+            work, model.DoctorId, model.PatientId, model.StartAt, model.EndAt, model.Id, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<TimeSlot>> FindFreeSlotsAsync(
+        Guid doctorId, DateOnly date, CancellationToken cancellationToken = default)
+    {
+        _session.Demand(Permission.ManageAppointments);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var doctor = await work.Repository<Doctor>()
+            .FindWithAsync(d => d.Id == doctorId, cancellationToken, d => d.Department)
+            ?? throw new EntityNotFoundException();
+        var hours = await work.Repository<DoctorWorkingHour>()
+            .ListAsync(h => h.DoctorId == doctorId, cancellationToken);
+
+        var dayStart = ClinicTime.ToUtc(date, TimeOnly.MinValue);
+        var appointments = await work.Appointments.GetInRangeAsync(
+            dayStart, dayStart.AddDays(1), [doctorId], cancellationToken);
+        var busy = appointments.Where(a => a.BlocksSlot).Select(a => new TimeSlot(a.StartAt, a.EndAt)).ToList();
+
+        return SchedulingRules.FindFreeSlots(
+            hours, busy, date, doctor.Department!.DefaultAppointmentMinutes,
+            _timeProvider.GetUtcNow().UtcDateTime);
+    }
+
+    public async Task<Guid> SaveAsync(AppointmentEditModel model, CancellationToken cancellationToken = default)
+    {
+        _session.Demand(Permission.ManageAppointments);
+        await _validator.ValidateAndThrowAsync(model, cancellationToken);
+
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        await work.Patients.RequireAsync(model.PatientId, cancellationToken);
+        await work.Repository<Doctor>().RequireAsync(model.DoctorId, cancellationToken);
+
+        Appointment appointment;
+        if (model.Id is { } id)
+        {
+            appointment = await work.Appointments.RequireAsync(id, cancellationToken);
+            work.Appointments.SetExpectedVersion(appointment, model.Version);
+
+            var moved = appointment.StartAt != model.StartAt || appointment.EndAt != model.EndAt
+                || appointment.DoctorId != model.DoctorId || appointment.PatientId != model.PatientId;
+            if (moved)
+            {
+                // A session or consultation already points at this patient and doctor.
+                var linked = await work.ClinicalRecords.AnyAsync(r => r.AppointmentId == id, cancellationToken);
+                if (linked && (appointment.DoctorId != model.DoctorId || appointment.PatientId != model.PatientId))
+                {
+                    throw new DomainException("Muayenesi açılmış randevunun hastası veya doktoru değiştirilemez.");
+                }
+
+                await _conflicts.EnsureBookableAsync(
+                    work, model.DoctorId, model.PatientId, model.StartAt, model.EndAt, id, cancellationToken);
+                appointment.Reschedule(model.StartAt, model.EndAt);
+                appointment.DoctorId = model.DoctorId;
+                appointment.PatientId = model.PatientId;
+                await MoveLinkedSessionAsync(work, appointment, cancellationToken);
+            }
+
+            appointment.Type = model.Type;
+            appointment.Reason = PersonMapping.Blank(model.Reason);
+        }
+        else
+        {
+            await _conflicts.EnsureBookableAsync(
+                work, model.DoctorId, model.PatientId, model.StartAt, model.EndAt, null, cancellationToken);
+            appointment = new Appointment(
+                model.PatientId, model.DoctorId, model.StartAt, model.EndAt, model.Type,
+                PersonMapping.Blank(model.Reason));
+            work.Appointments.Add(appointment);
+        }
+
+        await work.CommitAsync(cancellationToken);
+        return appointment.Id;
+    }
+
+    public Task ConfirmAsync(Guid id, CancellationToken cancellationToken = default)
+        => ChangeAsync(id, a => a.Confirm(), closesAppointment: false, cancellationToken);
+
+    public Task CheckInAsync(Guid id, CancellationToken cancellationToken = default)
+        => ChangeAsync(id, a => a.CheckIn(), closesAppointment: false, cancellationToken);
+
+    public Task CompleteAsync(Guid id, CancellationToken cancellationToken = default)
+        => ChangeAsync(id, a => a.Complete(), closesAppointment: true, cancellationToken);
+
+    public Task CancelAsync(Guid id, string reason, CancellationToken cancellationToken = default)
+        => ChangeAsync(id, a => a.Cancel(reason), closesAppointment: true, cancellationToken);
+
+    public Task MarkNoShowAsync(Guid id, CancellationToken cancellationToken = default)
+        => ChangeAsync(id, a => a.MarkNoShow(), closesAppointment: true, cancellationToken);
+
+    private async Task ChangeAsync(
+        Guid id, Action<Appointment> change, bool closesAppointment, CancellationToken cancellationToken)
+    {
+        _session.Demand(Permission.ManageAppointments);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var appointment = await work.Appointments.RequireAsync(id, cancellationToken);
+
+        // The outcome of a planned session is recorded on its plan, which closes the appointment too.
+        if (closesAppointment && await work.Repository<Entities.Clinical.TreatmentSession>()
+                .AnyAsync(s => s.AppointmentId == id && s.Status == SessionStatus.Planned, cancellationToken))
+        {
+            throw new DomainException("Seans randevusunun sonucunu tedavi planı ekranından işleyin.");
+        }
+
+        change(appointment);
+
+        if (appointment.Status == AppointmentStatus.Cancelled && await work.ClinicalRecords.AnyAsync(
+                r => r.AppointmentId == id && r.Status != TreatmentStatus.Cancelled, cancellationToken))
+        {
+            throw new DomainException("Muayenesi açılmış randevu iptal edilemez; önce muayeneyi iptal edin.");
+        }
+
+        await work.CommitAsync(cancellationToken);
+    }
+
+    private static async Task MoveLinkedSessionAsync(
+        IUnitOfWork work, Appointment appointment, CancellationToken cancellationToken)
+    {
+        var session = await work.Repository<Entities.Clinical.TreatmentSession>().FindWithAsync(
+            s => s.AppointmentId == appointment.Id, cancellationToken, s => s.Plan);
+        if (session is null)
+        {
+            return;
+        }
+
+        if (session.Plan!.DoctorId != appointment.DoctorId || session.Plan.PatientId != appointment.PatientId)
+        {
+            throw new DomainException("Tedavi seansının hastası veya doktoru değiştirilemez.");
+        }
+
+        session.PlannedAt = appointment.StartAt;
+    }
+}

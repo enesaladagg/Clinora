@@ -1,0 +1,36 @@
+namespace Clinora.Business.AI.Providers;
+
+/// <summary>
+/// Configuration section "Ai". Keys come from user secrets or environment variables
+/// (Ai__Gemini__ApiKey, Ai__Groq__ApiKey), never from a committed file.
+/// </summary>
+public sealed class AiOptions
+{
+    public const string SectionName = "Ai";
+
+    public ProviderOptions Gemini { get; set; } = new()
+    {
+        BaseUrl = "https://generativelanguage.googleapis.com/",
+        Model = "gemini-3.8-flash",
+        ApiRevision = "2026-05-20",
+    };
+
+    public ProviderOptions Groq { get; set; } = new()
+    {
+        BaseUrl = "https://api.groq.com/",
+        Model = "openai/gpt-oss-120b",
+    };
+}
+
+public sealed class ProviderOptions
+{
+    public string? ApiKey { get; set; }
+
+    public string BaseUrl { get; set; } = string.Empty;
+
+    public string Model { get; set; } = string.Empty;
+
+    public string? ApiRevision { get; set; }
+
+    public int TimeoutSeconds { get; set; } = 15;
+}
