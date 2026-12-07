@@ -12,7 +12,8 @@ namespace Clinora.DataAccess;
 public static class DependencyInjection
 {
     /// <summary>Registers persistence. Register an <see cref="ICurrentUser"/> first to override the anonymous one.</summary>
-    public static IServiceCollection AddClinicDataAccess(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddClinicDataAccess(
+        this IServiceCollection services, string connectionString, string? demoPassword = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
@@ -25,6 +26,7 @@ public static class DependencyInjection
             .AddInterceptors(provider.GetRequiredService<AuditAndSoftDeleteInterceptor>()));
 
         services.AddSingleton<IUnitOfWorkFactory, EfUnitOfWorkFactory>();
+        services.AddSingleton(new SeedOptions(demoPassword));
         services.AddSingleton<ClinicDataSeeder>();
         services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
         return services;

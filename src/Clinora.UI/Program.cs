@@ -2,6 +2,7 @@ using Clinora.Business.Services;
 using Clinora.UI.Bootstrap;
 using Clinora.UI.Common;
 using Clinora.UI.Shell;
+using DevExpress.XtraEditors;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinora.UI;
@@ -16,6 +17,17 @@ internal static class Program
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         ApplicationConfiguration.Initialize();
         UiSetup.Apply();
+
+        if (!AppHost.HasLocalSettings())
+        {
+            XtraMessageBox.Show(
+                "Veritabanı bağlantı ayarı bulunamadı. Proje klasöründeki Clinora-Baslat.cmd dosyasını çalıştırın " +
+                "veya önce Kurulum.ps1 betiğini çalıştırın.",
+                "Clinora",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
 
         using var services = AppHost.BuildServices();
         var presenter = services.GetRequiredService<ExceptionPresenter>();

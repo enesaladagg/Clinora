@@ -9,14 +9,21 @@ namespace Clinora.UI.Bootstrap;
 /// <summary>Composition root of the desktop application.</summary>
 public static class AppHost
 {
+    /// <summary>The connection string lives in an untracked file, so a fresh clone has none yet.</summary>
+    public static bool HasLocalSettings()
+        => !string.IsNullOrWhiteSpace(
+            BuildConfiguration().GetConnectionString(Business.DependencyInjection.ConnectionStringName));
+
+    private static IConfigurationRoot BuildConfiguration() => new ConfigurationBuilder()
+        .SetBasePath(AppContext.BaseDirectory)
+        .AddJsonFile("appsettings.json", optional: false)
+        .AddJsonFile("appsettings.Local.json", optional: true)
+        .AddEnvironmentVariables()
+        .Build();
+
     public static ServiceProvider BuildServices()
     {
-        var configuration = new ConfigurationBuilder()
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: false)
-            .AddJsonFile("appsettings.Local.json", optional: true)
-            .AddEnvironmentVariables()
-            .Build();
+        var configuration = BuildConfiguration();
 
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);

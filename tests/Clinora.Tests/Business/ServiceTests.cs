@@ -34,6 +34,7 @@ public sealed class BusinessFixture : IAsyncLifetime
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 [$"ConnectionStrings:{DependencyInjection.ConnectionStringName}"] = _database.ConnectionString,
+                [DependencyInjection.DemoPasswordKey] = PostgresFixture.DemoPassword,
             })
             .Build();
 
@@ -63,7 +64,7 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private Task<UserSession> SignInAsync(string username)
-        => _app.Get<IAuthenticationService>().SignInAsync(username, SeedCredentials.DemoPassword, Ct);
+        => _app.Get<IAuthenticationService>().SignInAsync(username, PostgresFixture.DemoPassword, Ct);
 
     [Fact]
     public async Task New_doctor_and_staff_get_working_logins()

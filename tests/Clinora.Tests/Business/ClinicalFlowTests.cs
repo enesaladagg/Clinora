@@ -5,6 +5,7 @@ using Clinora.DataAccess.Seed;
 using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Exceptions;
+using Clinora.Tests.Persistence;
 
 namespace Clinora.Tests.Business;
 
@@ -24,7 +25,7 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
     {
         var authentication = _app.Get<IAuthenticationService>();
         var treatments = _app.Get<ITreatmentService>();
-        await authentication.SignInAsync(SeedCredentials.InternalMedicineUsername, SeedCredentials.DemoPassword, Ct);
+        await authentication.SignInAsync(SeedCredentials.InternalMedicineUsername, PostgresFixture.DemoPassword, Ct);
         var patient = await PatientAsync("Fatma Demir");
 
         var id = await treatments.OpenWalkInConsultationAsync(patient, Ct);
@@ -40,7 +41,7 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
             await treatments.OpenWalkInConsultationAsync(await PatientAsync("Ayşe Yılmaz"), Ct), Ct);
         Assert.Equal(AllergySeverity.Severe, Assert.Single(allergic.Profile.Allergies).Severity);
 
-        await authentication.SignInAsync(SeedCredentials.AdminUsername, SeedCredentials.DemoPassword, Ct);
+        await authentication.SignInAsync(SeedCredentials.AdminUsername, PostgresFixture.DemoPassword, Ct);
         await Assert.ThrowsAsync<AccessDeniedException>(() => treatments.OpenWalkInConsultationAsync(patient, Ct));
     }
 
@@ -50,12 +51,12 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
         var authentication = _app.Get<IAuthenticationService>();
         var treatments = _app.Get<ITreatmentService>();
         var ai = _app.Get<IAIAnalysisService>();
-        await authentication.SignInAsync(SeedCredentials.PhysiotherapyUsername, SeedCredentials.DemoPassword, Ct);
+        await authentication.SignInAsync(SeedCredentials.PhysiotherapyUsername, PostgresFixture.DemoPassword, Ct);
         var patient = await PatientAsync("Ayşe Yılmaz");
         await treatments.CreateTherapyPlanAsync(
             new TherapyPlanModel { PatientId = patient, PlannedSessionCount = 2, TherapyGoal = "Özet sınaması" }, Ct);
 
-        await authentication.SignInAsync(SeedCredentials.InternalMedicineUsername, SeedCredentials.DemoPassword, Ct);
+        await authentication.SignInAsync(SeedCredentials.InternalMedicineUsername, PostgresFixture.DemoPassword, Ct);
         var record = await treatments.OpenWalkInConsultationAsync(patient, Ct);
         var response = await ai.SummarizePatientAsync(record, Ct);
 
@@ -67,7 +68,7 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
         Assert.Equal(response.Result.Overview, stored.Summary!.Overview);
         Assert.Equal(response.Result.Highlights, stored.Summary.Highlights);
 
-        await authentication.SignInAsync(SeedCredentials.PhysiotherapyUsername, SeedCredentials.DemoPassword, Ct);
+        await authentication.SignInAsync(SeedCredentials.PhysiotherapyUsername, PostgresFixture.DemoPassword, Ct);
         await Assert.ThrowsAsync<AccessDeniedException>(() => ai.SummarizePatientAsync(record, Ct));
     }
 
@@ -76,20 +77,20 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
     {
         var authentication = _app.Get<IAuthenticationService>();
         const string replacement = "Yeni-Parola-2026";
-        await authentication.SignInAsync(SeedCredentials.ReceptionUsername, SeedCredentials.DemoPassword, Ct);
+        await authentication.SignInAsync(SeedCredentials.ReceptionUsername, PostgresFixture.DemoPassword, Ct);
 
         await Assert.ThrowsAsync<DomainException>(() => authentication.ChangePasswordAsync("yanlis-1234", replacement, Ct));
         await Assert.ThrowsAsync<DomainException>(
-            () => authentication.ChangePasswordAsync(SeedCredentials.DemoPassword, "kisa1", Ct));
+            () => authentication.ChangePasswordAsync(PostgresFixture.DemoPassword, "kisa1", Ct));
         await Assert.ThrowsAsync<DomainException>(() => authentication.ChangePasswordAsync(
-            SeedCredentials.DemoPassword, SeedCredentials.DemoPassword, Ct));
+            PostgresFixture.DemoPassword, PostgresFixture.DemoPassword, Ct));
 
-        await authentication.ChangePasswordAsync(SeedCredentials.DemoPassword, replacement, Ct);
+        await authentication.ChangePasswordAsync(PostgresFixture.DemoPassword, replacement, Ct);
         authentication.SignOut();
         await Assert.ThrowsAsync<AccessDeniedException>(
-            () => authentication.ChangePasswordAsync(replacement, SeedCredentials.DemoPassword, Ct));
+            () => authentication.ChangePasswordAsync(replacement, PostgresFixture.DemoPassword, Ct));
         await Assert.ThrowsAsync<DomainException>(() => authentication.SignInAsync(
-            SeedCredentials.ReceptionUsername, SeedCredentials.DemoPassword, Ct));
+            SeedCredentials.ReceptionUsername, PostgresFixture.DemoPassword, Ct));
         await authentication.SignInAsync(SeedCredentials.ReceptionUsername, replacement, Ct);
 
         // Five wrong guesses lock the account, even from an open session.
@@ -108,7 +109,7 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
     public async Task Calendar_entry_leads_to_its_therapy_plan()
     {
         await _app.Get<IAuthenticationService>()
-            .SignInAsync(SeedCredentials.PhysiotherapyUsername, SeedCredentials.DemoPassword, Ct);
+            .SignInAsync(SeedCredentials.PhysiotherapyUsername, PostgresFixture.DemoPassword, Ct);
         var treatments = _app.Get<ITreatmentService>();
         var appointments = _app.Get<IAppointmentService>();
 

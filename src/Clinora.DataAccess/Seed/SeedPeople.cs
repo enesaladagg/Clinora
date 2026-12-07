@@ -106,12 +106,12 @@ internal static class SeedPeople
     }
 
     public static List<UserAccount> CreateUserAccounts(
-        IReadOnlyList<Doctor> doctors, IReadOnlyList<ClinicStaff> staff)
+        IReadOnlyList<Doctor> doctors, IReadOnlyList<ClinicStaff> staff, string password)
     {
         UserAccount Create(string username, UserRole role, Guid? doctorId, Guid? staffId) => new()
         {
             Username = username,
-            PasswordHash = PasswordHasher.Hash(SeedCredentials.DemoPassword),
+            PasswordHash = PasswordHasher.Hash(password),
             Role = role,
             DoctorId = doctorId,
             StaffId = staffId,

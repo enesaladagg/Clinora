@@ -26,7 +26,7 @@ docker compose down -v
 Ardından `Clinora-Baslat.cmd` dosyasını çalıştırın.
 
 **Hesaplar:** `admin`, `kabul`, `dr.aydin` (Dahiliye), `dr.sahin` (Kardiyoloji), `dr.arslan` (Fizik Tedavi).
-Ortak demo parolası `src/Clinora.DataAccess/Seed/SeedCredentials.cs` dosyasındadır.
+Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/appsettings.Local.json`).
 
 ## 2. Açılış (3 dakika)
 

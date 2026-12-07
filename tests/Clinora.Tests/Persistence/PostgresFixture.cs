@@ -1,3 +1,4 @@
+using System.Globalization;
 using Clinora.DataAccess;
 using Clinora.DataAccess.Context;
 using Clinora.DataAccess.UnitOfWork;
@@ -19,9 +20,38 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <summary>Clock used by migration and seeding; the system clock when null.</summary>
     public TimeProvider? Clock { get; init; }
 
+    /// <summary>Password of the demo accounts in the throw-away databases; new on every run.</summary>
+    public static string DemoPassword { get; } = $"Test-{Guid.NewGuid():N}1";
+
     private static string ServerConnectionString =>
-        Environment.GetEnvironmentVariable("CLINORA_TEST_SERVER")
-        ?? "Host=127.0.0.1;Port=5432;Username=clinora;Password=clinora_local_dev";
+        Environment.GetEnvironmentVariable("CLINORA_TEST_SERVER") ?? FromDotEnv();
+
+    /// <summary>The same untracked .env file that docker compose reads.</summary>
+    private static string FromDotEnv()
+    {
+        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+        {
+            var file = Path.Combine(folder.FullName, ".env");
+            if (!File.Exists(file))
+            {
+                continue;
+            }
+
+            var values = File.ReadAllLines(file)
+                .Select(line => line.Split('=', 2))
+                .Where(pair => pair.Length == 2)
+                .ToDictionary(pair => pair[0].Trim(), pair => pair[1].Trim());
+            return new NpgsqlConnectionStringBuilder
+            {
+                Host = "127.0.0.1",
+                Port = int.Parse(values.GetValueOrDefault("POSTGRES_PORT", "5432"), CultureInfo.InvariantCulture),
+                Username = values.GetValueOrDefault("POSTGRES_USER", "clinora"),
+                Password = values["POSTGRES_PASSWORD"],
+            }.ConnectionString;
+        }
+
+        throw new InvalidOperationException("Run Kurulum.ps1 first, or set CLINORA_TEST_SERVER.");
+    }
 
     public IServiceProvider Services => _services ?? throw new InvalidOperationException("Fixture not initialized.");
 
@@ -46,7 +76,7 @@ public sealed class PostgresFixture : IAsyncLifetime
         }
 
         _services = services
-            .AddClinicDataAccess(ConnectionString)
+            .AddClinicDataAccess(ConnectionString, DemoPassword)
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         await Services.GetRequiredService<IDatabaseInitializer>().InitializeAsync();

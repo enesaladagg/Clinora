@@ -9,7 +9,7 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<Cli
     public ClinicDbContext CreateDbContext(string[] args)
     {
         var connectionString = Environment.GetEnvironmentVariable("CLINORA_CONNECTION")
-            ?? "Host=127.0.0.1;Port=5432;Database=clinora;Username=clinora;Password=clinora_local_dev";
+            ?? "Host=127.0.0.1;Port=5432;Database=clinora;Username=clinora";
 
         var options = new DbContextOptionsBuilder<ClinicDbContext>()
             .UseNpgsql(connectionString)

@@ -5,6 +5,7 @@ using Clinora.DataAccess.Seed;
 using Clinora.Entities.Common;
 using Clinora.Entities.Exceptions;
 using Clinora.Entities.Organization;
+using Clinora.Tests.Persistence;
 
 namespace Clinora.Tests.Business;
 
@@ -36,7 +37,7 @@ public sealed class DashboardTests : IClassFixture<BusinessFixture>
     public async Task Contraindicated_procedures_are_refused_or_need_a_reason()
     {
         await _app.Get<IAuthenticationService>()
-            .SignInAsync(SeedCredentials.PhysiotherapyUsername, SeedCredentials.DemoPassword, Ct);
+            .SignInAsync(SeedCredentials.PhysiotherapyUsername, PostgresFixture.DemoPassword, Ct);
         var treatments = _app.Get<ITreatmentService>();
         var patients = _app.Get<IPatientService>();
 
@@ -87,7 +88,7 @@ public sealed class DashboardTests : IClassFixture<BusinessFixture>
         var dashboard = _app.Get<IDashboardService>();
         var today = ClinicTime.Today(TimeProvider.System);
 
-        await authentication.SignInAsync(SeedCredentials.AdminUsername, SeedCredentials.DemoPassword, Ct);
+        await authentication.SignInAsync(SeedCredentials.AdminUsername, PostgresFixture.DemoPassword, Ct);
         var snapshot = await dashboard.GetAsync(today.AddDays(-30), today.AddDays(7), Ct);
 
         Assert.True(snapshot.TotalPatients >= 40);
@@ -102,7 +103,7 @@ public sealed class DashboardTests : IClassFixture<BusinessFixture>
 
         await Assert.ThrowsAsync<DomainException>(() => dashboard.GetAsync(today, today.AddDays(-1), Ct));
 
-        await authentication.SignInAsync(SeedCredentials.ReceptionUsername, SeedCredentials.DemoPassword, Ct);
+        await authentication.SignInAsync(SeedCredentials.ReceptionUsername, PostgresFixture.DemoPassword, Ct);
         await Assert.ThrowsAsync<AccessDeniedException>(() => dashboard.GetAsync(today, today, Ct));
     }
 }

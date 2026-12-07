@@ -1,10 +1,11 @@
 namespace Clinora.DataAccess.Seed;
 
-/// <summary>Credentials of the fictitious demo accounts. For local development and presentations only.</summary>
+/// <summary>
+/// User names of the fictitious demo accounts. Their password is not part of the source code; it is
+/// read from the local, untracked settings when an empty database is seeded.
+/// </summary>
 public static class SeedCredentials
 {
-    public const string DemoPassword = "Klinik2026!";
-
     public const string AdminUsername = "admin";
     public const string ReceptionUsername = "kabul";
     public const string SecondReceptionUsername = "kabul2";

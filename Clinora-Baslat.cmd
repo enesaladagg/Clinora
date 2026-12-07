@@ -3,6 +3,16 @@ rem Clinora'yi tek tikla baslatir: Docker Desktop, PostgreSQL ve uygulama.
 chcp 65001 >nul
 cd /d "%~dp0"
 
+if not exist ".env" goto kurulum
+if not exist "src\Clinora.UI\appsettings.Local.json" goto kurulum
+goto hazir
+
+:kurulum
+powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%~dp0Kurulum.ps1"
+if errorlevel 1 goto hata
+
+:hazir
+
 docker info >nul 2>&1
 if errorlevel 1 (
     echo Docker Desktop başlatılıyor, lütfen bekleyin...

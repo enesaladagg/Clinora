@@ -39,7 +39,7 @@ public sealed class PersistenceTests : IClassFixture<PostgresFixture>
         Assert.True(await context.Prescriptions.CountAsync(Ct) > 0);
 
         var admin = await context.UserAccounts.SingleAsync(u => u.Username == SeedCredentials.AdminUsername, Ct);
-        Assert.True(PasswordHasher.Verify(SeedCredentials.DemoPassword, admin.PasswordHash));
+        Assert.True(PasswordHasher.Verify(PostgresFixture.DemoPassword, admin.PasswordHash));
     }
 
     [Fact]

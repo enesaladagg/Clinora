@@ -1,5 +1,6 @@
 using Clinora.DataAccess.Context;
 using Clinora.Entities.Common;
+using Clinora.Entities.Exceptions;
 using Clinora.Entities.Medical;
 using Clinora.Entities.Organization;
 using Clinora.Entities.People;
@@ -17,7 +18,13 @@ internal sealed class ClinicDataSeeder
 
     private readonly TimeProvider _timeProvider;
 
-    public ClinicDataSeeder(TimeProvider timeProvider) => _timeProvider = timeProvider;
+    private readonly SeedOptions _options;
+
+    public ClinicDataSeeder(TimeProvider timeProvider, SeedOptions options)
+    {
+        _timeProvider = timeProvider;
+        _options = options;
+    }
 
     public async Task SeedIfEmptyAsync(ClinicDbContext context, CancellationToken cancellationToken)
     {
@@ -25,6 +32,13 @@ internal sealed class ClinicDataSeeder
         if (await context.Departments.IgnoreQueryFilters().AnyAsync(cancellationToken))
         {
             return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_options.DemoPassword))
+        {
+            throw new DomainException(
+                "Boş veritabanına demo hesapları açılamadı: yerel ayarlarda 'Seed:DemoPassword' tanımlı değil. " +
+                "Proje klasöründeki Kurulum.ps1 betiğini çalıştırın.");
         }
 
         var random = new Random(RandomSeed);
@@ -39,7 +53,7 @@ internal sealed class ClinicDataSeeder
         context.AddRange(doctors);
         context.AddRange(SeedPeople.CreateWorkingHours(doctors));
         context.AddRange(staff);
-        context.AddRange(SeedPeople.CreateUserAccounts(doctors, staff));
+        context.AddRange(SeedPeople.CreateUserAccounts(doctors, staff, _options.DemoPassword));
         context.AddRange(patients);
 
         new SeedActivityGenerator(

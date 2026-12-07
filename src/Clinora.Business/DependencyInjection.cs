@@ -23,6 +23,7 @@ public interface IDatabaseStartup
 public static class DependencyInjection
 {
     public const string ConnectionStringName = "ClinicDb";
+    public const string DemoPasswordKey = "Seed:DemoPassword";
 
     public static IServiceCollection AddClinicBusiness(this IServiceCollection services, IConfiguration configuration)
     {
@@ -33,7 +34,7 @@ public static class DependencyInjection
         services.AddSingleton<UserSessionContext>();
         services.AddSingleton<IUserSessionContext>(p => p.GetRequiredService<UserSessionContext>());
         services.AddSingleton<ICurrentUser>(p => p.GetRequiredService<UserSessionContext>());
-        services.AddClinicDataAccess(connectionString);
+        services.AddClinicDataAccess(connectionString, configuration[DemoPasswordKey]);
         services.AddLogging();
         services.AddSingleton<IDatabaseStartup, DatabaseStartup>();
 

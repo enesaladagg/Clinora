@@ -32,7 +32,7 @@ Tarih: 7 Aralık 2026
 - Yetki her service metodunda kontrol edilir; menü gizleme güvenlik sayılmaz.
 - AI'a ad, kimlik no, telefon gönderilmez; serbest metindeki desenler maskelenir. Üçüncü kişilerin
   adları güvenilir biçimde ayıklanamaz, bu yüzden ücretsiz katmanlara yalnızca kurgusal veri gönderilmelidir.
-- Depodaki parolalar yalnızca yerel geliştirme veritabanı ve kurgusal demo hesapları içindir. Gerçek bir
+- Depoda parola veya bağlantı dizesi yoktur; `Kurulum.ps1` bunları izlenmeyen yerel dosyalara yazar. Gerçek bir
   kurulumda değiştirilmeleri gerekir.
 
 ## Bilinen sınırlar

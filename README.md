@@ -29,6 +29,17 @@ Anahtar yoksa uygulama çevrimdışı kural motoruyla çalışır. Anahtarlar do
 environment variable olarak verilir: `Ai__Gemini__ApiKey` ve `Ai__Groq__ApiKey`.
 Ücretsiz katmanlara yalnızca kurgusal demo verisi gönderilmelidir.
 
+## Kullanılan teknolojiler
+
+| Alan | Teknoloji |
+|---|---|
+| Dil ve platform | C#, .NET 10, Windows Forms |
+| Arayüz | DevExpress WinForms 26.1 (WXI teması) |
+| Veritabanı | PostgreSQL 17 (Docker), jsonb sütunları |
+| Veri erişimi | Entity Framework Core 10, Npgsql, Repository ve Unit of Work |
+| Yapay zeka | Google Gemini ve Groq API (HttpClient), çevrimdışı kural motoru |
+| Doğrulama ve test | FluentValidation, xUnit |
+
 ## Gereksinimler
 
 - .NET SDK 10.0.4xx
@@ -38,19 +49,33 @@ environment variable olarak verilir: `Ai__Gemini__ApiKey` ve `Ai__Groq__ApiKey`.
 ## Çalıştırma
 
 **Tek tık:** `Clinora-Baslat.cmd` dosyasına çift tıklayın; Docker Desktop'ı, veritabanını ve
-uygulamayı sırayla başlatır.
+uygulamayı sırayla başlatır. İlk çalıştırmada sizden demo hesapları için bir parola ister.
+
+## Parolalar ve yerel ayarlar
+
+Depoda parola, bağlantı dizesi veya API anahtarı bulunmaz. `Kurulum.ps1` iki yerel dosya oluşturur ve
+ikisi de Git'e eklenmez:
+
+- `.env`: veritabanı için rastgele üretilen parola (docker compose okur).
+- `src/Clinora.UI/appsettings.Local.json`: bağlantı dizesi ve demo hesaplarının parolası.
 
 ## Veritabanı ve kayıtlar
 
 Uygulama, Docker içindeki PostgreSQL'e bağlanır (`127.0.0.1:5432`, veritabanı `clinora`). Veriler
 `clinora_clinora-pgdata` adlı volume'de kalıcıdır; uygulamayı veya container'ı kapatmak silmez.
-Bağlantı ayarı `src/Clinora.UI/appsettings.json` dosyasındadır.
+Bağlantı ayarı `src/Clinora.UI/appsettings.Local.json` dosyasındadır.
 
 Yeni hekim veya personelin sisteme girebilmesi için yönetici, ilgili listede kaydı seçip
 **Giriş Hesabı** düğmesiyle kullanıcı adı ve parola tanımlar. Herkes kendi parolasını şeritteki
 **Parola Değiştir** düğmesiyle değiştirebilir.
 
 ### Adım adım
+
+Yerel ayarları bir kez oluşturun:
+
+```powershell
+.\Kurulum.ps1
+```
 
 PostgreSQL'i başlatın:
 
@@ -84,12 +109,13 @@ dotnet test Clinora.slnx
 docker compose --profile tools up -d
 ```
 
-Varsayılan portlar veya parolalar için `.env.example` dosyasını `.env` adıyla kopyalayıp değiştirin.
+Portları veya parolaları değiştirmek için `.env` dosyasını düzenleyin. Var olan bir veritabanının
+parolası `.env` değiştirilince kendiliğinden değişmez.
 
 ## Demo hesapları
 
-Kullanıcı adları ve ortak demo parolası
-[SeedCredentials.cs](src/Clinora.DataAccess/Seed/SeedCredentials.cs) dosyasındadır.
+Kullanıcı adları: `admin`, `kabul`, `kabul2`, `dr.aydin`, `dr.sahin`, `dr.arslan`. Ortak parola,
+kurulumda sizin belirlediğiniz demo parolasıdır; yalnızca boş veritabanı ilk kez doldurulurken kullanılır.
 Tüm kişi verileri kurgusaldır.
 
 ## Demo senaryo hastaları
