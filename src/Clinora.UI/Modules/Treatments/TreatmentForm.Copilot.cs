@@ -216,6 +216,13 @@ public partial class TreatmentForm
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        if (_changed && _canEdit
+            && !GridHelpers.Confirm(this, "Kaydedilmemiş değişiklikler var. Kaydetmeden kapatılsın mı?"))
+        {
+            e.Cancel = true;
+            return;
+        }
+
         _aiRequest?.Cancel();
         flyoutPanel.HidePopup();
         base.OnFormClosing(e);

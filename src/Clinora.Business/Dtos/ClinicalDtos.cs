@@ -117,6 +117,9 @@ public sealed class SessionScheduleModel
     public DateTime StartAt { get; set; }
 
     public string ProcedureName { get; set; } = string.Empty;
+
+    /// <summary>Required when the procedure carries a high risk for the patient.</summary>
+    public string? RiskAcknowledgementReason { get; set; }
 }
 
 public sealed class PrescriptionItemModel

@@ -70,7 +70,11 @@ public partial class MainForm : RibbonForm
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        OpenModule("patients");
+        // Reception has no dashboard and starts with the patient list.
+        if (OpenModule("dashboard") is null)
+        {
+            OpenModule("patients");
+        }
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)

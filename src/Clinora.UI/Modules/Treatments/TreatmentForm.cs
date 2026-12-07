@@ -22,6 +22,8 @@ public partial class TreatmentForm : BaseEditForm
     private readonly Guid _treatmentId;
     private TreatmentDetail? _detail;
     private bool _canEdit;
+    private bool _showing;
+    private bool _changed;
 
     public TreatmentForm(
         ITreatmentService treatments,
@@ -65,6 +67,32 @@ public partial class TreatmentForm : BaseEditForm
         btnDraft.Click += (_, _) => DraftEpicrisis();
 
         InitializeCopilot();
+        TrackChanges();
+    }
+
+    /// <summary>Remembers that something was typed, so that closing does not silently lose it.</summary>
+    private void TrackChanges()
+    {
+        BaseEdit[] editors =
+        [
+            txtComplaint, txtDiagnosisCode, txtDiagnosisName, memoNotes, dateFollowUp, spinSystolic, spinDiastolic,
+            spinPulse, spinTemperature, spinSaturation, spinWeight, spinHeight, spinPain, txtEcg, spinEf,
+        ];
+        foreach (var editor in editors)
+        {
+            editor.EditValueChanged += (_, _) => MarkChanged();
+        }
+
+        _findingRows.ListChanged += (_, _) => MarkChanged();
+        richEpicrisis.ContentChanged += (_, _) => MarkChanged();
+    }
+
+    private void MarkChanged()
+    {
+        if (!_showing)
+        {
+            _changed = true;
+        }
     }
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
@@ -76,7 +104,16 @@ public partial class TreatmentForm : BaseEditForm
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
         _detail = await _treatments.GetAsync(_treatmentId, cancellationToken);
-        Show(_detail);
+        _showing = true;
+        try
+        {
+            Show(_detail);
+            _changed = false;
+        }
+        finally
+        {
+            _showing = false;
+        }
     }
 
     private void Show(TreatmentDetail detail)

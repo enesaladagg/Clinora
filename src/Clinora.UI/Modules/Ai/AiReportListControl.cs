@@ -26,11 +26,27 @@ public partial class AiReportListControl : BaseModuleControl
 
         btnReview.Enabled = session.Has(Permission.UseAi);
         btnReview.Click += OnReview;
-        searchPatient.EditValueChanged += (_, _) => Execute(LoadReportsAsync);
+        searchPatient.EditValueChanged += (_, _) =>
+        {
+            // Rows of the previously chosen patient are cleared at once.
+            gridControl.DataSource = null;
+            memoDetail.Text = string.Empty;
+            Reload();
+        };
         viewControl.FocusedRowObjectChanged += (_, _) => ShowDetail();
     }
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
+    {
+        if (searchPatient.Properties.DataSource is null)
+        {
+            await LoadPatientsAsync(cancellationToken);
+        }
+
+        await LoadReportsAsync(cancellationToken);
+    }
+
+    private async Task LoadPatientsAsync(CancellationToken cancellationToken)
     {
         var patients = await _patients.SearchAsync(null, take: 500, cancellationToken: cancellationToken);
         searchPatient.Properties.DataSource = patients.ToList();

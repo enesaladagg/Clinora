@@ -1,0 +1,108 @@
+using Clinora.Business.Common;
+using Clinora.Business.Dtos;
+using Clinora.Business.Services;
+using Clinora.DataAccess.Seed;
+using Clinora.Entities.Common;
+using Clinora.Entities.Exceptions;
+using Clinora.Entities.Organization;
+
+namespace Clinora.Tests.Business;
+
+public sealed class DashboardTests : IClassFixture<BusinessFixture>
+{
+    private readonly BusinessFixture _app;
+
+    public DashboardTests(BusinessFixture app) => _app = app;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public void Working_minutes_follow_the_weekly_pattern()
+    {
+        DoctorWorkingHour[] hours =
+        [
+            new() { DayOfWeek = DayOfWeek.Monday, StartTime = new(9, 0), EndTime = new(12, 0) },
+            new() { DayOfWeek = DayOfWeek.Tuesday, StartTime = new(13, 0), EndTime = new(14, 30) },
+        ];
+
+        // Monday 1 March 2027 to Monday 8 March 2027: two Mondays and one Tuesday.
+        Assert.Equal(450, DashboardCalculator.WorkingMinutes(hours, new(2027, 3, 1), new(2027, 3, 8)));
+        Assert.Equal(0, DashboardCalculator.Percent(5, 0));
+        Assert.Equal(100, DashboardCalculator.Percent(7, 5));
+        Assert.Equal(67, DashboardCalculator.Percent(2, 3));
+    }
+
+    [Fact]
+    public async Task Contraindicated_procedures_are_refused_or_need_a_reason()
+    {
+        await _app.Get<IAuthenticationService>()
+            .SignInAsync(SeedCredentials.PhysiotherapyUsername, SeedCredentials.DemoPassword, Ct);
+        var treatments = _app.Get<ITreatmentService>();
+        var patients = _app.Get<IPatientService>();
+
+        async Task<Guid> PlanAsync(string name)
+        {
+            var patient = (await patients.SearchAsync(name, cancellationToken: Ct))[0].Id;
+            var plan = await treatments.CreateTherapyPlanAsync(
+                new TherapyPlanModel { PatientId = patient, PlannedSessionCount = 2, TherapyGoal = "Sınama" }, Ct);
+            await treatments.StartAsync(plan, Ct);
+            return plan;
+        }
+
+        var date = ClinicTime.Today(TimeProvider.System).AddDays(100);
+        while (date.DayOfWeek != DayOfWeek.Wednesday)
+        {
+            date = date.AddDays(1);
+        }
+
+        // Pacemaker: electrotherapy is refused even with a reason, exercise is fine.
+        var session = new SessionScheduleModel
+        {
+            TreatmentId = await PlanAsync("Ali Çelik"),
+            StartAt = ClinicTime.ToUtc(date, new TimeOnly(9, 0)),
+            ProcedureName = "TENS ve sıcak uygulama",
+            RiskAcknowledgementReason = "yine de",
+        };
+        var refused = await Assert.ThrowsAsync<DomainException>(() => treatments.ScheduleSessionAsync(session, Ct));
+        Assert.Contains("Kalp pili", refused.Message, StringComparison.Ordinal);
+        session.ProcedureName = "Egzersiz tedavisi";
+        await treatments.ScheduleSessionAsync(session, Ct);
+
+        // Warfarin user: a surgical procedure is allowed only with a written reason.
+        var surgery = new SessionScheduleModel
+        {
+            TreatmentId = await PlanAsync("Fatma Demir"),
+            StartAt = ClinicTime.ToUtc(date, new TimeOnly(11, 0)),
+            ProcedureName = "Diş çekimi",
+        };
+        await Assert.ThrowsAsync<RiskAcknowledgementRequiredException>(() => treatments.ScheduleSessionAsync(surgery, Ct));
+        surgery.RiskAcknowledgementReason = "INR kontrol edildi";
+        await treatments.ScheduleSessionAsync(surgery, Ct);
+    }
+
+    [Fact]
+    public async Task Snapshot_summarises_the_seeded_clinic_for_permitted_roles()
+    {
+        var authentication = _app.Get<IAuthenticationService>();
+        var dashboard = _app.Get<IDashboardService>();
+        var today = ClinicTime.Today(TimeProvider.System);
+
+        await authentication.SignInAsync(SeedCredentials.AdminUsername, SeedCredentials.DemoPassword, Ct);
+        var snapshot = await dashboard.GetAsync(today.AddDays(-30), today.AddDays(7), Ct);
+
+        Assert.True(snapshot.TotalPatients >= 40);
+        Assert.True(snapshot.PeriodAppointments > 50);
+        Assert.InRange(snapshot.OccupancyPercent, 1, 100);
+        Assert.InRange(snapshot.PlanCompletionPercent, 50, 100);
+        Assert.InRange(snapshot.SessionAttendancePercent, 50, 100);
+        Assert.Equal(snapshot.PeriodAppointments, snapshot.ByDepartment.Sum(d => d.Count));
+        Assert.Equal(snapshot.PeriodAppointments, snapshot.ByDay.Sum(d => d.Count));
+        // At least the seeded plans; other tests of this class may add more.
+        Assert.True(snapshot.TherapyPlanStatuses.Sum(s => s.Count) >= 12);
+
+        await Assert.ThrowsAsync<DomainException>(() => dashboard.GetAsync(today, today.AddDays(-1), Ct));
+
+        await authentication.SignInAsync(SeedCredentials.ReceptionUsername, SeedCredentials.DemoPassword, Ct);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => dashboard.GetAsync(today, today, Ct));
+    }
+}

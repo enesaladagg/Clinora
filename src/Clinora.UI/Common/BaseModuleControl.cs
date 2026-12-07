@@ -12,6 +12,7 @@ public class BaseModuleControl : XtraUserControl
     private readonly UiOperation _operation;
     private ExceptionPresenter? _presenter;
     private bool _loaded;
+    private bool _reloadRequested;
 
     public BaseModuleControl() => _operation = new UiOperation(this);
 
@@ -32,7 +33,28 @@ public class BaseModuleControl : XtraUserControl
         }
     }
 
-    protected void Reload() => Execute(LoadDataAsync);
+    /// <summary>
+    /// Loads the latest choice of the user. A request arriving while data is loading is not
+    /// dropped, otherwise the screen could keep showing rows of the previous selection.
+    /// </summary>
+    protected void Reload()
+    {
+        if (IsBusy)
+        {
+            _reloadRequested = true;
+            return;
+        }
+
+        Execute(async cancellationToken =>
+        {
+            do
+            {
+                _reloadRequested = false;
+                await LoadDataAsync(cancellationToken);
+            }
+            while (_reloadRequested);
+        });
+    }
 
     protected override void OnLoad(EventArgs e)
     {

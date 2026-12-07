@@ -11,10 +11,10 @@ Klinik Yönetimi, Tedavi Süreci Takibi ve Yapay Zeka Destek Otomasyonu.
 | 2 | Business logic ve 3 katmanlı AI motoru | Tamam (Gemini/Groq canlı anahtarla henüz denenmedi) |
 | 3 | DevExpress shell, login, ana modüller | Tamam |
 | 4 | Randevu takvimi, tedavi süreci, AI Copilot | Tamam |
-| 5 | Dashboard, final denetim, jüri rehberi | Bekliyor |
+| 5 | Dashboard, [final denetim](docs/Final-Denetim.md), [jüri rehberi](docs/Juri-Sunum-Rehberi.md) | Tamam |
 
-Arayüzde giriş, hasta, randevu takvimi, muayene ve seanslı tedavi, reçete, AI Copilot, AI rapor
-geçmişi, hekim, bölüm ve personel ekranları vardır. Dashboard Faz 5'te eklenecektir.
+Arayüzde giriş, özet paneli, hasta, randevu takvimi, muayene ve seanslı tedavi, reçete, AI Copilot,
+AI rapor geçmişi, hekim, bölüm ve personel ekranları vardır.
 
 ## DevExpress
 

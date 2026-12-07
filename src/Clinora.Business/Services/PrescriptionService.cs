@@ -30,7 +30,7 @@ public sealed class RiskAcknowledgementRequiredException : DomainException
     }
 
     public RiskAcknowledgementRequiredException(RiskAssessmentResult assessment)
-        : base("Yüksek riskli reçete: devam etmek için gerekçe yazmalısınız.")
+        : base("Yüksek riskli işlem: devam etmek için gerekçe yazmalısınız.")
         => Assessment = assessment;
 
     public RiskAssessmentResult? Assessment { get; }

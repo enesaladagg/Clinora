@@ -1,5 +1,6 @@
 using Clinora.Business.Dtos;
 using Clinora.Business.Services;
+using Clinora.Entities.Enums;
 using Clinora.UI.Common;
 
 namespace Clinora.UI.Modules.Treatments;
@@ -8,9 +9,11 @@ public partial class SessionForm : BaseEditForm
 {
     private readonly ITreatmentService _treatments;
     private readonly PlanTarget _target;
+    private readonly ExceptionPresenter _presenter;
 
     public SessionForm(ITreatmentService treatments, ExceptionPresenter presenter, PlanTarget target)
     {
+        _presenter = presenter;
         _treatments = treatments;
         _target = target;
         InitializeComponent();
@@ -38,6 +41,30 @@ public partial class SessionForm : BaseEditForm
             [nameof(SessionScheduleModel.StartAt)] = timeStart,
             [nameof(SessionScheduleModel.ProcedureName)] = txtProcedure,
         };
+        _ = SaveAsync(model, fields);
+    }
+
+    private async Task SaveAsync(SessionScheduleModel model, Dictionary<string, Control> fields)
+    {
+        try
+        {
+            // Asked before the wait overlay of the save opens. A critical risk is refused by the save.
+            var risk = await _treatments.CheckProcedureAsync(model.TreatmentId, model.ProcedureName);
+            if (risk.OverallSeverity == RiskSeverity.High)
+            {
+                model.RiskAcknowledgementReason = Prompts.AskReason(this, "Riskli işlem: yine de planlanacaksa gerekçe girin");
+                if (model.RiskAcknowledgementReason is null)
+                {
+                    return;
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            _presenter.Present(exception, this);
+            return;
+        }
+
         Save(errorProvider, fields, cancellationToken => _treatments.ScheduleSessionAsync(model, cancellationToken));
     }
 }

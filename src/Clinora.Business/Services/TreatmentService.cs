@@ -1,3 +1,6 @@
+using Clinora.Business.AI;
+using Clinora.Business.AI.Contracts;
+using Clinora.Business.AI.Offline;
 using Clinora.Business.Common;
 using Clinora.Business.Dtos;
 using Clinora.Business.Scheduling;
@@ -38,6 +41,11 @@ public interface ITreatmentService
 
     Task CancelAsync(Guid id, string reason, CancellationToken cancellationToken = default);
 
+    /// <summary>Contraindications of a planned procedure for the patient of the plan.</summary>
+    Task<RiskAssessmentResult> CheckProcedureAsync(
+        Guid treatmentId, string procedureName, CancellationToken cancellationToken = default);
+
+    /// <summary>A critical contraindication is refused; a high one needs a written justification.</summary>
     Task<Guid> ScheduleSessionAsync(SessionScheduleModel model, CancellationToken cancellationToken = default);
 
     Task CompleteSessionAsync(
@@ -58,6 +66,7 @@ internal sealed class TreatmentService : ITreatmentService
     private readonly IValidator<SessionScheduleModel> _sessionValidator;
     private readonly AppointmentConflictDetector _conflicts;
     private readonly TimeProvider _timeProvider;
+    private readonly PatientContextFactory _contexts;
 
     public TreatmentService(
         IUnitOfWorkFactory unitOfWork,
@@ -66,8 +75,10 @@ internal sealed class TreatmentService : ITreatmentService
         IValidator<TherapyPlanModel> planValidator,
         IValidator<SessionScheduleModel> sessionValidator,
         AppointmentConflictDetector conflicts,
+        PatientContextFactory contexts,
         TimeProvider timeProvider)
     {
+        _contexts = contexts;
         _unitOfWork = unitOfWork;
         _session = session;
         _clinicalValidator = clinicalValidator;
@@ -266,6 +277,23 @@ internal sealed class TreatmentService : ITreatmentService
             record.Cancel(reason);
         }, cancellationToken);
 
+    public async Task<RiskAssessmentResult> CheckProcedureAsync(
+        Guid treatmentId, string procedureName, CancellationToken cancellationToken = default)
+    {
+        var session = _session.Demand(Permission.EditClinical);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var record = await work.ClinicalRecords.RequireAsync(treatmentId, cancellationToken);
+        EnsureOwner(session, record.DoctorId);
+        return await AssessProcedureAsync(work, record.PatientId, procedureName, cancellationToken);
+    }
+
+    private async Task<RiskAssessmentResult> AssessProcedureAsync(
+        IUnitOfWork work, Guid patientId, string procedureName, CancellationToken cancellationToken)
+    {
+        var (_, context) = await _contexts.CreateAsync(work, patientId, cancellationToken);
+        return RiskRuleEngine.Evaluate(new RiskCheckRequest(context, [], [procedureName]));
+    }
+
     public async Task<Guid> ScheduleSessionAsync(
         SessionScheduleModel model, CancellationToken cancellationToken = default)
     {
@@ -283,9 +311,27 @@ internal sealed class TreatmentService : ITreatmentService
             await _conflicts.EnsureBookableAsync(
                 work, plan.DoctorId, plan.PatientId, model.StartAt, endAt, null, cancellationToken);
 
+            var risk = await AssessProcedureAsync(work, plan.PatientId, model.ProcedureName, cancellationToken);
+            if (risk.OverallSeverity == RiskSeverity.Critical)
+            {
+                throw new DomainException(
+                    $"Bu işlem hastaya uygulanamaz: {risk.Findings[0].ConflictsWith}. {risk.Findings[0].Explanation}");
+            }
+
+            var note = model.ProcedureName.Trim();
+            if (risk.RequiresAcknowledgement)
+            {
+                if (string.IsNullOrWhiteSpace(model.RiskAcknowledgementReason))
+                {
+                    throw new RiskAcknowledgementRequiredException(risk);
+                }
+
+                note = $"{note} - risk onayı: {model.RiskAcknowledgementReason.Trim()}";
+                note = note[..Math.Min(note.Length, 300)];
+            }
+
             var appointment = new Appointment(
-                plan.PatientId, plan.DoctorId, model.StartAt, endAt, AppointmentType.TherapySession,
-                model.ProcedureName.Trim());
+                plan.PatientId, plan.DoctorId, model.StartAt, endAt, AppointmentType.TherapySession, note);
             var session = plan.ScheduleSession(model.StartAt, model.ProcedureName.Trim(), appointment.Id);
             work.Appointments.Add(appointment);
             sessionId = session.Id;

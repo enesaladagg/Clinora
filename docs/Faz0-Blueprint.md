@@ -720,6 +720,13 @@ Bu ✅'ler **tasarım** kontrolüdür; derleme ve çalışma doğrulaması ilgil
 | Diş ve eklem hareket açıklığı bulguları | Ekranda düzenlenmiyor; kayıttaki veri korunuyor | Serbest "Diğer bulgular" listesi kullanılabilir |
 | Takvim işlemleri | Sağ tık menüsü ve sürükle-bırak | Varsayılan scheduler formu ve silme kapalı |
 
+### Faz 5 uygulama notları (blueprint'ten farklar)
+
+| Konu | Uygulanan | Neden |
+|---|---|---|
+| KPI kartları | Renkli `LabelControl` (`TileControl` yerine) | `TileControl` bu yerleşimde kartları çizmedi |
+| Seans planlama | Kontrendikasyon kontrolü eklendi | Denetimde açık bulundu |
+
 ### Faz 1 kapsamı (onay sonrası)
 
 `docker-compose.yml`, solution iskeleti, `Clinora.Entities`, `Clinora.DataAccess` (DbContext, Fluent API, `jsonb`, repository, UoW, initial migration, seed). Çıkış kriteri: sıfır warning ile build, boş PostgreSQL üzerinde migrate + seed, jsonb ve çakışma constraint testleri.
