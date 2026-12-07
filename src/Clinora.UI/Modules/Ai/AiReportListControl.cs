@@ -97,7 +97,7 @@ public partial class AiReportListControl : BaseModuleControl
             text.AppendLine(risk.Summary);
             foreach (var finding in risk.Findings)
             {
-                text.AppendLine($"[{Captions.Of(finding.Severity)}] {finding.Subject} / {finding.ConflictsWith}: {finding.Explanation}");
+                text.AppendLine($"[{Captions.Of(finding.Severity)}] ({Captions.Of(finding.Source)}) {finding.Subject} / {finding.ConflictsWith}: {finding.Explanation}");
             }
         }
 

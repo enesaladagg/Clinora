@@ -95,11 +95,22 @@ public partial class TreatmentForm
         var text = new StringBuilder().AppendLine(result.Summary);
         foreach (var finding in result.Findings)
         {
+            var source = finding.Source == FindingSource.Ai
+                ? $"{Captions.Of(finding.Source)}: {response.ProviderUsed}"
+                : Captions.Of(finding.Source);
             text.AppendLine()
                 .AppendLine($"[{Captions.Of(finding.Severity)}] {finding.Subject} / {finding.ConflictsWith}")
+                .AppendLine($"Kaynak: {source}")
                 .AppendLine(finding.Explanation)
                 .AppendLine($"Öneri: {finding.Recommendation}");
         }
+
+        // Says whether a model looked at all, so rule results are not mistaken for AI agreement.
+        text.AppendLine().AppendLine(response.IsOfflineFallback
+            ? "Yapay zekaya ulaşılamadı; yalnızca güvenlik kuralları çalıştı."
+            : result.Findings.Any(f => f.Source == FindingSource.Ai)
+                ? $"{response.ProviderUsed} yukarıdaki ek uyarıları bildirdi."
+                : $"{response.ProviderUsed} kuralların dışında ek bir risk bildirmedi.");
 
         // A risk assessment is information only; applying it records the review.
         Present(response, text.ToString(), () => { });
@@ -136,7 +147,10 @@ public partial class TreatmentForm
         }
 
         Present(response, text.ToString(), () =>
-            richEpicrisis.Document.AppendText(Environment.NewLine + Environment.NewLine + text));
+        {
+            richEpicrisis.Document.AppendText(Environment.NewLine + Environment.NewLine + text);
+            MarkChanged();
+        });
     });
 
     private void Present<T>(AiResponse<T> response, string text, Action apply)
@@ -216,7 +230,7 @@ public partial class TreatmentForm
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (_changed && _canEdit
+        if (HasUnsavedChanges && _canEdit
             && !GridHelpers.Confirm(this, "Kaydedilmemiş değişiklikler var. Kaydetmeden kapatılsın mı?"))
         {
             e.Cancel = true;

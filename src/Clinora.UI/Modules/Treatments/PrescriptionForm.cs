@@ -60,7 +60,10 @@ public partial class PrescriptionForm : BaseEditForm
     {
         var lines = risk.Findings.Take(3)
             .Select(f => $"{Captions.Of(f.Severity)}: {f.Subject} / {f.ConflictsWith}. {f.Recommendation}");
-        labelRisk.Text = risk.Findings.Count == 0 ? risk.Summary : string.Join(Environment.NewLine, lines);
+        // This screen uses the deterministic rules only; it works without any network.
+        labelRisk.Text = risk.Findings.Count == 0
+            ? $"Güvenlik kuralı: {risk.Summary}"
+            : "Güvenlik kuralı uyarısı" + Environment.NewLine + string.Join(Environment.NewLine, lines);
         if (risk.RequiresAcknowledgement)
         {
             alertControl.Show(this, "Kontrendikasyon uyarısı", risk.Summary);

@@ -3,6 +3,7 @@ using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
+using Clinora.Entities.Exceptions;
 using Clinora.UI.Common;
 using Clinora.UI.Modules.Treatments;
 using DevExpress.Utils.Menu;
@@ -214,10 +215,16 @@ public partial class SchedulerModule : BaseModuleControl
             () => Apply(t => _appointments.ConfirmAsync(appointment.Id, t)));
         Add(e, "Hasta geldi", open, () => Apply(t => _appointments.CheckInAsync(appointment.Id, t)));
         Add(e, "Gelmedi", open, () => Apply(t => _appointments.MarkNoShowAsync(appointment.Id, t)));
-        Add(e, "Muayeneyi aç",
-            _session.Current?.DoctorId == appointment.DoctorId && appointment.Type != AppointmentType.TherapySession
-                && appointment.Status != AppointmentStatus.NoShow,
-            () => OpenConsultation(appointment.Id));
+        if (appointment.Type == AppointmentType.TherapySession)
+        {
+            Add(e, "Tedavi planını aç", _session.Has(Permission.ViewClinical), () => OpenPlan(appointment.Id));
+        }
+        else
+        {
+            Add(e, "Muayeneyi aç",
+                _session.Current?.DoctorId == appointment.DoctorId && appointment.Status != AppointmentStatus.NoShow,
+                () => OpenConsultation(appointment.Id));
+        }
         Add(e, "İptal et", open || appointment.Status == AppointmentStatus.CheckedIn, () =>
         {
             if (Prompts.AskReason(FindForm(), "Randevu iptali") is { } reason)
@@ -231,19 +238,22 @@ public partial class SchedulerModule : BaseModuleControl
         => e.Menu.Items.Add(new DXMenuItem(caption, (_, _) => action()) { Enabled = enabled });
 
     private void OpenConsultation(Guid appointmentId)
-    {
-        Guid? treatmentId = null;
-        Execute(async cancellationToken =>
-        {
-            treatmentId = await _treatments.OpenConsultationAsync(appointmentId, cancellationToken);
+        => Execute(async cancellationToken =>
+            ShowRecord(await _treatments.OpenConsultationAsync(appointmentId, cancellationToken)));
 
-            // Posted so that the wait overlay is closed before the dialog opens.
-            BeginInvoke(() =>
-            {
-                using var form = _dialogs.Create<TreatmentForm>(new TreatmentTarget(treatmentId.Value));
-                form.ShowDialog(FindForm());
-                Reload();
-            });
+    private void OpenPlan(Guid appointmentId)
+        => Execute(async cancellationToken =>
+            ShowRecord(await _treatments.FindByAppointmentAsync(appointmentId, cancellationToken)
+                ?? throw new DomainException("Bu randevuya bağlı bir tedavi planı bulunamadı.")));
+
+    private void ShowRecord(Guid treatmentId)
+    {
+        // Posted so that the wait overlay is closed before the dialog opens.
+        BeginInvoke(() =>
+        {
+            using var form = _dialogs.Create<TreatmentForm>(new TreatmentTarget(treatmentId));
+            form.ShowDialog(FindForm());
+            Reload();
         });
     }
 

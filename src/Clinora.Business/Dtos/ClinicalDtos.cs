@@ -46,6 +46,19 @@ public sealed record TreatmentListItem(
     Guid Id, string RecordType, Guid PatientId, string PatientName, string DoctorName,
     TreatmentStatus Status, string? Diagnosis, DateTime CreatedAt, int Progress);
 
+public sealed record AllergyInfo(string Name, AllergySeverity Severity);
+
+/// <summary>What a doctor must see about the patient while writing the record.</summary>
+public sealed record MedicalProfile(
+    IReadOnlyList<AllergyInfo> Allergies,
+    IReadOnlyList<string> ChronicConditions,
+    IReadOnlyList<string> CurrentMedications,
+    bool HasPacemaker)
+{
+    /// <summary>True when something here can make a prescription or procedure dangerous.</summary>
+    public bool HasWarnings => HasPacemaker || Allergies.Count > 0 || ChronicConditions.Count > 0;
+}
+
 public sealed record TreatmentDetail(
     Guid Id,
     string RecordType,
@@ -70,6 +83,7 @@ public sealed record TreatmentDetail(
     IReadOnlyList<ProcessStep> Steps,
     IReadOnlyList<SessionDto> Sessions,
     IReadOnlyList<PrescriptionDto> Prescriptions,
+    MedicalProfile Profile,
     uint Version);
 
 public sealed class ClinicalDataModel

@@ -46,7 +46,7 @@ Ortak demo parolası `src/Clinora.DataAccess/Seed/SeedCredentials.cs` dosyasınd
 4. Menüde muayene ekranlarının **olmadığını** gösterin (rol bazlı yetki).
 
 ### B. Hekim muayenesi (`dr.aydin`)
-1. Takvimde az önceki randevuya sağ tıklayın → **Muayeneyi aç**.
+1. Takvimde az önceki randevuya sağ tıklayın → **Muayeneyi aç**. Üstteki kırmızı şeritte **Penisilin alerjisini** gösterin. (Randevusuz hasta için: Hastalar → **Muayene Aç**.)
 2. **AI Copilot:** nota `İki gündür boğaz ağrısı var, ateş yok. TA 120/80, nabız 84.` yazın →
    **Notu Ayrıştır** → **Sonucu Kayda Aktar**. "Ateş yok" ifadesinin şikâyete eklenmediğini gösterin.
 3. Tanı kodu `J02.9`, tanı `Akut farenjit` yazıp **Kaydet**.
@@ -80,7 +80,7 @@ Ortak demo parolası `src/Clinora.DataAccess/Seed/SeedCredentials.cs` dosyasınd
 | AI yanlış söylerse? | Çıktı şemaya göre doğrulanır, hekim onayı olmadan kayda yazılmaz, güvenlik kuralları ayrıca çalışır. |
 | Hasta verisi AI'a gidiyor mu? | Kimlik bilgisi gitmez; yaş, cinsiyet, alerji, hastalık, ilaç ve maskelenmiş not gider. |
 | Silinen kayıt ne olur? | Soft delete. Tıbbi kaydı olan hasta veya hekim hiç silinemez. |
-| Nasıl test ettiniz? | 72 test, gerçek PostgreSQL üzerinde. |
+| Nasıl test ettiniz? | 74 test, gerçek PostgreSQL üzerinde. |
 
 ## 5. Dürüstçe söylenecek sınırlar
 

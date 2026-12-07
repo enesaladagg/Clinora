@@ -84,8 +84,11 @@ public partial class TreatmentForm : BaseEditForm
         }
 
         _findingRows.ListChanged += (_, _) => MarkChanged();
-        richEpicrisis.ContentChanged += (_, _) => MarkChanged();
+        // The rich editor is not tracked by event: it raises ContentChanged late, after loading.
+        // Typing is covered by its Modified flag, code that writes into it calls MarkChanged.
     }
+
+    private bool HasUnsavedChanges => _changed || richEpicrisis.Modified;
 
     private void MarkChanged()
     {
@@ -109,6 +112,7 @@ public partial class TreatmentForm : BaseEditForm
         {
             Show(_detail);
             _changed = false;
+            richEpicrisis.Modified = false;
         }
         finally
         {
@@ -126,6 +130,7 @@ public partial class TreatmentForm : BaseEditForm
             $"{detail.PatientName}   |   {detail.DoctorName}   |   Durum: {Captions.Of(detail.Status)}" +
             $"   |   İlerleme: %{detail.Progress}" + (detail.StatusReason is null ? string.Empty : $"   |   {detail.StatusReason}");
 
+        ShowProfile(detail.Profile);
         ShowSteps(detail);
         ShowExamination(detail);
         ShowSessions(detail);
@@ -146,6 +151,42 @@ public partial class TreatmentForm : BaseEditForm
         }
 
         ApplyPermissions(detail, owner);
+    }
+
+    /// <summary>Always visible strip, so allergies are seen before anything is prescribed.</summary>
+    private void ShowProfile(MedicalProfile profile)
+    {
+        var parts = new List<string>();
+        if (profile.HasPacemaker)
+        {
+            parts.Add("<b>KALP PİLİ VAR</b>");
+        }
+
+        parts.Add(profile.Allergies.Count == 0
+            ? "Alerji: kayıt yok"
+            : $"<b>Alerji:</b> {string.Join(", ", profile.Allergies.Select(a => $"{a.Name} ({Captions.Of(a.Severity)})"))}");
+        if (profile.ChronicConditions.Count > 0)
+        {
+            parts.Add($"<b>Kronik:</b> {string.Join(", ", profile.ChronicConditions)}");
+        }
+
+        if (profile.CurrentMedications.Count > 0)
+        {
+            parts.Add($"<b>Kullandığı:</b> {string.Join(", ", profile.CurrentMedications)}");
+        }
+
+        var dangerous = profile.HasPacemaker || profile.Allergies.Count > 0;
+        labelProfile.AllowHtmlString = true;
+        labelProfile.Text = string.Join("      ", parts);
+        labelProfile.Appearance.BackColor = dangerous
+            ? Color.FromArgb(255, 205, 210)
+            : profile.HasWarnings ? Color.FromArgb(255, 236, 179) : Color.FromArgb(232, 245, 233);
+        labelProfile.Appearance.ForeColor = Color.FromArgb(33, 33, 33);
+        labelProfile.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+        labelProfile.Appearance.Options.UseBackColor = true;
+        labelProfile.Appearance.Options.UseForeColor = true;
+        labelProfile.Appearance.Options.UseTextOptions = true;
+        labelProfile.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
     }
 
     private void ShowSteps(TreatmentDetail detail)
@@ -409,6 +450,7 @@ public partial class TreatmentForm : BaseEditForm
             "Reçete:",
             .. prescriptions,
         ]);
+        MarkChanged();
     }
 
     private sealed record PrescriptionLine(string PrescriptionNumber, DateTime IssuedAt, string Medications, string? RiskReason);

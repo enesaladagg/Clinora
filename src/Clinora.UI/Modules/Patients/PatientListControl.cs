@@ -1,7 +1,10 @@
 using Clinora.Business.Dtos;
+using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.UI.Common;
+using Clinora.UI.Modules.Treatments;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraLayout.Utils;
 
 namespace Clinora.UI.Modules.Patients;
 
@@ -12,18 +15,31 @@ public partial class PatientListControl : BaseModuleControl
     private const string TreatmentsRelation = "Tedaviler";
 
     private readonly IPatientService _patients;
+    private readonly ITreatmentService _treatments;
     private readonly IDialogFactory _dialogs;
 
     // Detail rows are loaded the first time a patient is expanded.
     private readonly Dictionary<Guid, PatientHistory> _histories = [];
 
-    public PatientListControl(IPatientService patients, IDialogFactory dialogs, ExceptionPresenter presenter)
+    public PatientListControl(
+        IPatientService patients,
+        ITreatmentService treatments,
+        IUserSessionContext session,
+        IDialogFactory dialogs,
+        ExceptionPresenter presenter)
     {
         _patients = patients;
+        _treatments = treatments;
         _dialogs = dialogs;
         InitializeComponent();
         Attach(presenter);
         GridHelpers.TranslateCells(gridView, viewAppointments, viewTreatments);
+
+        // Only doctors open a consultation, for patients who came without an appointment.
+        itemBtnExamine.Visibility = session.Has(Permission.EditClinical)
+            ? LayoutVisibility.Always
+            : LayoutVisibility.Never;
+        btnExamine.Click += OnExamine;
 
         btnNew.Click += (_, _) => Edit(null);
         btnEdit.Click += (_, _) => EditFocused();
@@ -73,6 +89,28 @@ public partial class PatientListControl : BaseModuleControl
         {
             Reload();
         }
+    }
+
+    private void OnExamine(object? sender, EventArgs e)
+    {
+        if (gridView.Focused<PatientListItem>() is not { } patient
+            || !GridHelpers.Confirm(this, $"{patient.FullName} için randevusuz muayene açılsın mı?"))
+        {
+            return;
+        }
+
+        Execute(async cancellationToken =>
+        {
+            var id = await _treatments.OpenWalkInConsultationAsync(patient.Id, cancellationToken);
+
+            // Posted so that the wait overlay is closed before the dialog opens.
+            BeginInvoke(() =>
+            {
+                using var form = _dialogs.Create<TreatmentForm>(new TreatmentTarget(id));
+                form.ShowDialog(FindForm());
+                Reload();
+            });
+        });
     }
 
     private void OnDelete(object? sender, EventArgs e)

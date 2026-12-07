@@ -26,6 +26,12 @@ public interface ITreatmentService
     /// <summary>Checks the patient in and opens (or returns) the consultation of an appointment.</summary>
     Task<Guid> OpenConsultationAsync(Guid appointmentId, CancellationToken cancellationToken = default);
 
+    /// <summary>Consultation of a patient who came without an appointment; an open one is reused.</summary>
+    Task<Guid> OpenWalkInConsultationAsync(Guid patientId, CancellationToken cancellationToken = default);
+
+    /// <summary>The therapy plan or consultation behind a calendar entry, if any.</summary>
+    Task<Guid?> FindByAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken = default);
+
     Task<Guid> CreateTherapyPlanAsync(TherapyPlanModel model, CancellationToken cancellationToken = default);
 
     Task SaveClinicalDataAsync(ClinicalDataModel model, CancellationToken cancellationToken = default);
@@ -116,7 +122,64 @@ internal sealed class TreatmentService : ITreatmentService
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var record = await work.ClinicalRecords.GetWithDetailsAsync(id, cancellationToken)
             ?? throw new EntityNotFoundException();
-        return Map(record);
+        var (patient, context) = await _contexts.CreateAsync(work, record.PatientId, cancellationToken);
+        var profile = new MedicalProfile(
+            patient.Allergies
+                .OrderByDescending(a => a.Severity)
+                .Select(a => new AllergyInfo(a.AllergenName, a.Severity))
+                .ToList(),
+            patient.ChronicConditions.Select(c => c.Name).ToList(),
+            context.CurrentMedications.Select(m => m.Name).Distinct().ToList(),
+            patient.HasPacemaker);
+        return Map(record, profile);
+    }
+
+    public async Task<Guid> OpenWalkInConsultationAsync(
+        Guid patientId, CancellationToken cancellationToken = default)
+    {
+        var session = _session.Demand(Permission.EditClinical);
+        var doctorId = session.DoctorId ?? throw new AccessDeniedException();
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        await work.Patients.RequireAsync(patientId, cancellationToken);
+
+        var open = await work.ClinicalRecords.ListAsync(
+            r => r is OutpatientConsultation && r.PatientId == patientId && r.DoctorId == doctorId
+                && r.AppointmentId == null && r.Status == TreatmentStatus.InProgress,
+            cancellationToken);
+        if (open.Count > 0)
+        {
+            return open[0].Id;
+        }
+
+        var doctor = await work.Repository<Doctor>().RequireAsync(doctorId, cancellationToken);
+        var consultation = new OutpatientConsultation
+        {
+            PatientId = patientId,
+            DoctorId = doctorId,
+            DepartmentId = doctor.DepartmentId,
+        };
+        consultation.Start(Now);
+        work.ClinicalRecords.Add(consultation);
+
+        await work.CommitAsync(cancellationToken);
+        return consultation.Id;
+    }
+
+    public async Task<Guid?> FindByAppointmentAsync(
+        Guid appointmentId, CancellationToken cancellationToken = default)
+    {
+        _session.Demand(Permission.ViewClinical);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var sessions = await work.Repository<TreatmentSession>()
+            .ListAsync(s => s.AppointmentId == appointmentId, cancellationToken);
+        if (sessions.Count > 0)
+        {
+            return sessions[0].TreatmentId;
+        }
+
+        var records = await work.ClinicalRecords.ListAsync(
+            r => r.AppointmentId == appointmentId, cancellationToken);
+        return records.Count > 0 ? records[0].Id : null;
     }
 
     public async Task<Guid> OpenConsultationAsync(Guid appointmentId, CancellationToken cancellationToken = default)
@@ -437,7 +500,7 @@ internal sealed class TreatmentService : ITreatmentService
         }
     }
 
-    private static TreatmentDetail Map(ClinicalRecord record)
+    private static TreatmentDetail Map(ClinicalRecord record, MedicalProfile profile)
     {
         var plan = record as MultiSessionTherapyPlan;
         var sessions = plan?.Sessions
@@ -462,7 +525,7 @@ internal sealed class TreatmentService : ITreatmentService
             record.ExaminationFindings, record.ExaminationFindings?.Specialty ?? SpecialtyOf(record.Department?.Code),
             (record as OutpatientConsultation)?.FollowUpDate, plan?.PlannedSessionCount,
             plan?.TherapyGoal, record.GetProgressPercentage(), record.GetProcessSteps(), sessions, prescriptions,
-            record.Version);
+            profile, record.Version);
     }
 
     private static ExaminationSpecialty SpecialtyOf(string? departmentCode) => departmentCode switch

@@ -7,8 +7,8 @@ Tarih: 7 Aralık 2026
 | Kontrol | Yöntem | Sonuç |
 |---|---|---|
 | Derleme | Temiz derleme | 0 hata, 1 uyarı (`DX1000`, DevExpress değerlendirme bildirimi) |
-| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 72/72 |
-| Ekranlar | Gerçek formları açan geçici sınama programları | 64/64 kontrol |
+| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 74/74 |
+| Ekranlar | Gerçek formları açan geçici sınama programları | 69/69 kontrol |
 | Migration ile model uyumu | `has-pending-model-changes` | Fark yok |
 | Güvenlik açığı bulunan paket | `dotnet list package --vulnerable` | Yok |
 | Standart WinForms kontrolü | Kaynak taraması | Yok |
@@ -24,6 +24,7 @@ Tarih: 7 Aralık 2026
 | Yükleme sürerken gelen istek yok sayılıyordu | AI geçmişinde bir hastanın adı altında diğerinin raporu kalabilirdi | İstek kuyruğa alınıyor, eski satırlar hemen temizleniyor |
 | Seans planlarken kontrendikasyon kontrolü yoktu | Kalp pili olan hastaya TENS planlanabiliyordu | Kritik risk reddediliyor, yüksek risk gerekçe istiyor |
 | Muayene penceresi sormadan kapanıyordu | Yazılan not kaybolabilirdi | Kaydedilmemiş değişiklik uyarısı |
+| Aynı uyarı dokunulmamış kayıtta da çıkıyordu | Gereksiz soru, uyarıya güven azalırdı | Epikriz editörünün gecikmeli olayı yerine `Modified` bayrağı |
 
 ## Güvenlik ve veri
 

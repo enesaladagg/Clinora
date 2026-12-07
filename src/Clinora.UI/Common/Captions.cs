@@ -75,6 +75,8 @@ internal static class Captions
         RiskSeverity.Moderate => "Orta",
         RiskSeverity.High => "Yüksek",
         RiskSeverity.Critical => "Kritik",
+        FindingSource.RuleEngine => "Güvenlik kuralı",
+        FindingSource.Ai => "Yapay zeka",
         AiAnalysisType.Anamnesis => "Anamnez",
         AiAnalysisType.RiskGuard => "Risk kontrolü",
         AiAnalysisType.PostCare => "Bakım talimatı",

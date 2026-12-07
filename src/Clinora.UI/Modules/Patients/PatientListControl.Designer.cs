@@ -28,6 +28,8 @@ partial class PatientListControl
         this.itemBtnDelete = new DevExpress.XtraLayout.LayoutControlItem();
         this.btnRefresh = new DevExpress.XtraEditors.SimpleButton();
         this.itemBtnRefresh = new DevExpress.XtraLayout.LayoutControlItem();
+        this.btnExamine = new DevExpress.XtraEditors.SimpleButton();
+        this.itemBtnExamine = new DevExpress.XtraLayout.LayoutControlItem();
         this.searchControl = new DevExpress.XtraEditors.SearchControl();
         this.itemSearchControl = new DevExpress.XtraLayout.LayoutControlItem();
         this.viewAppointments = new DevExpress.XtraGrid.Views.Grid.GridView();
@@ -60,6 +62,7 @@ partial class PatientListControl
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnEdit)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnDelete)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnRefresh)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnExamine)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.searchControl.Properties)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemSearchControl)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.viewAppointments)).BeginInit();
@@ -104,6 +107,15 @@ partial class PatientListControl
         this.itemBtnRefresh.TextVisible = false;
         this.itemBtnRefresh.OptionsTableLayoutItem.RowIndex = 0;
         this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 3;
+        this.btnExamine.Name = "btnExamine";
+        this.btnExamine.StyleController = this.layoutControl;
+        this.btnExamine.Text = "Muayene Aç";
+        this.layoutControl.Controls.Add(this.btnExamine);
+        this.itemBtnExamine.Control = this.btnExamine;
+        this.itemBtnExamine.Name = "itemBtnExamine";
+        this.itemBtnExamine.TextVisible = false;
+        this.itemBtnExamine.OptionsTableLayoutItem.RowIndex = 0;
+        this.itemBtnExamine.OptionsTableLayoutItem.ColumnIndex = 4;
         this.searchControl.Name = "searchControl";
         this.searchControl.Properties.NullValuePrompt = "Ad, protokol veya T.C. no yazıp Enter'a basın";
         this.searchControl.StyleController = this.layoutControl;
@@ -112,7 +124,7 @@ partial class PatientListControl
         this.itemSearchControl.Name = "itemSearchControl";
         this.itemSearchControl.TextVisible = false;
         this.itemSearchControl.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemSearchControl.OptionsTableLayoutItem.ColumnIndex = 5;
+        this.itemSearchControl.OptionsTableLayoutItem.ColumnIndex = 6;
         this.gridControl.MainView = this.gridView;
         this.gridControl.Name = "gridControl";
         this.gridControl.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { this.gridView, this.viewAppointments, this.viewTreatments });
@@ -265,7 +277,7 @@ partial class PatientListControl
         this.itemGridControl.TextVisible = false;
         this.itemGridControl.OptionsTableLayoutItem.RowIndex = 1;
         this.itemGridControl.OptionsTableLayoutItem.ColumnIndex = 0;
-        this.itemGridControl.OptionsTableLayoutItem.ColumnSpan = 6;
+        this.itemGridControl.OptionsTableLayoutItem.ColumnSpan = 7;
         this.rootGroup.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
         this.rootGroup.GroupBordersVisible = false;
         this.rootGroup.Name = "rootGroup";
@@ -277,11 +289,12 @@ partial class PatientListControl
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 130D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 130D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 130D });
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 130D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 340D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 34D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 100D });
-        this.rootGroup.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemBtnNew, this.itemBtnEdit, this.itemBtnDelete, this.itemBtnRefresh, this.itemSearchControl, this.itemGridControl });
+        this.rootGroup.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemBtnNew, this.itemBtnEdit, this.itemBtnDelete, this.itemBtnRefresh, this.itemBtnExamine, this.itemSearchControl, this.itemGridControl });
         this.layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
         this.layoutControl.Name = "layoutControl";
         this.layoutControl.Root = this.rootGroup;
@@ -297,6 +310,7 @@ partial class PatientListControl
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnEdit)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnDelete)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnRefresh)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnExamine)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.searchControl.Properties)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemSearchControl)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.viewAppointments)).EndInit();
@@ -318,6 +332,8 @@ partial class PatientListControl
     private DevExpress.XtraLayout.LayoutControlItem itemBtnDelete;
     private DevExpress.XtraEditors.SimpleButton btnRefresh;
     private DevExpress.XtraLayout.LayoutControlItem itemBtnRefresh;
+    private DevExpress.XtraEditors.SimpleButton btnExamine;
+    private DevExpress.XtraLayout.LayoutControlItem itemBtnExamine;
     private DevExpress.XtraEditors.SearchControl searchControl;
     private DevExpress.XtraLayout.LayoutControlItem itemSearchControl;
     private DevExpress.XtraGrid.Views.Grid.GridView viewAppointments;
