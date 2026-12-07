@@ -19,8 +19,24 @@ public partial class StaffListControl : BaseModuleControl
         btnNew.Click += (_, _) => Edit(null);
         btnEdit.Click += (_, _) => EditFocused();
         btnDelete.Click += OnDelete;
+        btnAccount.Click += OnAccount;
         btnRefresh.Click += (_, _) => Reload();
         gridView.DoubleClick += (_, _) => EditFocused();
+    }
+
+    private void OnAccount(object? sender, EventArgs e)
+    {
+        if (gridView.Focused<StaffDto>() is not { } member)
+        {
+            return;
+        }
+
+        using var form = _dialogs.Create<AccountForm>(
+            new AccountDraft(new AccountOwner(null, member.Id), member.FullName));
+        if (form.ShowDialog(FindForm()) == DialogResult.OK)
+        {
+            Reload();
+        }
     }
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)

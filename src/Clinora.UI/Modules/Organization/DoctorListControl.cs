@@ -19,6 +19,7 @@ public partial class DoctorListControl : BaseModuleControl
         btnNew.Click += (_, _) => Edit(null);
         btnEdit.Click += (_, _) => EditFocused();
         btnDelete.Click += OnDelete;
+        btnAccount.Click += OnAccount;
         btnRevoke.Click += OnRevoke;
         btnRefresh.Click += (_, _) => Reload();
         gridView.DoubleClick += (_, _) => EditFocused();
@@ -50,6 +51,21 @@ public partial class DoctorListControl : BaseModuleControl
             && GridHelpers.Confirm(this, $"{doctor.DisplayName} silinsin mi?"))
         {
             Apply(token => _doctors.DeleteAsync(doctor.Id, token));
+        }
+    }
+
+    private void OnAccount(object? sender, EventArgs e)
+    {
+        if (gridView.Focused<DoctorDto>() is not { } doctor)
+        {
+            return;
+        }
+
+        using var form = _dialogs.Create<AccountForm>(
+            new AccountDraft(new AccountOwner(doctor.Id, null), doctor.FullName));
+        if (form.ShowDialog(FindForm()) == DialogResult.OK)
+        {
+            Reload();
         }
     }
 

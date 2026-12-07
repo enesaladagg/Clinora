@@ -65,6 +65,59 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
     private Task<UserSession> SignInAsync(string username)
         => _app.Get<IAuthenticationService>().SignInAsync(username, SeedCredentials.DemoPassword, Ct);
 
+    [Fact]
+    public async Task New_doctor_and_staff_get_working_logins()
+    {
+        await SignInAsync(SeedCredentials.AdminUsername);
+        var doctors = _app.Get<IDoctorService>();
+        var accounts = _app.Get<IUserAccountService>();
+        var authentication = _app.Get<IAuthenticationService>();
+        var department = (await _app.Get<IDepartmentService>().ListAsync(Ct)).Single(d => d.Code == "DAH");
+
+        var doctorId = await doctors.SaveAsync(
+            new DoctorEditModel
+            {
+                FirstName = "Işıl",
+                LastName = "Irmak",
+                NationalId = NationalIdNumber.Complete("300000010"),
+                BirthDate = new DateOnly(1988, 1, 1),
+                DepartmentId = department.Id,
+                DiplomaNumber = "DPL-HESAP",
+            }, Ct);
+        var owner = new AccountOwner(doctorId, null);
+        Assert.Null(await accounts.GetAsync(owner, Ct));
+
+        var model = new AccountEditModel { DoctorId = doctorId, Username = " DR.IRMAK ", Password = "kisa", Role = UserRole.Doctor };
+        await Assert.ThrowsAsync<ValidationException>(() => accounts.SaveAsync(model, Ct));
+        model.Password = "Deneme123";
+        model.Role = UserRole.Admin;
+        await Assert.ThrowsAsync<ValidationException>(() => accounts.SaveAsync(model, Ct));
+        model.Role = UserRole.Doctor;
+        await accounts.SaveAsync(model, Ct);
+        Assert.Equal("dr.irmak", (await accounts.GetAsync(owner, Ct))!.Username);
+        Assert.True((await doctors.ListAsync(Ct)).Single(d => d.Id == doctorId).HasAccount);
+
+        // A taken username is refused.
+        await Assert.ThrowsAsync<DomainException>(() => accounts.SaveAsync(
+            new AccountEditModel { DoctorId = doctorId, Username = SeedCredentials.AdminUsername, Password = "Deneme123", Role = UserRole.Doctor }, Ct));
+
+        var session = await authentication.SignInAsync("DR.IRMAK", "Deneme123", Ct);
+        Assert.Equal(doctorId, session.DoctorId);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => accounts.SaveAsync(model, Ct));
+
+        // Password reset replaces the old password; revoking closes the account.
+        await SignInAsync(SeedCredentials.AdminUsername);
+        model.Password = "Yenisi456";
+        await accounts.SaveAsync(model, Ct);
+        await Assert.ThrowsAsync<DomainException>(() => authentication.SignInAsync("dr.irmak", "Deneme123", Ct));
+        await authentication.SignInAsync("dr.irmak", "Yenisi456", Ct);
+
+        var admin = await SignInAsync(SeedCredentials.AdminUsername);
+        await Assert.ThrowsAsync<DomainException>(() => accounts.RevokeAsync(new AccountOwner(null, admin.StaffId), Ct));
+        await accounts.RevokeAsync(owner, Ct);
+        await Assert.ThrowsAsync<DomainException>(() => authentication.SignInAsync("dr.irmak", "Yenisi456", Ct));
+    }
+
     /// <summary>A weekday far enough ahead to be free of seeded appointments.</summary>
     private static DateTime Slot(int weekOffset, int hour)
     {

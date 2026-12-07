@@ -36,6 +36,20 @@ environment variable olarak verilir: `Ai__Gemini__ApiKey` ve `Ai__Groq__ApiKey`.
 
 ## Çalıştırma
 
+**Tek tık:** `Clinora-Baslat.cmd` dosyasına çift tıklayın; Docker Desktop'ı, veritabanını ve
+uygulamayı sırayla başlatır.
+
+## Veritabanı ve kayıtlar
+
+Uygulama, Docker içindeki PostgreSQL'e bağlanır (`127.0.0.1:5432`, veritabanı `clinora`). Veriler
+`clinora_clinora-pgdata` adlı volume'de kalıcıdır; uygulamayı veya container'ı kapatmak silmez.
+Bağlantı ayarı `src/Clinora.UI/appsettings.json` dosyasındadır.
+
+Yeni hekim veya personelin sisteme girebilmesi için yönetici, ilgili listede kaydı seçip
+**Giriş Hesabı** düğmesiyle kullanıcı adı ve parola tanımlar.
+
+### Adım adım
+
 PostgreSQL'i başlatın:
 
 ```powershell

@@ -69,6 +69,8 @@ public static class DependencyInjection
         services.AddTransient<ITreatmentService, TreatmentService>();
         services.AddTransient<IPrescriptionService, PrescriptionService>();
         services.AddTransient<IAiReportService, AiReportService>();
+        services.AddTransient<IValidator<AccountEditModel>, AccountValidator>();
+        services.AddTransient<IUserAccountService, UserAccountService>();
     }
 
     private static void AddAi(IServiceCollection services, IConfiguration configuration)

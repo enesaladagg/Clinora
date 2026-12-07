@@ -39,7 +39,7 @@ public partial class DoctorEditForm : BaseEditForm
 
         _model = _target.Id is { } id
             ? await _doctors.GetAsync(id, cancellationToken)
-            : new DoctorEditModel { BirthDate = new DateOnly(1985, 1, 1) };
+            : new DoctorEditModel { BirthDate = new DateOnly(1985, 1, 1), WorkingHours = StandardWeek() };
 
         bindingSource.DataSource = _model;
         dateBirth.EditValue = _model.BirthDate.ToDateTime(TimeOnly.MinValue);
@@ -54,6 +54,18 @@ public partial class DoctorEditForm : BaseEditForm
             });
         }
     }
+
+    /// <summary>
+    /// Monday to Friday, proposed for a new doctor: without working hours no appointment can be booked.
+    /// </summary>
+    private static List<WorkingHourModel> StandardWeek()
+        => Enumerable.Range((int)DayOfWeek.Monday, 5)
+            .SelectMany(day => new[]
+            {
+                new WorkingHourModel { DayOfWeek = (DayOfWeek)day, StartTime = new(9, 0), EndTime = new(12, 0) },
+                new WorkingHourModel { DayOfWeek = (DayOfWeek)day, StartTime = new(13, 0), EndTime = new(17, 0) },
+            })
+            .ToList();
 
     private void OnSave(object? sender, EventArgs e)
     {
