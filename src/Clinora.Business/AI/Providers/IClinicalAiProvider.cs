@@ -20,4 +20,6 @@ internal interface IClinicalAiProvider
     Task<ProviderRiskResult> AssessRiskAsync(RiskCheckRequest request, CancellationToken cancellationToken);
 
     Task<PostCareResult> GeneratePostCareAsync(PostCareRequest request, CancellationToken cancellationToken);
+
+    Task<PatientSummaryResult> SummarizeAsync(PatientSummaryRequest request, CancellationToken cancellationToken);
 }

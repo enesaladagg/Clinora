@@ -10,6 +10,7 @@ using Clinora.Business.Common;
 using Clinora.Business.Security;
 using Clinora.DataAccess.UnitOfWork;
 using Clinora.Entities.Clinical;
+using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Exceptions;
 using Clinora.Entities.Json;
@@ -36,6 +37,10 @@ public interface IAIAnalysisService
     Task<AiResponse<PostCareResult>> GeneratePostCareAsync(
         Guid treatmentId, CancellationToken cancellationToken = default);
 
+    /// <summary>Summarizes the patient's earlier records before the consultation.</summary>
+    Task<AiResponse<PatientSummaryResult>> SummarizePatientAsync(
+        Guid treatmentId, CancellationToken cancellationToken = default);
+
     /// <summary>Runs the three analyses and returns the combined view.</summary>
     Task<ClinicalAiAnalysisDto> AnalyzeAsync(
         Guid treatmentId,
@@ -48,6 +53,7 @@ public interface IAIAnalysisService
 internal sealed class AiAnalysisService : IAIAnalysisService
 {
     private const int MaxNoteLength = 4000;
+    private const int MaxHistory = 10;
 
     private readonly IUnitOfWorkFactory _unitOfWork;
     private readonly IUserSessionContext _session;
@@ -164,6 +170,30 @@ internal sealed class AiAnalysisService : IAIAnalysisService
             }), cancellationToken);
     }
 
+    public async Task<AiResponse<PatientSummaryResult>> SummarizePatientAsync(
+        Guid treatmentId, CancellationToken cancellationToken = default)
+    {
+        var subject = await LoadAsync(treatmentId, cancellationToken);
+        var request = new PatientSummaryRequest(
+            subject.Patient,
+            subject.DepartmentName,
+            subject.Complaint,
+            await LoadHistoryAsync(subject, cancellationToken));
+
+        var response = await _chain.ExecuteAsync(
+            (provider, token) => provider.SummarizeAsync(request, token), cancellationToken);
+
+        var result = response.Result;
+        return await StoreAsync(response, subject, request, source => AiAnalysisReport.ForSummary(
+            source,
+            new PatientSummaryPayload
+            {
+                Overview = result.Overview,
+                Highlights = [.. result.Highlights],
+                FollowUps = [.. result.FollowUps],
+            }), cancellationToken);
+    }
+
     public async Task<ClinicalAiAnalysisDto> AnalyzeAsync(
         Guid treatmentId,
         string rawNote,
@@ -219,7 +249,63 @@ internal sealed class AiAnalysisService : IAIAnalysisService
 
         return new Subject(
             record.PatientId, record.Id, context, department.Name, Mask(record.DiagnosisName ?? string.Empty),
-            prescribed, procedures, Mask);
+            prescribed, procedures, Mask(record.ChiefComplaint ?? string.Empty), Mask);
+    }
+
+    /// <summary>The most recent earlier records; cancelled ones did not take place.</summary>
+    private async Task<IReadOnlyList<PastVisit>> LoadHistoryAsync(
+        Subject subject, CancellationToken cancellationToken)
+    {
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var records = await work.ClinicalRecords.ListByPatientAsync(subject.PatientId, cancellationToken);
+        var prescribed = await work.Repository<PrescriptionItem>().ListWithAsync(
+            i => i.Prescription!.Treatment!.PatientId == subject.PatientId,
+            cancellationToken,
+            i => i.Prescription,
+            i => i.Medication);
+        var medications = prescribed.ToLookup(i => i.Prescription!.TreatmentId, i => i.Medication!.TradeName);
+
+        return records
+            .Where(r => r.Id != subject.TreatmentId && r.Status != TreatmentStatus.Cancelled)
+            .Take(MaxHistory)
+            .Select(r => new PastVisit(
+                DateOnly.FromDateTime(ClinicTime.ToLocal(r.StartedAt ?? r.CreatedAt)),
+                r.Department!.Name,
+                r.RecordTypeName,
+                Describe(r.Status),
+                subject.Mask(r.ChiefComplaint ?? string.Empty),
+                subject.Mask(r.DiagnosisName ?? string.Empty),
+                Progress(r as MultiSessionTherapyPlan),
+                medications[r.Id].Distinct().ToList()))
+            .ToList();
+    }
+
+    private static string Describe(TreatmentStatus status) => status switch
+    {
+        TreatmentStatus.Planned => "Planlandı",
+        TreatmentStatus.InProgress => "Devam ediyor",
+        TreatmentStatus.Suspended => "Askıda",
+        TreatmentStatus.Completed => "Tamamlandı",
+        _ => "İptal",
+    };
+
+    private static string? Progress(MultiSessionTherapyPlan? plan)
+    {
+        if (plan is null)
+        {
+            return null;
+        }
+
+        var done = plan.Sessions.Where(s => s.Status == SessionStatus.Completed).OrderBy(s => s.SequenceNo).ToList();
+        var missed = plan.Sessions.Count(s => s.Status == SessionStatus.Missed);
+        var text = $"{done.Count}/{plan.Sessions.Count} seans yapıldı";
+        if (missed > 0)
+        {
+            text += $", {missed} seansa gelinmedi";
+        }
+
+        var scores = done.Where(s => s.PainScore is not null).Select(s => s.PainScore!.Value).ToList();
+        return scores.Count == 0 ? text : $"{text}, ağrı skoru {scores[0]} → {scores[^1]}";
     }
 
     private async Task<IReadOnlyList<ProposedDrug>> LoadDrugsAsync(
@@ -262,5 +348,6 @@ internal sealed class AiAnalysisService : IAIAnalysisService
         string Diagnosis,
         IReadOnlyList<ProposedDrug> Prescribed,
         IReadOnlyList<string> Procedures,
+        string Complaint,
         Func<string, string> Mask);
 }

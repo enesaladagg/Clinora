@@ -4,6 +4,7 @@ using Clinora.Business.Services;
 using Clinora.DataAccess.Seed;
 using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
+using Clinora.Entities.Exceptions;
 
 namespace Clinora.Tests.Business;
 
@@ -41,6 +42,66 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
 
         await authentication.SignInAsync(SeedCredentials.AdminUsername, SeedCredentials.DemoPassword, Ct);
         await Assert.ThrowsAsync<AccessDeniedException>(() => treatments.OpenWalkInConsultationAsync(patient, Ct));
+    }
+
+    [Fact]
+    public async Task Patient_summary_covers_earlier_records_and_is_kept_in_the_history()
+    {
+        var authentication = _app.Get<IAuthenticationService>();
+        var treatments = _app.Get<ITreatmentService>();
+        var ai = _app.Get<IAIAnalysisService>();
+        await authentication.SignInAsync(SeedCredentials.PhysiotherapyUsername, SeedCredentials.DemoPassword, Ct);
+        var patient = await PatientAsync("Ayşe Yılmaz");
+        await treatments.CreateTherapyPlanAsync(
+            new TherapyPlanModel { PatientId = patient, PlannedSessionCount = 2, TherapyGoal = "Özet sınaması" }, Ct);
+
+        await authentication.SignInAsync(SeedCredentials.InternalMedicineUsername, SeedCredentials.DemoPassword, Ct);
+        var record = await treatments.OpenWalkInConsultationAsync(patient, Ct);
+        var response = await ai.SummarizePatientAsync(record, Ct);
+
+        Assert.True(response.IsOfflineFallback);
+        Assert.Contains("Önceki", response.Result.Overview);
+        Assert.Contains(response.Result.Highlights, h => h.StartsWith("Alerji: ", StringComparison.Ordinal));
+        var stored = (await _app.Get<IAiReportService>().ListAsync(patient, Ct)).Single(r => r.Id == response.ReportId);
+        Assert.Equal(AiAnalysisType.Summary, stored.AnalysisType);
+        Assert.Equal(response.Result.Overview, stored.Summary!.Overview);
+        Assert.Equal(response.Result.Highlights, stored.Summary.Highlights);
+
+        await authentication.SignInAsync(SeedCredentials.PhysiotherapyUsername, SeedCredentials.DemoPassword, Ct);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => ai.SummarizePatientAsync(record, Ct));
+    }
+
+    [Fact]
+    public async Task Users_change_their_own_password_only_with_the_current_one()
+    {
+        var authentication = _app.Get<IAuthenticationService>();
+        const string replacement = "Yeni-Parola-2026";
+        await authentication.SignInAsync(SeedCredentials.ReceptionUsername, SeedCredentials.DemoPassword, Ct);
+
+        await Assert.ThrowsAsync<DomainException>(() => authentication.ChangePasswordAsync("yanlis-1234", replacement, Ct));
+        await Assert.ThrowsAsync<DomainException>(
+            () => authentication.ChangePasswordAsync(SeedCredentials.DemoPassword, "kisa1", Ct));
+        await Assert.ThrowsAsync<DomainException>(() => authentication.ChangePasswordAsync(
+            SeedCredentials.DemoPassword, SeedCredentials.DemoPassword, Ct));
+
+        await authentication.ChangePasswordAsync(SeedCredentials.DemoPassword, replacement, Ct);
+        authentication.SignOut();
+        await Assert.ThrowsAsync<AccessDeniedException>(
+            () => authentication.ChangePasswordAsync(replacement, SeedCredentials.DemoPassword, Ct));
+        await Assert.ThrowsAsync<DomainException>(() => authentication.SignInAsync(
+            SeedCredentials.ReceptionUsername, SeedCredentials.DemoPassword, Ct));
+        await authentication.SignInAsync(SeedCredentials.ReceptionUsername, replacement, Ct);
+
+        // Five wrong guesses lock the account, even from an open session.
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            await Assert.ThrowsAsync<DomainException>(
+                () => authentication.ChangePasswordAsync("yanlis-1234", "Baska-Parola-1", Ct));
+        }
+
+        var locked = await Assert.ThrowsAsync<DomainException>(
+            () => authentication.ChangePasswordAsync(replacement, "Baska-Parola-1", Ct));
+        Assert.Contains("Çok sayıda", locked.Message);
     }
 
     [Fact]

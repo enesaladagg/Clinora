@@ -245,6 +245,25 @@ namespace Clinora.DataAccess.Migrations
                                 .HasColumnType("jsonb");
                         });
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "SummaryPayload", "Clinora.Entities.Clinical.AiAnalysisReport.SummaryPayload#PatientSummaryPayload", b1 =>
+                        {
+                            b1.PrimitiveCollection<string>("FollowUps")
+                                .IsRequired()
+                                .HasJsonPropertyName("followUps");
+
+                            b1.PrimitiveCollection<string>("Highlights")
+                                .IsRequired()
+                                .HasJsonPropertyName("highlights");
+
+                            b1.Property<string>("Overview")
+                                .IsRequired()
+                                .HasJsonPropertyName("overview");
+
+                            b1
+                                .ToJson("summary_payload")
+                                .HasColumnType("jsonb");
+                        });
+
                     b.HasKey("Id");
 
                     b.HasIndex("TreatmentId");
@@ -253,9 +272,9 @@ namespace Clinora.DataAccess.Migrations
 
                     b.ToTable("ai_analysis_reports", null, t =>
                         {
-                            t.HasCheckConstraint("ck_ai_analysis_reports_analysis_type", "analysis_type IN ('Anamnesis', 'RiskGuard', 'PostCare')");
+                            t.HasCheckConstraint("ck_ai_analysis_reports_analysis_type", "analysis_type IN ('Anamnesis', 'RiskGuard', 'PostCare', 'Summary')");
 
-                            t.HasCheckConstraint("ck_ai_analysis_reports_payload", "num_nonnulls(anamnesis_payload, risk_payload, post_care_payload) = 1 AND ((analysis_type = 'Anamnesis' AND anamnesis_payload IS NOT NULL) OR (analysis_type = 'RiskGuard' AND risk_payload IS NOT NULL) OR (analysis_type = 'PostCare' AND post_care_payload IS NOT NULL))");
+                            t.HasCheckConstraint("ck_ai_analysis_reports_payload", "num_nonnulls(anamnesis_payload, risk_payload, post_care_payload, summary_payload) = 1 AND ((analysis_type = 'Anamnesis' AND anamnesis_payload IS NOT NULL) OR (analysis_type = 'RiskGuard' AND risk_payload IS NOT NULL) OR (analysis_type = 'PostCare' AND post_care_payload IS NOT NULL) OR (analysis_type = 'Summary' AND summary_payload IS NOT NULL))");
 
                             t.HasCheckConstraint("ck_ai_analysis_reports_provider", "provider IN ('Gemini', 'Groq', 'Offline')");
                         });

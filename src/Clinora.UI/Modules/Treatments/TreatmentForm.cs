@@ -65,6 +65,8 @@ public partial class TreatmentForm : BaseEditForm
             ActWithReason("Seansı iptal et", (r, t) => _treatments.CancelSessionAsync(_treatmentId, s.Id, r, t)));
         btnPrescribe.Click += (_, _) => OpenChild(() => _dialogs.Create<PrescriptionForm>(new TreatmentTarget(_treatmentId)));
         btnDraft.Click += (_, _) => DraftEpicrisis();
+        btnPrescriptionPdf.Click += (_, _) => SavePrescriptionPdf();
+        btnEpicrisisPdf.Click += (_, _) => SaveEpicrisisPdf();
 
         InitializeCopilot();
         TrackChanges();
@@ -451,6 +453,35 @@ public partial class TreatmentForm : BaseEditForm
             .. prescriptions,
         ]);
         MarkChanged();
+    }
+
+    private void SavePrescriptionPdf()
+    {
+        var line = viewPrescriptions.Focused<PrescriptionLine>();
+        var prescription = _detail?.Prescriptions.FirstOrDefault(p => p.PrescriptionNumber == line?.PrescriptionNumber);
+        if (_detail is null || prescription is null)
+        {
+            XtraMessageBox.Show(this, "Önce listeden bir reçete seçin.", "Bilgi");
+            return;
+        }
+
+        ClinicalDocuments.SaveAs(
+            this, $"Recete-{prescription.PrescriptionNumber}",
+            path => ClinicalDocuments.WritePrescription(_detail, prescription, path));
+    }
+
+    private void SaveEpicrisisPdf()
+    {
+        if (_detail is null || string.IsNullOrWhiteSpace(richEpicrisis.Text))
+        {
+            XtraMessageBox.Show(this, "Epikriz boş; önce metni yazın veya taslak oluşturun.", "Bilgi");
+            return;
+        }
+
+        // What is on screen is exported, saved or not.
+        ClinicalDocuments.SaveAs(
+            this, $"Epikriz-{_detail.PatientName}-{DateTime.Today:yyyy-MM-dd}",
+            path => richEpicrisis.ExportToPdf(path));
     }
 
     private sealed record PrescriptionLine(string PrescriptionNumber, DateTime IssuedAt, string Medications, string? RiskReason);

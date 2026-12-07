@@ -39,4 +39,11 @@ internal sealed class OfflineClinicalFallbackProvider : IClinicalAiProvider
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(PostCareComposer.Compose(request));
     }
+
+    public Task<PatientSummaryResult> SummarizeAsync(
+        PatientSummaryRequest request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(SummaryComposer.Compose(request));
+    }
 }

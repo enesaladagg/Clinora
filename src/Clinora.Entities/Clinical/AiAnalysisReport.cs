@@ -46,6 +46,8 @@ public sealed class AiAnalysisReport : BaseEntity
 
     public PostCarePayload? PostCarePayload { get; private set; }
 
+    public PatientSummaryPayload? SummaryPayload { get; private set; }
+
     public static AiAnalysisReport ForAnamnesis(AiReportSource source, AnamnesisPayload payload)
     {
         var report = Create(source, AiAnalysisType.Anamnesis);
@@ -65,6 +67,13 @@ public sealed class AiAnalysisReport : BaseEntity
     {
         var report = Create(source, AiAnalysisType.PostCare);
         report.PostCarePayload = payload;
+        return report;
+    }
+
+    public static AiAnalysisReport ForSummary(AiReportSource source, PatientSummaryPayload payload)
+    {
+        var report = Create(source, AiAnalysisType.Summary);
+        report.SummaryPayload = payload;
         return report;
     }
 

@@ -51,6 +51,14 @@ internal static class AiResponseValidator
         return result;
     }
 
+    public static PatientSummaryResult Validate(PatientSummaryResult result)
+    {
+        Text(result.Overview);
+        List(result.Highlights, Text);
+        List(result.FollowUps, Text);
+        return result;
+    }
+
     private static void Text(string? value) => Require(!string.IsNullOrWhiteSpace(value) && value.Length <= MaxText);
 
     private static void List<T>(IReadOnlyList<T>? items, Action<T> check)

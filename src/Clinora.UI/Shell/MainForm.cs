@@ -7,6 +7,7 @@ using DevExpress.XtraBars.Docking2010.Views;
 using DevExpress.XtraBars.Docking2010.Views.Tabbed;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraBars.Ribbon;
+using DevExpress.XtraEditors;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinora.UI.Shell;
@@ -16,10 +17,13 @@ public partial class MainForm : RibbonForm
     private readonly IServiceScopeFactory _scopes;
     private readonly IUserSessionContext _session;
     private readonly IAIAnalysisService _ai;
+    private readonly IDialogFactory _dialogs;
     private readonly Dictionary<string, (BaseDocument Document, IServiceScope Scope)> _open = [];
 
-    public MainForm(IServiceScopeFactory scopes, IUserSessionContext session, IAIAnalysisService ai)
+    public MainForm(
+        IServiceScopeFactory scopes, IUserSessionContext session, IAIAnalysisService ai, IDialogFactory dialogs)
     {
+        _dialogs = dialogs;
         _scopes = scopes;
         _session = session;
         _ai = ai;
@@ -28,6 +32,7 @@ public partial class MainForm : RibbonForm
         ShowStatus();
 
         btnSignOut.ItemClick += OnSignOut;
+        btnPassword.ItemClick += OnChangePassword;
         btnCloseAll.ItemClick += (_, _) => tabbedView.Controller.CloseAll();
         tabbedView.DocumentClosed += (_, e) => Forget(e.Document);
     }
@@ -121,6 +126,15 @@ public partial class MainForm : RibbonForm
             AiProviderKind.Groq => "AI: Groq",
             _ => "Çevrimdışı Demo Motoru Aktif",
         };
+    }
+
+    private void OnChangePassword(object sender, ItemClickEventArgs e)
+    {
+        using var form = _dialogs.Create<ChangePasswordForm>();
+        if (form.ShowDialog(this) == DialogResult.OK)
+        {
+            XtraMessageBox.Show(this, "Parolanız değiştirildi.", "Bilgi");
+        }
     }
 
     private void OnSignOut(object sender, ItemClickEventArgs e)

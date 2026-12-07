@@ -47,12 +47,14 @@ Ortak demo parolası `src/Clinora.DataAccess/Seed/SeedCredentials.cs` dosyasınd
 
 ### B. Hekim muayenesi (`dr.aydin`)
 1. Takvimde az önceki randevuya sağ tıklayın → **Muayeneyi aç**. Üstteki kırmızı şeritte **Penisilin alerjisini** gösterin. (Randevusuz hasta için: Hastalar → **Muayene Aç**.)
-2. **AI Copilot:** nota `İki gündür boğaz ağrısı var, ateş yok. TA 120/80, nabız 84.` yazın →
+2. **AI Copilot → Hasta Geçmişini Özetle:** muayeneden önce geçmiş, alerji ve bakılacaklar tek ekranda.
+   Sonra nota `İki gündür boğaz ağrısı var, ateş yok. TA 120/80, nabız 84.` yazın →
    **Notu Ayrıştır** → **Sonucu Kayda Aktar**. "Ateş yok" ifadesinin şikâyete eklenmediğini gösterin.
 3. Tanı kodu `J02.9`, tanı `Akut farenjit` yazıp **Kaydet**.
 4. **Reçete → Yeni Reçete:** `Amoksisilin 500 mg` → **Risk Kontrolü**: *Kritik, penisilin alerjisi*.
    **Reçeteyi Yaz** deyince gerekçe sorulur; **vazgeçin**, `Parasetamol 500 mg` ile değiştirip yazın.
-5. **Epikriz → Taslak Oluştur**, ardından **Kaydet** ve **Tamamla**. Kayıt kilitlenir.
+5. **Epikriz → Taslak Oluştur** → **PDF Kaydet**, ardından **Kaydet** ve **Tamamla**. Kayıt kilitlenir.
+   Reçete sekmesindeki **PDF Kaydet** de kilitli kayıtta çalışır.
 
 ### C. Seanslı tedavi (`dr.arslan`)
 1. **Muayene ve Tedavi:** Ali Çelik'in planını açın. Süreç çubuğu, seans listesi ve ağrı grafiği.
@@ -80,7 +82,7 @@ Ortak demo parolası `src/Clinora.DataAccess/Seed/SeedCredentials.cs` dosyasınd
 | AI yanlış söylerse? | Çıktı şemaya göre doğrulanır, hekim onayı olmadan kayda yazılmaz, güvenlik kuralları ayrıca çalışır. |
 | Hasta verisi AI'a gidiyor mu? | Kimlik bilgisi gitmez; yaş, cinsiyet, alerji, hastalık, ilaç ve maskelenmiş not gider. |
 | Silinen kayıt ne olur? | Soft delete. Tıbbi kaydı olan hasta veya hekim hiç silinemez. |
-| Nasıl test ettiniz? | 74 test, gerçek PostgreSQL üzerinde. |
+| Nasıl test ettiniz? | 76 test, gerçek PostgreSQL üzerinde. |
 
 ## 5. Dürüstçe söylenecek sınırlar
 

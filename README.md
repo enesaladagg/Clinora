@@ -14,7 +14,8 @@ Klinik Yönetimi, Tedavi Süreci Takibi ve Yapay Zeka Destek Otomasyonu.
 | 5 | Dashboard, [final denetim](docs/Final-Denetim.md), [jüri rehberi](docs/Juri-Sunum-Rehberi.md) | Tamam |
 
 Arayüzde giriş, özet paneli, hasta, randevu takvimi, muayene ve seanslı tedavi, reçete, AI Copilot,
-AI rapor geçmişi, hekim, bölüm ve personel ekranları vardır.
+AI rapor geçmişi, hekim, bölüm ve personel ekranları vardır. Reçete ve epikriz PDF olarak kaydedilebilir;
+AI Copilot muayene öncesi hasta geçmişini özetler.
 
 ## DevExpress
 
@@ -46,7 +47,8 @@ Uygulama, Docker içindeki PostgreSQL'e bağlanır (`127.0.0.1:5432`, veritaban�
 Bağlantı ayarı `src/Clinora.UI/appsettings.json` dosyasındadır.
 
 Yeni hekim veya personelin sisteme girebilmesi için yönetici, ilgili listede kaydı seçip
-**Giriş Hesabı** düğmesiyle kullanıcı adı ve parola tanımlar.
+**Giriş Hesabı** düğmesiyle kullanıcı adı ve parola tanımlar. Herkes kendi parolasını şeritteki
+**Parola Değiştir** düğmesiyle değiştirebilir.
 
 ### Adım adım
 

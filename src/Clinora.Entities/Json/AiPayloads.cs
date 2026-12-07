@@ -69,3 +69,12 @@ public sealed class FollowUpStepPayload
 
     public string Action { get; set; } = string.Empty;
 }
+
+public sealed class PatientSummaryPayload
+{
+    public string Overview { get; set; } = string.Empty;
+
+    public List<string> Highlights { get; set; } = [];
+
+    public List<string> FollowUps { get; set; } = [];
+}

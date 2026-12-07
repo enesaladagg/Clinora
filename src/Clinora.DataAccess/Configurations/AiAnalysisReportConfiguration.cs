@@ -15,10 +15,11 @@ internal sealed class AiAnalysisReportConfiguration : BaseEntityConfiguration<Ai
             table.HasEnumCheck<AiAnalysisReport, AiProviderKind>("ai_analysis_reports", "provider");
             table.HasCheckConstraint(
                 "ck_ai_analysis_reports_payload",
-                "num_nonnulls(anamnesis_payload, risk_payload, post_care_payload) = 1 AND (" +
+                "num_nonnulls(anamnesis_payload, risk_payload, post_care_payload, summary_payload) = 1 AND (" +
                 "(analysis_type = 'Anamnesis' AND anamnesis_payload IS NOT NULL) OR " +
                 "(analysis_type = 'RiskGuard' AND risk_payload IS NOT NULL) OR " +
-                "(analysis_type = 'PostCare' AND post_care_payload IS NOT NULL))");
+                "(analysis_type = 'PostCare' AND post_care_payload IS NOT NULL) OR " +
+                "(analysis_type = 'Summary' AND summary_payload IS NOT NULL))");
         });
 
         builder.Property(r => r.ModelId).HasMaxLength(60).IsRequired();
@@ -40,6 +41,8 @@ internal sealed class AiAnalysisReportConfiguration : BaseEntityConfiguration<Ai
             payload.ToJson("post_care_payload");
             payload.ComplexCollection(p => p.FollowUpTimeline);
         });
+
+        builder.ComplexProperty(r => r.SummaryPayload, payload => payload.ToJson("summary_payload"));
 
         builder.HasIndex(r => new { r.PatientId, r.CreatedAt });
         builder.HasIndex(r => r.TreatmentId);

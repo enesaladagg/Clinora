@@ -7,8 +7,8 @@ Tarih: 7 Aralık 2026
 | Kontrol | Yöntem | Sonuç |
 |---|---|---|
 | Derleme | Temiz derleme | 0 hata, 1 uyarı (`DX1000`, DevExpress değerlendirme bildirimi) |
-| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 74/74 |
-| Ekranlar | Gerçek formları açan geçici sınama programları | 69/69 kontrol |
+| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 76/76 |
+| Ekranlar | Gerçek formları açan geçici sınama programları | 79/79 kontrol |
 | Migration ile model uyumu | `has-pending-model-changes` | Fark yok |
 | Güvenlik açığı bulunan paket | `dotnet list package --vulnerable` | Yok |
 | Standart WinForms kontrolü | Kaynak taraması | Yok |
@@ -42,6 +42,6 @@ Tarih: 7 Aralık 2026
 - Takvimde sürükle-bırak ve sağ tık menüsü otomatik sınanmadı.
 - Designer dosyaları Visual Studio tasarım görünümünde açılarak doğrulanmadı.
 - Diş ve eklem hareket açıklığı bulguları ekranda düzenlenemez (kayıttaki veri korunur).
-- Kullanıcı kendi parolasını değiştiremez; yönetici yeniler.
+- Reçete PDF çıktısı örnektir, resmî e-reçete değildir; DevExpress trial ile üretilen PDF'lerde değerlendirme sürümü yazısı çıkar.
 - Dashboard tüm tedavi planlarını belleğe alır; büyük veri için sorgu tarafında toplulaştırma gerekir.
 - DevExpress trial süresi sınırlıdır ve uygulama dağıtılamaz.

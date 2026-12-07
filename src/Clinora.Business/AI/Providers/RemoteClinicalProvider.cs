@@ -45,6 +45,11 @@ internal abstract class RemoteClinicalProvider : IClinicalAiProvider
         => AiResponseValidator.Validate(await GenerateAsync<PostCareRequest, PostCareResult>(
             AiTask.PostCare, request, cancellationToken));
 
+    public async Task<PatientSummaryResult> SummarizeAsync(
+        PatientSummaryRequest request, CancellationToken cancellationToken)
+        => AiResponseValidator.Validate(await GenerateAsync<PatientSummaryRequest, PatientSummaryResult>(
+            AiTask.Summary, request, cancellationToken));
+
     protected abstract HttpRequestMessage CreateRequest(AiTask task, string data);
 
     /// <summary>Returns the model text, or throws when the response is incomplete.</summary>

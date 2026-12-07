@@ -11,6 +11,10 @@ public interface IAuthenticationService
 {
     Task<UserSession> SignInAsync(string username, string password, CancellationToken cancellationToken = default);
 
+    /// <summary>Changes the signed-in user's own password after checking the current one.</summary>
+    Task ChangePasswordAsync(
+        string currentPassword, string newPassword, CancellationToken cancellationToken = default);
+
     void SignOut();
 }
 
@@ -74,6 +78,47 @@ internal sealed class AuthenticationService : IAuthenticationService
             account.Id, account.Username, displayName, account.Role, account.DoctorId, account.StaffId);
         _session.SignIn(session);
         return session;
+    }
+
+    public async Task ChangePasswordAsync(
+        string currentPassword, string newPassword, CancellationToken cancellationToken = default)
+    {
+        var session = _session.Current ?? throw new AccessDeniedException();
+        if (string.IsNullOrEmpty(currentPassword))
+        {
+            throw new DomainException("Mevcut parolanızı girin.");
+        }
+
+        if (!PasswordPolicy.IsAcceptable(newPassword))
+        {
+            throw new DomainException(PasswordPolicy.Message);
+        }
+
+        if (newPassword == currentPassword)
+        {
+            throw new DomainException("Yeni parola mevcut paroladan farklı olmalıdır.");
+        }
+
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var account = await work.Repository<UserAccount>().RequireAsync(session.UserId, cancellationToken);
+
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        if (account.IsLocked(now))
+        {
+            throw new DomainException("Çok sayıda hatalı deneme yapıldı. Birkaç dakika sonra tekrar deneyin.");
+        }
+
+        if (!PasswordHasher.Verify(currentPassword, account.PasswordHash))
+        {
+            // An unattended screen must not allow unlimited guessing.
+            account.RegisterFailedLogin(now);
+            await work.CommitAsync(cancellationToken);
+            throw new DomainException("Mevcut parola hatalı.");
+        }
+
+        account.PasswordHash = PasswordHasher.Hash(newPassword);
+        account.RegisterSuccessfulLogin();
+        await work.CommitAsync(cancellationToken);
     }
 
     public void SignOut() => _session.SignOut();

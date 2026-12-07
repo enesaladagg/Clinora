@@ -24,6 +24,7 @@ public partial class TreatmentForm
         btnCopilot.Click += (_, _) => ShowCopilot();
         btnAiClose.Click += (_, _) => flyoutPanel.HidePopup();
         btnAiCancel.Click += (_, _) => _aiRequest?.Cancel();
+        btnAiSummary.Click += (_, _) => _ = SummarizeAsync();
         btnAiParse.Click += (_, _) => _ = ParseAsync();
         btnAiRisk.Click += (_, _) => _ = AssessAsync();
         btnAiCare.Click += (_, _) => _ = PostCareAsync();
@@ -57,6 +58,33 @@ public partial class TreatmentForm
 
         flyoutPanel.ShowPopup();
     }
+
+    private Task SummarizeAsync() => RunAiAsync(async token =>
+    {
+        var response = await _ai.SummarizePatientAsync(_treatmentId, token);
+        var result = response.Result;
+        var text = new StringBuilder().AppendLine(result.Overview);
+        if (result.Highlights.Count > 0)
+        {
+            text.AppendLine().AppendLine("Dikkat:");
+            foreach (var highlight in result.Highlights)
+            {
+                text.AppendLine($"- {highlight}");
+            }
+        }
+
+        if (result.FollowUps.Count > 0)
+        {
+            text.AppendLine().AppendLine("Bu muayenede bakılacaklar:");
+            foreach (var followUp in result.FollowUps)
+            {
+                text.AppendLine($"- {followUp}");
+            }
+        }
+
+        // Reading aid only; applying it records that the doctor saw it.
+        Present(response, text.ToString(), () => { });
+    });
 
     private Task ParseAsync() => RunAiAsync(async token =>
     {
@@ -222,6 +250,7 @@ public partial class TreatmentForm
     private void SetBusy(bool busy)
     {
         itemProgressAi.Visibility = busy ? LayoutVisibility.Always : LayoutVisibility.Never;
+        btnAiSummary.Enabled = !busy;
         btnAiParse.Enabled = !busy;
         btnAiRisk.Enabled = !busy;
         btnAiCare.Enabled = !busy;

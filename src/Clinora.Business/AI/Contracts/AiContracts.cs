@@ -32,6 +32,20 @@ public sealed record PostCareRequest(
     IReadOnlyList<ProposedDrug> Medications,
     IReadOnlyList<string> Procedures);
 
+/// <summary>One earlier record. Clinical notes and the doctor's name are deliberately left out.</summary>
+public sealed record PastVisit(
+    DateOnly Date,
+    string DepartmentName,
+    string RecordType,
+    string Status,
+    string Complaint,
+    string Diagnosis,
+    string? Progress,
+    IReadOnlyList<string> Medications);
+
+public sealed record PatientSummaryRequest(
+    PatientContext Patient, string DepartmentName, string CurrentComplaint, IReadOnlyList<PastVisit> History);
+
 public sealed record RecommendedTest(string Name, TestCategory Category, string Rationale);
 
 public sealed record AnamnesisResult(
@@ -74,6 +88,10 @@ public sealed record PostCareResult(
     IReadOnlyList<string> Instructions,
     IReadOnlyList<string> WarningSigns,
     IReadOnlyList<FollowUpStep> FollowUpTimeline);
+
+/// <summary>What the doctor should know before the consultation starts.</summary>
+public sealed record PatientSummaryResult(
+    string Overview, IReadOnlyList<string> Highlights, IReadOnlyList<string> FollowUps);
 
 public sealed record AiResponse<T>(
     T Result,

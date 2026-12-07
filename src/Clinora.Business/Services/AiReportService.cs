@@ -19,7 +19,8 @@ public sealed record AiReportDto(
     DateTime? ReviewedAt,
     AnamnesisPayload? Anamnesis,
     RiskPayload? Risk,
-    PostCarePayload? PostCare);
+    PostCarePayload? PostCare,
+    PatientSummaryPayload? Summary);
 
 public interface IAiReportService
 {
@@ -53,7 +54,8 @@ internal sealed class AiReportService : IAiReportService
             .OrderByDescending(r => r.CreatedAt)
             .Select(r => new AiReportDto(
                 r.Id, r.CreatedAt, r.AnalysisType, r.Provider, r.ModelId, r.LatencyMs, r.FallbackTrail,
-                r.HighestSeverity, r.ReviewedAt, r.AnamnesisPayload, r.RiskPayload, r.PostCarePayload))
+                r.HighestSeverity, r.ReviewedAt, r.AnamnesisPayload, r.RiskPayload, r.PostCarePayload,
+                r.SummaryPayload))
             .ToList();
     }
 

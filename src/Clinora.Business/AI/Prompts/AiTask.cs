@@ -66,6 +66,19 @@ internal sealed record AiTask(string Name, string Instruction, string Schema)
              "explanation":{"type":"string"},"recommendation":{"type":"string"}}}}}}
         """);
 
+    public static AiTask Summary { get; } = new(
+        "patient_summary",
+        "Muayene öncesinde hekime hastanın geçmişini kısaca özetle: genel durum (en fazla üç cümle), " +
+        "dikkat edilmesi gerekenler (alerji, kronik hastalık, sürekli ilaç, tekrarlayan şikâyet) ve " +
+        "bu muayenede sorulması veya kontrol edilmesi gerekenler. Geçmiş boşsa bunu açıkça söyle.",
+        """
+        {"type":"object","additionalProperties":false,"required":["overview","highlights","followUps"],
+         "properties":{
+          "overview":{"type":"string"},
+          "highlights":{"type":"array","items":{"type":"string"}},
+          "followUps":{"type":"array","items":{"type":"string"}}}}
+        """);
+
     public static AiTask PostCare { get; } = new(
         "post_care",
         "Hastanın anlayacağı sade bir dille evde bakım talimatı, uyarı belirtileri ve kontrol takvimi hazırla.",

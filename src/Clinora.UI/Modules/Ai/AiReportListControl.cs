@@ -112,6 +112,17 @@ public partial class AiReportListControl : BaseModuleControl
             text.AppendLine($"Uyarı belirtileri: {string.Join(", ", care.WarningSigns)}");
         }
 
+        if (report.Summary is { } summary)
+        {
+            text.AppendLine(summary.Overview);
+            foreach (var highlight in summary.Highlights)
+            {
+                text.AppendLine($"- {highlight}");
+            }
+
+            text.AppendLine($"Bakılacaklar: {string.Join("; ", summary.FollowUps)}");
+        }
+
         return text.ToString();
     }
 }

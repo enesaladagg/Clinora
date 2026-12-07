@@ -139,6 +139,7 @@ public enum AiAnalysisType
     Anamnesis,
     RiskGuard,
     PostCare,
+    Summary,
 }
 
 public enum AiProviderKind

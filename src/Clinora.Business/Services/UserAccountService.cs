@@ -39,6 +39,15 @@ public interface IUserAccountService
     Task RevokeAsync(AccountOwner owner, CancellationToken cancellationToken = default);
 }
 
+/// <summary>One password rule for accounts opened by the administrator and for self-service changes.</summary>
+internal static class PasswordPolicy
+{
+    public const string Message = "Parola en az 8 karakter olmalı, en az bir harf ve bir rakam içermelidir.";
+
+    public static bool IsAcceptable(string password)
+        => password.Length is >= 8 and <= 100 && password.Any(char.IsLetter) && password.Any(char.IsDigit);
+}
+
 internal sealed class AccountValidator : AbstractValidator<AccountEditModel>
 {
     public AccountValidator()
@@ -50,8 +59,8 @@ internal sealed class AccountValidator : AbstractValidator<AccountEditModel>
             .Matches("^[a-z0-9._-]{3,40}$")
             .WithMessage("Kullanıcı adı 3-40 karakter olmalı; küçük İngilizce harf, rakam, nokta, tire içerebilir.");
         RuleFor(m => m.Password)
-            .Must(p => p.Length is >= 8 and <= 100 && p.Any(char.IsLetter) && p.Any(char.IsDigit))
-            .WithMessage("Parola en az 8 karakter olmalı, en az bir harf ve bir rakam içermelidir.");
+            .Must(PasswordPolicy.IsAcceptable)
+            .WithMessage(PasswordPolicy.Message);
         RuleFor(m => m.Role)
             .Must((model, role) => model.DoctorId is not null
                 ? role == UserRole.Doctor

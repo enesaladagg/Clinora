@@ -80,6 +80,7 @@ internal static class Captions
         AiAnalysisType.Anamnesis => "Anamnez",
         AiAnalysisType.RiskGuard => "Risk kontrolü",
         AiAnalysisType.PostCare => "Bakım talimatı",
+        AiAnalysisType.Summary => "Hasta özeti",
         AiProviderKind.Offline => "Çevrimdışı",
         DayOfWeek day =>TurkishText.Culture.DateTimeFormat.GetDayName(day),
         _ => Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty,

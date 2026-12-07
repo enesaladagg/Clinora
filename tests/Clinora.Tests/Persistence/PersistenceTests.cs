@@ -51,7 +51,7 @@ public sealed class PersistenceTests : IClassFixture<PostgresFixture>
             .SqlQuery<string>($"SELECT column_name AS \"Value\" FROM information_schema.columns WHERE data_type = 'jsonb'")
             .ToListAsync(Ct);
         Assert.Equal(
-            ["anamnesis_payload", "examination_findings", "post_care_payload", "risk_payload"],
+            ["anamnesis_payload", "examination_findings", "post_care_payload", "risk_payload", "summary_payload"],
             columns.Order(StringComparer.Ordinal));
 
         // camelCase keys and enum names, so the documents are readable and queryable with SQL.
