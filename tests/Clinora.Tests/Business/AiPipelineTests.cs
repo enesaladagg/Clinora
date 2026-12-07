@@ -142,6 +142,19 @@ public sealed class AiPipelineTests
     }
 
     [Fact]
+    public async Task Overloaded_provider_is_skipped_for_a_while()
+    {
+        var gemini = new FakeHandler(HttpStatusCode.ServiceUnavailable, "{}");
+        var chain = Chain(gemini, new FakeHandler(HttpStatusCode.OK, GroqBody(Anamnesis)));
+
+        await RunAsync(chain, Ct);
+        var second = await RunAsync(chain, Ct);
+
+        Assert.Equal(1, gemini.Calls);
+        Assert.Equal(AiProviderKind.Groq, second.Provider);
+    }
+
+    [Fact]
     public async Task Timeout_and_network_failure_move_on()
     {
         var slow = new FakeHandler(HttpStatusCode.OK, "{}") { Delay = TimeSpan.FromSeconds(30) };

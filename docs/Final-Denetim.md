@@ -7,7 +7,7 @@ Tarih: 7 Aralık 2026
 | Kontrol | Yöntem | Sonuç |
 |---|---|---|
 | Derleme | Temiz derleme | 0 hata, 1 uyarı (`DX1000`, DevExpress değerlendirme bildirimi) |
-| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 71/71 |
+| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 72/72 |
 | Ekranlar | Gerçek formları açan geçici sınama programları | 64/64 kontrol |
 | Migration ile model uyumu | `has-pending-model-changes` | Fark yok |
 | Güvenlik açığı bulunan paket | `dotnet list package --vulnerable` | Yok |
@@ -36,7 +36,7 @@ Tarih: 7 Aralık 2026
 
 ## Bilinen sınırlar
 
-- Gemini ve Groq istemcileri canlı API anahtarıyla denenmedi; sahte HTTP yanıtlarıyla test edildi.
+- Gemini ve Groq canlı anahtarla kurgusal veriyle sınandı (7 Aralık 2026). `gemini-3.8-flash` o gün "yoğun talep" (HTTP 503) döndürdü, Groq devraldı; Gemini isteği `gemini-3.5-flash-lite` ile doğrulandı.
 - Çevrimdışı risk kuralları demo seviyesindedir, tıbbi olarak doğrulanmamıştır.
 - Takvimde sürükle-bırak ve sağ tık menüsü otomatik sınanmadı.
 - Designer dosyaları Visual Studio tasarım görünümünde açılarak doğrulanmadı.

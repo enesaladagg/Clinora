@@ -80,12 +80,12 @@ Ortak demo parolası `src/Clinora.DataAccess/Seed/SeedCredentials.cs` dosyasınd
 | AI yanlış söylerse? | Çıktı şemaya göre doğrulanır, hekim onayı olmadan kayda yazılmaz, güvenlik kuralları ayrıca çalışır. |
 | Hasta verisi AI'a gidiyor mu? | Kimlik bilgisi gitmez; yaş, cinsiyet, alerji, hastalık, ilaç ve maskelenmiş not gider. |
 | Silinen kayıt ne olur? | Soft delete. Tıbbi kaydı olan hasta veya hekim hiç silinemez. |
-| Nasıl test ettiniz? | 71 test, gerçek PostgreSQL üzerinde. |
+| Nasıl test ettiniz? | 72 test, gerçek PostgreSQL üzerinde. |
 
 ## 5. Dürüstçe söylenecek sınırlar
 
 Sorulmadan da bir cümleyle belirtmek güven verir:
-- Gemini ve Groq canlı anahtarla denenmediyse bunu söyleyin; denediyseniz bu maddeyi çıkarın.
+- Ücretsiz AI katmanları yoğunlukta yanıt vermeyebilir; zincir diğer motora geçer. Sunumdan önce bir kez deneyin.
 - Risk kuralları örnek niteliğindedir, klinik kullanım için doğrulanmamıştır.
 - DevExpress değerlendirme sürümüyle geliştirildi.
 

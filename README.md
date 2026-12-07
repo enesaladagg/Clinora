@@ -8,7 +8,7 @@ Klinik Yönetimi, Tedavi Süreci Takibi ve Yapay Zeka Destek Otomasyonu.
 |---|---|---|
 | 0 | Mimari blueprint ([docs/Faz0-Blueprint.md](docs/Faz0-Blueprint.md)) | Tamam |
 | 1 | Domain, PostgreSQL persistence, seed data | Tamam |
-| 2 | Business logic ve 3 katmanlı AI motoru | Tamam (Gemini/Groq canlı anahtarla henüz denenmedi) |
+| 2 | Business logic ve 3 katmanlı AI motoru | Tamam (Gemini ve Groq 7 Aralık 2026 tarihinde canlı anahtarla sınandı) |
 | 3 | DevExpress shell, login, ana modüller | Tamam |
 | 4 | Randevu takvimi, tedavi süreci, AI Copilot | Tamam |
 | 5 | Dashboard, [final denetim](docs/Final-Denetim.md), [jüri rehberi](docs/Juri-Sunum-Rehberi.md) | Tamam |

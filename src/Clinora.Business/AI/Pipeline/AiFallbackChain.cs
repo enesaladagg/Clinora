@@ -10,7 +10,7 @@ namespace Clinora.Business.AI.Pipeline;
 /// <summary>Tries the providers in order. The offline provider is last and does not fail.</summary>
 internal sealed partial class AiFallbackChain
 {
-    private static readonly TimeSpan DefaultRateLimitPause = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan DefaultPause = TimeSpan.FromSeconds(60);
 
     private readonly IReadOnlyList<IClinicalAiProvider> _providers;
     private readonly ProviderHealthTracker _health;
@@ -47,7 +47,7 @@ internal sealed partial class AiFallbackChain
 
             if (_health.IsBlocked(provider.Kind))
             {
-                trail.Add($"{provider.Kind}: istek sınırı nedeniyle beklemede");
+                trail.Add($"{provider.Kind}: sınır veya yoğunluk nedeniyle beklemede");
                 continue;
             }
 
@@ -63,13 +63,16 @@ internal sealed partial class AiFallbackChain
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
+                // Otherwise every following click would wait for the same silent service again.
+                _health.Block(provider.Kind, DefaultPause);
                 Skip(provider, "zaman aşımı", trail);
             }
             catch (AiProviderException exception)
             {
-                if (exception.StatusCode == HttpStatusCode.TooManyRequests)
+                // Rate limited or overloaded: not worth asking again right away.
+                if (exception.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
                 {
-                    _health.Block(provider.Kind, exception.RetryAfter ?? DefaultRateLimitPause);
+                    _health.Block(provider.Kind, exception.RetryAfter ?? DefaultPause);
                 }
 
                 Skip(provider, exception.Message, trail);
