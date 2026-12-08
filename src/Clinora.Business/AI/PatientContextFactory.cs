@@ -17,8 +17,15 @@ internal sealed class PatientContextFactory
 
     public PatientContextFactory(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
+    /// <param name="underReview">
+    /// Drugs of one record that are being checked right now; their own prescription lines are not counted
+    /// as other medication, otherwise every prescribed drug would be reported as a duplicate of itself.
+    /// </param>
     public async Task<(Patient Patient, PatientContext Context)> CreateAsync(
-        IUnitOfWork work, Guid patientId, CancellationToken cancellationToken)
+        IUnitOfWork work,
+        Guid patientId,
+        CancellationToken cancellationToken,
+        (Guid TreatmentId, IReadOnlyCollection<Guid> MedicationIds)? underReview = null)
     {
         var patient = await work.Patients.GetWithMedicalProfileAsync(patientId, cancellationToken)
             ?? throw new EntityNotFoundException();
@@ -46,6 +53,9 @@ internal sealed class PatientContextFactory
             i => i.Medication);
         medications.AddRange(prescribed
             .Where(i => i.Prescription!.IssuedAt.AddDays(i.DurationDays) > now)
+            .Where(i => underReview is not { } review
+                || i.Prescription!.TreatmentId != review.TreatmentId
+                || !review.MedicationIds.Contains(i.MedicationId))
             .Select(i => ToContext(i.Medication!)));
 
         var context = new PatientContext(

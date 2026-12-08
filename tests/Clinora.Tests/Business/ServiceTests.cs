@@ -232,6 +232,11 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         var second = await prescriptions.CheckAsync(id, [amoxicillin], Ct);
         Assert.Contains(second.Findings, f => f.Category == RiskCategory.Duplicate);
 
+        // Asking the copilot about the drug just prescribed must not call it a duplicate of itself.
+        var review = await _app.Get<IAIAnalysisService>().AssessRiskAsync(id, [amoxicillin], [], Ct);
+        Assert.DoesNotContain(review.Result.Findings, f => f.Category == RiskCategory.Duplicate);
+        Assert.Equal(RiskSeverity.Critical, review.Result.OverallSeverity);
+
         await treatments.CompleteAsync(id, Ct);
         var completed = await treatments.GetAsync(id, Ct);
         Assert.Equal(TreatmentStatus.Completed, completed.Status);

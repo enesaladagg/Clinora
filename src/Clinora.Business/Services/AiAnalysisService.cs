@@ -114,7 +114,7 @@ internal sealed class AiAnalysisService : IAIAnalysisService
         IReadOnlyCollection<string> procedures,
         CancellationToken cancellationToken = default)
     {
-        var subject = await LoadAsync(treatmentId, cancellationToken);
+        var subject = await LoadAsync(treatmentId, cancellationToken, medicationIds);
         var drugs = await LoadDrugsAsync(medicationIds, cancellationToken);
         var request = new RiskCheckRequest(subject.Patient, drugs, procedures.Select(subject.Mask).ToList());
 
@@ -225,7 +225,8 @@ internal sealed class AiAnalysisService : IAIAnalysisService
             weakest.Provider == AiProviderKind.Offline);
     }
 
-    private async Task<Subject> LoadAsync(Guid treatmentId, CancellationToken cancellationToken)
+    private async Task<Subject> LoadAsync(
+        Guid treatmentId, CancellationToken cancellationToken, IReadOnlyCollection<Guid>? underReview = null)
     {
         var session = _session.Demand(Permission.UseAi);
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
@@ -234,7 +235,8 @@ internal sealed class AiAnalysisService : IAIAnalysisService
         TreatmentService.EnsureOwner(session, record.DoctorId);
 
         var department = await work.Repository<Department>().RequireAsync(record.DepartmentId, cancellationToken);
-        var (patient, context) = await _contexts.CreateAsync(work, record.PatientId, cancellationToken);
+        var (patient, context) = await _contexts.CreateAsync(
+            work, record.PatientId, cancellationToken, underReview is null ? null : (record.Id, underReview));
         string Mask(string text) => PatientDataMinimizer.Mask(text, patient.FirstName, patient.LastName);
 
         var prescribed = record.Prescriptions
