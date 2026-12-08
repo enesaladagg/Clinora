@@ -81,6 +81,7 @@ internal static class Icons
         ["btnSignIn"] = ("login", Accent),
         ["btnCopilot"] = ("sparkle", Accent),
         ["btnAiSummary"] = ("document", Accent),
+        ["btnAiOpinion"] = ("sparkle", Accent),
         ["btnAiParse"] = ("edit", Accent),
         ["btnAiRisk"] = ("shield", Accent),
         ["btnCheck"] = ("shield", Accent),

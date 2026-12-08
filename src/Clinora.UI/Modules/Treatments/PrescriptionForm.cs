@@ -2,11 +2,15 @@ using System.ComponentModel;
 using Clinora.Business.AI.Contracts;
 using Clinora.Business.Dtos;
 using Clinora.Business.Services;
+using Clinora.Entities.Enums;
 using Clinora.UI.Common;
 
 namespace Clinora.UI.Modules.Treatments;
 
-/// <summary>Writes a prescription; a high or critical risk needs a written justification.</summary>
+/// <summary>
+/// Writes a prescription. The safety rules run as drugs are chosen and decide whether a written
+/// justification is needed; an AI second opinion is available on request.
+/// </summary>
 public partial class PrescriptionForm : BaseEditForm
 {
     private readonly IPrescriptionService _prescriptions;
@@ -14,15 +18,23 @@ public partial class PrescriptionForm : BaseEditForm
     private readonly ExceptionPresenter _presenter;
     private readonly TreatmentTarget _target;
     private readonly BindingList<PrescriptionRow> _rows = [];
+    private readonly IAIAnalysisService _ai;
+    private CancellationTokenSource? _aiRequest;
+    private RiskAssessmentResult? _rules;
+    private string? _aiOpinion;
+    private bool _aiFoundRisk;
+    private string _checkedSelection = string.Empty;
 
     public PrescriptionForm(
         IPrescriptionService prescriptions,
         IMedicationService medications,
+        IAIAnalysisService ai,
         ExceptionPresenter presenter,
         TreatmentTarget target)
     {
         _prescriptions = prescriptions;
         _medications = medications;
+        _ai = ai;
         _presenter = presenter;
         _target = target;
         InitializeComponent();
@@ -31,7 +43,12 @@ public partial class PrescriptionForm : BaseEditForm
         GridHelpers.PromptForNewRows(viewItems);
         gridItems.DataSource = _rows;
         btnCheck.Click += (_, _) => Execute(async token => Show(await CheckAsync(token)));
+        btnAiOpinion.Click += (_, _) => _ = AskAiAsync();
         btnRemove.Click += (_, _) => viewItems.DeleteSelectedRows();
+        // The rules are checked the moment a drug is picked, changed or removed.
+        repoItemsMedicationId.EditValueChanged += (_, _) => QueueLiveCheck();
+        _rows.ListChanged += (_, _) => QueueLiveCheck();
+        FormClosing += (_, _) => _aiRequest?.Cancel();
         btnSave.Click += (_, _) => _ = SaveAsync();
         btnCancel.DialogResult = DialogResult.Cancel;
         CancelButton = btnCancel;
@@ -56,17 +73,150 @@ public partial class PrescriptionForm : BaseEditForm
     private Task<RiskAssessmentResult> CheckAsync(CancellationToken cancellationToken)
         => _prescriptions.CheckAsync(_target.TreatmentId, SelectedMedications(), cancellationToken);
 
+    private List<Guid> ChosenSoFar()
+        => _rows.Where(r => r.MedicationId is not null).Select(r => r.MedicationId!.Value).Distinct().ToList();
+
+    private void QueueLiveCheck()
+    {
+        if (IsHandleCreated && !IsDisposed)
+        {
+            // Runs after the grid has finished its own handling of the change.
+            BeginInvoke(() => _ = LiveCheckAsync());
+        }
+    }
+
+    private async Task LiveCheckAsync()
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        viewItems.PostEditor();
+        var drugs = ChosenSoFar();
+        var selection = string.Join(',', drugs.Order());
+        if (selection == _checkedSelection)
+        {
+            return;
+        }
+
+        // An opinion about another set of drugs must not stay on screen.
+        _checkedSelection = selection;
+        _aiRequest?.Cancel();
+        _aiOpinion = null;
+        _aiFoundRisk = false;
+        _rules = null;
+        Render();
+        if (drugs.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            // No wait overlay: the doctor keeps typing while this runs.
+            var risk = await _prescriptions.CheckAsync(_target.TreatmentId, drugs);
+            if (!IsDisposed && selection == _checkedSelection)
+            {
+                Show(risk);
+            }
+        }
+        catch (Exception exception)
+        {
+            if (!IsDisposed)
+            {
+                _presenter.Present(exception, this);
+            }
+        }
+    }
+
+    private async Task AskAiAsync()
+    {
+        viewItems.PostEditor();
+        await LiveCheckAsync();
+        var drugs = ChosenSoFar();
+        if (drugs.Count == 0)
+        {
+            memoRisk.Text = "AI görüşü için önce en az bir ilaç seçin.";
+            return;
+        }
+
+        var selection = _checkedSelection;
+        using var request = new CancellationTokenSource();
+        _aiRequest = request;
+        btnAiOpinion.Enabled = false;
+        _aiOpinion = "AI yanıtı bekleniyor...";
+        Render();
+        try
+        {
+            var response = await _ai.AssessRiskAsync(_target.TreatmentId, drugs, [], request.Token);
+            if (IsDisposed || selection != _checkedSelection)
+            {
+                return;
+            }
+
+            var extra = response.Result.Findings.Where(f => f.Source == FindingSource.Ai).ToList();
+            _aiFoundRisk = extra.Count > 0;
+            _aiOpinion = response.IsOfflineFallback
+                ? "Yapay zekaya ulaşılamadı; yalnızca güvenlik kuralları geçerli."
+                : extra.Count == 0
+                    ? $"AI ikinci görüş ({response.ProviderUsed}): kuralların dışında ek bir risk bildirmedi."
+                    : $"AI ikinci görüş ({response.ProviderUsed}):" + Environment.NewLine
+                        + string.Join(Environment.NewLine, extra.Select(Line));
+            Render();
+        }
+        catch (OperationCanceledException)
+        {
+            // The selection changed or the window closed.
+        }
+        catch (Exception exception)
+        {
+            if (!IsDisposed)
+            {
+                _aiOpinion = null;
+                Render();
+                _presenter.Present(exception, this);
+            }
+        }
+        finally
+        {
+            _aiRequest = null;
+            if (!IsDisposed)
+            {
+                btnAiOpinion.Enabled = true;
+            }
+        }
+    }
+
+    private static string Line(RiskFinding finding)
+        => $"{Captions.Of(finding.Severity)}: {finding.Subject} / {finding.ConflictsWith}. {finding.Recommendation}";
+
+    private void Render()
+    {
+        var parts = new List<string>();
+        if (_rules is { } rules)
+        {
+            parts.Add(rules.Findings.Count == 0
+                ? $"Güvenlik kuralı: {rules.Summary}"
+                : "Güvenlik kuralı uyarısı" + Environment.NewLine + string.Join(Environment.NewLine, rules.Findings.Select(Line)));
+        }
+
+        if (_aiOpinion is not null)
+        {
+            parts.Add(_aiOpinion);
+        }
+
+        // A scrolling box, so that no finding can be hidden by the size of the window.
+        var warns = _rules?.Findings.Count > 0 || _aiFoundRisk;
+        memoRisk.BackColor = warns ? Color.FromArgb(255, 205, 210) : Color.Empty;
+        memoRisk.ForeColor = warns ? Color.FromArgb(33, 33, 33) : Color.Empty;
+        memoRisk.Text = string.Join(Environment.NewLine + Environment.NewLine, parts);
+    }
+
     private void Show(RiskAssessmentResult risk)
     {
-        var lines = risk.Findings
-            .Select(f => $"{Captions.Of(f.Severity)}: {f.Subject} / {f.ConflictsWith}. {f.Recommendation}");
-        // This screen uses the deterministic rules only; it works without any network.
-        // A scrolling box, so that no finding can be hidden by the size of the window.
-        memoRisk.BackColor = risk.Findings.Count == 0 ? Color.Empty : Color.FromArgb(255, 205, 210);
-        memoRisk.ForeColor = risk.Findings.Count == 0 ? Color.Empty : Color.FromArgb(33, 33, 33);
-        memoRisk.Text = risk.Findings.Count == 0
-            ? $"Güvenlik kuralı: {risk.Summary}"
-            : "Güvenlik kuralı uyarısı" + Environment.NewLine + string.Join(Environment.NewLine, lines);
+        _rules = risk;
+        Render();
         if (risk.RequiresAcknowledgement)
         {
             alertControl.Show(this, "Kontrendikasyon uyarısı", risk.Summary);
