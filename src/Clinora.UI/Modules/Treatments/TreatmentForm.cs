@@ -82,6 +82,28 @@ public partial class TreatmentForm : BaseEditForm
 
         InitializeCopilot();
         TrackChanges();
+        StyleClosingActions();
+    }
+
+    /// <summary>Finishing and cancelling a record cannot be undone; they must not look alike.</summary>
+    private void StyleClosingActions()
+    {
+        Tint(btnComplete, Color.FromArgb(46, 125, 50));
+        Tint(btnCancelRecord, Color.FromArgb(198, 40, 40));
+        // A gap, so that neither is clicked while aiming for the other.
+        var padding = itemBtnCancelRecord.Padding;
+        itemBtnCancelRecord.Padding = new DevExpress.XtraLayout.Utils.Padding(
+            padding.Left + LogicalToDeviceUnits(22), padding.Right, padding.Top, padding.Bottom);
+
+        // The step circles are a reminder of where the record stands, not the main content.
+        stepProgress.ItemOptions.Indicator.Width = LogicalToDeviceUnits(18);
+
+        static void Tint(SimpleButton button, Color color)
+        {
+            button.Appearance.ForeColor = color;
+            button.Appearance.FontStyleDelta = FontStyle.Bold;
+            button.Appearance.Options.UseForeColor = true;
+        }
     }
 
     /// <summary>Remembers that something was typed, so that closing does not silently lose it.</summary>

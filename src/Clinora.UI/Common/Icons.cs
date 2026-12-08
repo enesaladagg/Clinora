@@ -14,6 +14,7 @@ internal static class Icons
     private const string Neutral = "#37474F";
     private const string Accent = "#0B5FB3";
     private const string Danger = "#C62828";
+    private const string Success = "#2E7D32";
 
     private static readonly Dictionary<string, string> Shapes = new()
     {
@@ -56,7 +57,7 @@ internal static class Icons
         ["btnRefresh"] = ("refresh", Neutral),
         ["btnSave"] = ("check", Accent),
         ["btnAiApply"] = ("check", Accent),
-        ["btnComplete"] = ("check", Accent),
+        ["btnComplete"] = ("check", Success),
         ["btnSessionDone"] = ("check", Accent),
         ["btnReview"] = ("check", Accent),
         ["btnCancel"] = ("close", Neutral),
