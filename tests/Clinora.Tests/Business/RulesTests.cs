@@ -114,6 +114,16 @@ public sealed class RulesTests
     }
 
     [Fact]
+    public void Merging_keeps_the_warning_about_drugs_no_rule_could_check()
+    {
+        var rules = new RiskAssessmentResult(null, [], "Bilinen risk bulunmadı. Kurallarla denetlenemeyen ilaçlar: X.");
+
+        var merged = RiskMerger.Merge(rules, new ProviderRiskResult("Temiz.", []));
+
+        Assert.Contains("denetlenemeyen", merged.Summary);
+    }
+
+    [Fact]
     public void Anamnesis_parser_respects_negation_and_reads_measurements()
     {
         var result = AnamnesisParser.Parse(

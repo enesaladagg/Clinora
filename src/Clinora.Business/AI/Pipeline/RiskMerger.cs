@@ -37,8 +37,9 @@ internal static class RiskMerger
         }
 
         var ordered = findings.OrderByDescending(f => f.Severity).ToList();
+        // The rule summary also names the drugs no rule could check; that warning must survive.
         var summary = ordered.Count == 0
-            ? RiskRuleEngine.NothingFound
+            ? rules.Summary
             : $"{rules.Summary} AI notu: {ai.Summary}";
 
         return new RiskAssessmentResult(ordered.Count == 0 ? null : ordered[0].Severity, ordered, summary);

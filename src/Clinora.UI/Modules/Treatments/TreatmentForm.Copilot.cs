@@ -120,6 +120,12 @@ public partial class TreatmentForm
             .Select(i => (Guid)i.Value)
             .ToList();
         var procedures = _detail?.Sessions.Select(s => s.ProcedureName).Distinct().ToList() ?? [];
+        if (drugs.Count == 0 && procedures.Count == 0)
+        {
+            // Nothing to check is not the same as "no risk", so no report is created.
+            memoAiResult.Text = "Risk kontrolü için önce en az bir ilaç seçin.";
+            return;
+        }
 
         var response = await _ai.AssessRiskAsync(_treatmentId, drugs, procedures, token);
         var result = response.Result;
