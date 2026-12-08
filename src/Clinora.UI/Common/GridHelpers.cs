@@ -16,6 +16,20 @@ internal static class GridHelpers
             view.CustomColumnDisplayText += OnDisplayText;
             view.RowCellStyle += OnCellStyle;
         }
+
+        ShowEmptyText(views);
+    }
+
+    /// <summary>
+    /// Says that a list is empty instead of leaving a blank area. A view's Tag may hold a more
+    /// helpful sentence. Editable grids already invite the user with their new row.
+    /// </summary>
+    public static void ShowEmptyText(params GridView[] views)
+    {
+        foreach (var view in views.Where(v => v.OptionsView.NewItemRowPosition == NewItemRowPosition.None))
+        {
+            view.CustomDrawEmptyForeground += OnEmptyList;
+        }
     }
 
     /// <summary>Draws a percentage column as a bar with the number on it.</summary>
@@ -61,6 +75,18 @@ internal static class GridHelpers
             e.Appearance.BackColor = color;
             e.Appearance.ForeColor = StatusColors.Text;
         }
+    }
+
+    private static void OnEmptyList(object sender, CustomDrawEventArgs e)
+    {
+        if (sender is not GridView { RowCount: 0 } view)
+        {
+            return;
+        }
+
+        using var centered = new StringFormat { Alignment = StringAlignment.Center };
+        var area = new Rectangle(e.Bounds.X, e.Bounds.Y + e.Bounds.Height / 5, e.Bounds.Width, e.Bounds.Height);
+        e.Cache.DrawString(view.Tag as string ?? "Kayıt yok", e.Appearance.GetFont(), Brushes.Gray, area, centered);
     }
 
     private static void OnDisplayText(object sender, CustomColumnDisplayTextEventArgs e)

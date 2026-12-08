@@ -14,6 +14,7 @@ public partial class DoctorListControl : BaseModuleControl
         _doctors = doctors;
         _dialogs = dialogs;
         InitializeComponent();
+        GridHelpers.ShowEmptyText(gridView);
         Attach(presenter);
 
         btnNew.Click += (_, _) => Edit(null);

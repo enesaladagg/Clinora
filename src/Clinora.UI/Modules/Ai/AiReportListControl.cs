@@ -21,6 +21,7 @@ public partial class AiReportListControl : BaseModuleControl
         GridHelpers.TranslateCells(viewControl, searchPatientView);
         SetUpPatientPicker(isDoctor: session.Current?.DoctorId is not null);
 
+        viewControl.Tag = "Raporları görmek için yukarıdan bir hasta seçin.";
         btnReview.Enabled = false;
         btnReview.Click += OnReview;
         chkMine.CheckedChanged += (_, _) => FilterPatients();
@@ -28,6 +29,7 @@ public partial class AiReportListControl : BaseModuleControl
         searchPatient.EditValueChanged += (_, _) =>
         {
             // Rows of the previously chosen patient are cleared at once.
+            viewControl.Tag = searchPatient.EditValue is Guid ? "Bu hastanın AI raporu yok." : "Raporları görmek için yukarıdan bir hasta seçin.";
             gridControl.DataSource = null;
             memoDetail.Text = string.Empty;
             btnReview.Enabled = false;

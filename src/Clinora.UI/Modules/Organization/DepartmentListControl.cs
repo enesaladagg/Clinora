@@ -15,6 +15,7 @@ public partial class DepartmentListControl : BaseModuleControl
         _departments = departments;
         _dialogs = dialogs;
         InitializeComponent();
+        GridHelpers.ShowEmptyText(gridView);
         Attach(presenter);
 
         btnNew.Click += (_, _) => Edit(null);

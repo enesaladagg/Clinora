@@ -14,6 +14,7 @@ public partial class StaffListControl : BaseModuleControl
         _staff = staff;
         _dialogs = dialogs;
         InitializeComponent();
+        GridHelpers.ShowEmptyText(gridView);
         Attach(presenter);
 
         btnNew.Click += (_, _) => Edit(null);
