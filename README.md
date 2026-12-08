@@ -1,4 +1,4 @@
-<img src="docs/logo.svg" alt="Clinora logosu" width="96">
+<img src="docs/logo.png" alt="Clinora logosu" width="96">
 
 # Clinora
 

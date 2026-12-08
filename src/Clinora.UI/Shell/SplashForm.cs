@@ -17,7 +17,7 @@ public partial class SplashForm : XtraForm
         _logger = logger;
         InitializeComponent();
         IconOptions.Icon = Branding.AppIcon;
-        labelTitle.ImageOptions.Image = Branding.CreateMark(LogicalToDeviceUnits(40));
+        labelTitle.ImageOptions.Image = Branding.CreateMark(LogicalToDeviceUnits(56));
         labelTitle.ImageAlignToText = ImageAlignToText.LeftCenter;
         labelTitle.IndentBetweenImageAndText = LogicalToDeviceUnits(12);
     }

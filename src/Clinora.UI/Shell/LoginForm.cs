@@ -16,7 +16,7 @@ public partial class LoginForm : BaseEditForm
         InitializeComponent();
         Attach(presenter);
         btnSignIn.Click += OnSignIn;
-        labelTitle.ImageOptions.Image = Branding.CreateMark(LogicalToDeviceUnits(40));
+        labelTitle.ImageOptions.Image = Branding.CreateMark(LogicalToDeviceUnits(56));
         labelTitle.ImageOptions.Alignment = ContentAlignment.MiddleLeft;
         labelTitle.ImageAlignToText = DevExpress.XtraEditors.ImageAlignToText.LeftCenter;
         labelTitle.IndentBetweenImageAndText = LogicalToDeviceUnits(12);

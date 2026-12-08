@@ -22,7 +22,7 @@ partial class SplashForm
         this.SuspendLayout();
         this.labelTitle.Appearance.Font = new System.Drawing.Font("Segoe UI", 20F);
         this.labelTitle.Appearance.Options.UseFont = true;
-        this.labelTitle.Location = new System.Drawing.Point(32, 36);
+        this.labelTitle.Location = new System.Drawing.Point(32, 28);
         this.labelTitle.Name = "labelTitle";
         this.labelTitle.Text = "Clinora";
         this.progressPanel.Appearance.BackColor = System.Drawing.Color.Transparent;

@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\Clinora.ico" LogicalName="Clinora.ico" />
+    <EmbeddedResource Include="Assets\Clinora.png" LogicalName="Clinora.png" />
   </ItemGroup>
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
