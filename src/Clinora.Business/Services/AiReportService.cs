@@ -4,6 +4,7 @@ using Clinora.DataAccess.UnitOfWork;
 using Clinora.Entities.Clinical;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Json;
+using Clinora.Entities.Scheduling;
 
 namespace Clinora.Business.Services;
 
@@ -20,10 +21,32 @@ public sealed record AiReportDto(
     AnamnesisPayload? Anamnesis,
     RiskPayload? Risk,
     PostCarePayload? PostCare,
-    PatientSummaryPayload? Summary);
+    PatientSummaryPayload? Summary,
+    bool CanReview);
+
+/// <summary>A patient in the report history picker, with what the signed-in user should know first.</summary>
+public sealed record AiPatientOption(
+    Guid Id,
+    string FullName,
+    string ProtocolNumber,
+    bool IsMine,
+    int ReportCount,
+    int UnreviewedCount,
+    DateTime? LastReportAt,
+    RiskSeverity? HighestSeverity)
+{
+    public string Mine => IsMine ? "★ Hastam" : string.Empty;
+
+    public string Records => ReportCount == 0
+        ? "—"
+        : UnreviewedCount == 0 ? $"{ReportCount} rapor" : $"{ReportCount} rapor · {UnreviewedCount} onaysız";
+}
 
 public interface IAiReportService
 {
+    /// <summary>Own patients first, then those with the most recent analyses.</summary>
+    Task<IReadOnlyList<AiPatientOption>> ListPatientsAsync(CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<AiReportDto>> ListAsync(Guid patientId, CancellationToken cancellationToken = default);
 
     Task MarkReviewedAsync(Guid reportId, CancellationToken cancellationToken = default);
@@ -31,6 +54,8 @@ public interface IAiReportService
 
 internal sealed class AiReportService : IAiReportService
 {
+    private const int MaxPatients = 500;
+
     private readonly IUnitOfWorkFactory _unitOfWork;
     private readonly IUserSessionContext _session;
     private readonly TimeProvider _timeProvider;
@@ -42,20 +67,52 @@ internal sealed class AiReportService : IAiReportService
         _timeProvider = timeProvider;
     }
 
+    public async Task<IReadOnlyList<AiPatientOption>> ListPatientsAsync(CancellationToken cancellationToken = default)
+    {
+        var session = _session.Demand(Permission.ViewAiReports);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var patients = await work.Patients.SearchAsync(null, 0, MaxPatients, cancellationToken);
+        var reports = (await work.Repository<AiAnalysisReport>().ListAsync(r => true, cancellationToken))
+            .ToLookup(r => r.PatientId);
+        var mine = await OwnPatientIdsAsync(work, session.DoctorId, cancellationToken);
+
+        return patients
+            .Select(p =>
+            {
+                var own = reports[p.Id].ToList();
+                return new AiPatientOption(
+                    p.Id, p.FullName, p.ProtocolNumber, mine.Contains(p.Id), own.Count,
+                    own.Count(r => r.ReviewedAt is null),
+                    own.Count == 0 ? null : own.Max(r => r.CreatedAt),
+                    own.Max(r => r.HighestSeverity));
+            })
+            .OrderByDescending(p => p.IsMine)
+            .ThenByDescending(p => p.LastReportAt)
+            .ThenBy(p => p.FullName)
+            .ToList();
+    }
+
     public async Task<IReadOnlyList<AiReportDto>> ListAsync(
         Guid patientId, CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.ViewAiReports);
+        var session = _session.Demand(Permission.ViewAiReports);
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var reports = await work.Repository<AiAnalysisReport>()
             .ListAsync(r => r.PatientId == patientId, cancellationToken);
+        var ownRecords = (await work.ClinicalRecords.ListAsync(
+                r => r.PatientId == patientId && r.DoctorId == session.DoctorId, cancellationToken))
+            .Select(r => r.Id)
+            .ToHashSet();
+        var mayReview = _session.Has(Permission.UseAi);
 
         return reports
             .OrderByDescending(r => r.CreatedAt)
             .Select(r => new AiReportDto(
                 r.Id, r.CreatedAt, r.AnalysisType, r.Provider, r.ModelId, r.LatencyMs, r.FallbackTrail,
                 r.HighestSeverity, r.ReviewedAt, r.AnamnesisPayload, r.RiskPayload, r.PostCarePayload,
-                r.SummaryPayload))
+                r.SummaryPayload,
+                mayReview && r.ReviewedAt is null
+                    && (r.TreatmentId is not { } record || ownRecords.Contains(record))))
             .ToList();
     }
 
@@ -73,5 +130,21 @@ internal sealed class AiReportService : IAiReportService
 
         report.MarkReviewed(session.UserId, _timeProvider.GetUtcNow().UtcDateTime);
         await work.CommitAsync(cancellationToken);
+    }
+
+    // A patient is a doctor's own once they share an examination or a live appointment.
+    private static async Task<HashSet<Guid>> OwnPatientIdsAsync(
+        IUnitOfWork work, Guid? doctorId, CancellationToken cancellationToken)
+    {
+        if (doctorId is not { } id)
+        {
+            return [];
+        }
+
+        var records = await work.ClinicalRecords.ListAsync(r => r.DoctorId == id, cancellationToken);
+        var appointments = await work.Repository<Appointment>()
+            .ListAsync(a => a.DoctorId == id && a.Status != AppointmentStatus.Cancelled, cancellationToken);
+
+        return records.Select(r => r.PatientId).Concat(appointments.Select(a => a.PatientId)).ToHashSet();
     }
 }

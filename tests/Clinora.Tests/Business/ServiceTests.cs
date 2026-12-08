@@ -248,6 +248,23 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         await SignInAsync(SeedCredentials.CardiologyUsername);
         await treatments.GetAsync(id, Ct);
         await Assert.ThrowsAsync<AccessDeniedException>(() => prescriptions.IssueAsync(request, Ct));
+
+        // The report picker marks each doctor's own patients, and only the record owner may approve.
+        var reports = _app.Get<IAiReportService>();
+        var locked = (await reports.ListAsync(model.PatientId, Ct)).First(r => r is { ReviewedAt: null, CanReview: false });
+
+        await SignInAsync(SeedCredentials.InternalMedicineUsername);
+        var option = (await reports.ListPatientsAsync(Ct)).Single(p => p.Id == model.PatientId);
+        Assert.True(option.IsMine);
+        Assert.True(option.ReportCount > 0);
+        Assert.True(option.UnreviewedCount > 0);
+        Assert.Equal(RiskSeverity.Critical, option.HighestSeverity);
+        Assert.True((await reports.ListAsync(model.PatientId, Ct)).Single(r => r.Id == locked.Id).CanReview);
+        await reports.MarkReviewedAsync(locked.Id, Ct);
+        Assert.False((await reports.ListAsync(model.PatientId, Ct)).Single(r => r.Id == locked.Id).CanReview);
+
+        await SignInAsync(SeedCredentials.AdminUsername);
+        Assert.DoesNotContain(await reports.ListPatientsAsync(Ct), p => p.IsMine);
     }
 
     [Fact]

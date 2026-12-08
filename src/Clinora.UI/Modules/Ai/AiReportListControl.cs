@@ -1,5 +1,4 @@
 using System.Text;
-using Clinora.Business.Dtos;
 using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.UI.Common;
@@ -10,27 +9,28 @@ namespace Clinora.UI.Modules.Ai;
 public partial class AiReportListControl : BaseModuleControl
 {
     private readonly IAiReportService _reports;
-    private readonly IPatientService _patients;
 
     public AiReportListControl(
         IAiReportService reports,
-        IPatientService patients,
         IUserSessionContext session,
         ExceptionPresenter presenter)
     {
         _reports = reports;
-        _patients = patients;
         InitializeComponent();
         Attach(presenter);
-        GridHelpers.TranslateCells(viewControl);
+        GridHelpers.TranslateCells(viewControl, searchPatientView);
+        SetUpPatientPicker(isDoctor: session.Current?.DoctorId is not null);
 
-        btnReview.Enabled = session.Has(Permission.UseAi);
+        btnReview.Enabled = false;
         btnReview.Click += OnReview;
+        chkMine.CheckedChanged += (_, _) => FilterPatients();
+        chkWithReports.CheckedChanged += (_, _) => FilterPatients();
         searchPatient.EditValueChanged += (_, _) =>
         {
             // Rows of the previously chosen patient are cleared at once.
             gridControl.DataSource = null;
             memoDetail.Text = string.Empty;
+            btnReview.Enabled = false;
             Reload();
         };
         viewControl.FocusedRowObjectChanged += (_, _) => ShowDetail();
@@ -38,23 +38,65 @@ public partial class AiReportListControl : BaseModuleControl
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
-        if (searchPatient.Properties.DataSource is null)
+        await LoadPatientsAsync(cancellationToken);
+        await LoadReportsAsync(cancellationToken);
+    }
+
+    private void SetUpPatientPicker(bool isDoctor)
+    {
+        searchPatient.Properties.ValueMember = nameof(AiPatientOption.Id);
+        searchPatient.Properties.DisplayMember = nameof(AiPatientOption.FullName);
+        searchPatient.Properties.PopupFormSize = new Size(980, 420);
+        if (isDoctor)
         {
-            await LoadPatientsAsync(cancellationToken);
+            var mine = searchPatientView.Columns.AddVisible(nameof(AiPatientOption.Mine), "Hastam");
+            mine.Width = LogicalToDeviceUnits(90);
+            mine.OptionsColumn.FixedWidth = true;
         }
 
-        await LoadReportsAsync(cancellationToken);
+        searchPatientView.Columns.AddVisible(nameof(AiPatientOption.FullName), "Ad Soyad").Width = 180;
+        var protocol = searchPatientView.Columns.AddVisible(nameof(AiPatientOption.ProtocolNumber), "Protokol");
+        protocol.Width = LogicalToDeviceUnits(100);
+        protocol.OptionsColumn.FixedWidth = true;
+        searchPatientView.Columns.AddVisible(nameof(AiPatientOption.Records), "AI kaydı").Width = 150;
+        searchPatientView.Columns.AddVisible(nameof(AiPatientOption.LastReportAt), "Son analiz").Width = 120;
+        searchPatientView.Columns.AddVisible(nameof(AiPatientOption.HighestSeverity), "En yüksek risk").Width = 100;
+        searchPatientView.RowStyle += OnPatientRowStyle;
+
+        // Only a doctor has patients of their own.
+        itemChkMine.Visibility = isDoctor
+            ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
+            : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+    }
+
+    private void OnPatientRowStyle(object sender, DevExpress.XtraGrid.Views.Grid.RowStyleEventArgs e)
+    {
+        if (searchPatientView.GetRow(e.RowHandle) is AiPatientOption { IsMine: true })
+        {
+            e.Appearance.FontStyleDelta = FontStyle.Bold;
+        }
+    }
+
+    private void FilterPatients()
+    {
+        var filters = new List<string>();
+        if (chkMine.Checked)
+        {
+            filters.Add($"[{nameof(AiPatientOption.IsMine)}] = True");
+        }
+
+        if (chkWithReports.Checked)
+        {
+            filters.Add($"[{nameof(AiPatientOption.ReportCount)}] > 0");
+        }
+
+        searchPatientView.ActiveFilterString = string.Join(" And ", filters);
     }
 
     private async Task LoadPatientsAsync(CancellationToken cancellationToken)
     {
-        var patients = await _patients.SearchAsync(null, take: 500, cancellationToken: cancellationToken);
-        searchPatient.Properties.DataSource = patients.ToList();
-        searchPatient.Properties.ValueMember = nameof(PatientListItem.Id);
-        searchPatient.Properties.DisplayMember = nameof(PatientListItem.FullName);
-        searchPatientView.Columns.Clear();
-        searchPatientView.Columns.AddVisible(nameof(PatientListItem.FullName), "Ad Soyad");
-        searchPatientView.Columns.AddVisible(nameof(PatientListItem.ProtocolNumber), "Protokol");
+        searchPatient.Properties.DataSource = (await _reports.ListPatientsAsync(cancellationToken)).ToList();
+        FilterPatients();
     }
 
     private async Task LoadReportsAsync(CancellationToken cancellationToken)
@@ -73,13 +115,17 @@ public partial class AiReportListControl : BaseModuleControl
             Execute(async cancellationToken =>
             {
                 await _reports.MarkReviewedAsync(report.Id, cancellationToken);
-                await LoadReportsAsync(cancellationToken);
+                await LoadDataAsync(cancellationToken);
             });
         }
     }
 
     private void ShowDetail()
-        => memoDetail.Text = viewControl.Focused<AiReportDto>() is { } report ? Describe(report) : string.Empty;
+    {
+        var report = viewControl.Focused<AiReportDto>();
+        memoDetail.Text = report is null ? string.Empty : Describe(report);
+        btnReview.Enabled = report?.CanReview == true;
+    }
 
     private static string Describe(AiReportDto report)
     {
@@ -89,7 +135,11 @@ public partial class AiReportListControl : BaseModuleControl
             text.AppendLine($"Şikâyet: {anamnesis.ChiefComplaint}")
                 .AppendLine($"Bulgular: {string.Join("; ", anamnesis.ObjectiveFindings)}")
                 .AppendLine($"Ön değerlendirme: {anamnesis.PreliminaryAssessment}")
-                .AppendLine($"Tetkikler: {string.Join(", ", anamnesis.RecommendedTests.Select(t => t.Name))}");
+                .AppendLine("Önerilen tetkikler:");
+            foreach (var test in anamnesis.RecommendedTests)
+            {
+                text.AppendLine(string.IsNullOrWhiteSpace(test.Rationale) ? $"- {test.Name}" : $"- {test.Name}: {test.Rationale}");
+            }
         }
 
         if (report.Risk is { } risk)
@@ -98,6 +148,10 @@ public partial class AiReportListControl : BaseModuleControl
             foreach (var finding in risk.Findings)
             {
                 text.AppendLine($"[{Captions.Of(finding.Severity)}] ({Captions.Of(finding.Source)}) {finding.Subject} / {finding.ConflictsWith}: {finding.Explanation}");
+                if (!string.IsNullOrWhiteSpace(finding.Recommendation))
+                {
+                    text.AppendLine($"    Öneri: {finding.Recommendation}");
+                }
             }
         }
 
@@ -110,6 +164,10 @@ public partial class AiReportListControl : BaseModuleControl
             }
 
             text.AppendLine($"Uyarı belirtileri: {string.Join(", ", care.WarningSigns)}");
+            foreach (var step in care.FollowUpTimeline)
+            {
+                text.AppendLine($"{step.DayOffset}. gün: {step.Action}");
+            }
         }
 
         if (report.Summary is { } summary)
