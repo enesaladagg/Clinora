@@ -1,4 +1,6 @@
 using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Repository;
+using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
 
@@ -6,12 +8,24 @@ namespace Clinora.UI.Common;
 
 internal static class GridHelpers
 {
-    /// <summary>Shows enum captions and local times in every view that shares the handler.</summary>
+    /// <summary>Shows enum captions, local times and status colours in the given views.</summary>
     public static void TranslateCells(params GridView[] views)
     {
         foreach (var view in views)
         {
             view.CustomColumnDisplayText += OnDisplayText;
+            view.RowCellStyle += OnCellStyle;
+        }
+    }
+
+    /// <summary>Draws a percentage column as a bar with the number on it.</summary>
+    public static void ShowAsProgress(params GridColumn[] columns)
+    {
+        foreach (var column in columns)
+        {
+            var bar = new RepositoryItemProgressBar { Minimum = 0, Maximum = 100, ShowTitle = true, PercentView = true };
+            column.View.GridControl.RepositoryItems.Add(bar);
+            column.ColumnEdit = bar;
         }
     }
 
@@ -39,6 +53,15 @@ internal static class GridHelpers
         => XtraMessageBox.Show(
             owner.FindForm(), question, "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+
+    private static void OnCellStyle(object sender, RowCellStyleEventArgs e)
+    {
+        if (StatusColors.Of(e.CellValue) is { } color)
+        {
+            e.Appearance.BackColor = color;
+            e.Appearance.ForeColor = StatusColors.Text;
+        }
+    }
 
     private static void OnDisplayText(object sender, CustomColumnDisplayTextEventArgs e)
     {

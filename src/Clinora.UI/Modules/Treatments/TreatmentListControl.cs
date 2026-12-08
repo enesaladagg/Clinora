@@ -23,6 +23,7 @@ public partial class TreatmentListControl : BaseModuleControl
         InitializeComponent();
         Attach(presenter);
         GridHelpers.TranslateCells(viewControl);
+        GridHelpers.ShowAsProgress(colControlProgress);
 
         var isDoctor = session.Current?.DoctorId is not null;
         checkMine.Checked = isDoctor;

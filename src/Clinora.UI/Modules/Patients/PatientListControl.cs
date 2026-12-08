@@ -34,6 +34,7 @@ public partial class PatientListControl : BaseModuleControl
         InitializeComponent();
         Attach(presenter);
         GridHelpers.TranslateCells(gridView, viewAppointments, viewTreatments);
+        GridHelpers.ShowAsProgress(colTreatmentsProgress);
 
         // Only doctors open a consultation, for patients who came without an appointment.
         itemBtnExamine.Visibility = session.Has(Permission.EditClinical)

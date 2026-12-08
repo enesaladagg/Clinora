@@ -302,14 +302,7 @@ public partial class SchedulerModule : BaseModuleControl
             return;
         }
 
-        e.ViewInfo.Appearance.BackColor = appointment.Status switch
-        {
-            AppointmentStatus.Confirmed => Color.FromArgb(200, 230, 201),
-            AppointmentStatus.CheckedIn => Color.FromArgb(255, 224, 130),
-            AppointmentStatus.Completed => Color.FromArgb(224, 224, 224),
-            AppointmentStatus.NoShow => Color.FromArgb(255, 205, 210),
-            _ => Color.FromArgb(187, 222, 251),
-        };
+        e.ViewInfo.Appearance.BackColor = StatusColors.Of(appointment.Status) ?? e.ViewInfo.Appearance.BackColor;
     }
 
     private static DateTime ToUtc(DateTime local)
