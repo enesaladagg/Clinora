@@ -20,6 +20,9 @@ using Clinora.Entities.Organization;
 namespace Clinora.Business.Services;
 
 /// <summary>Decision support for the treating doctor. Results are advice, never applied automatically.</summary>
+/// <summary>Null provider and date mean the text was composed locally, without AI.</summary>
+public sealed record PatientPreview(PatientSummaryResult Summary, AiProviderKind? Provider, DateTime? CreatedAt);
+
 public interface IAIAnalysisService
 {
     /// <summary>The engine that would answer first, for the status badge.</summary>
@@ -40,6 +43,12 @@ public interface IAIAnalysisService
     /// <summary>Summarizes the patient's earlier records before the consultation.</summary>
     Task<AiResponse<PatientSummaryResult>> SummarizePatientAsync(
         Guid treatmentId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// What can be shown when a record is opened: the last stored summary, or one composed on this
+    /// computer. Calls no AI service and stores nothing.
+    /// </summary>
+    Task<PatientPreview> PreviewPatientAsync(Guid treatmentId, CancellationToken cancellationToken = default);
 
     /// <summary>Runs the three analyses and returns the combined view.</summary>
     Task<ClinicalAiAnalysisDto> AnalyzeAsync(
@@ -192,6 +201,34 @@ internal sealed class AiAnalysisService : IAIAnalysisService
                 Highlights = [.. result.Highlights],
                 FollowUps = [.. result.FollowUps],
             }), cancellationToken);
+    }
+
+    public async Task<PatientPreview> PreviewPatientAsync(
+        Guid treatmentId, CancellationToken cancellationToken = default)
+    {
+        var subject = await LoadAsync(treatmentId, cancellationToken);
+        await using (var work = await _unitOfWork.CreateAsync(cancellationToken))
+        {
+            var stored = (await work.Repository<AiAnalysisReport>().ListAsync(
+                    r => r.PatientId == subject.PatientId && r.AnalysisType == AiAnalysisType.Summary,
+                    cancellationToken))
+                .OrderByDescending(r => r.CreatedAt)
+                .FirstOrDefault();
+            if (stored?.SummaryPayload is { } payload)
+            {
+                return new PatientPreview(
+                    new PatientSummaryResult(payload.Overview, payload.Highlights, payload.FollowUps),
+                    stored.Provider,
+                    stored.CreatedAt);
+            }
+        }
+
+        var request = new PatientSummaryRequest(
+            subject.Patient,
+            subject.DepartmentName,
+            subject.Complaint,
+            await LoadHistoryAsync(subject, cancellationToken));
+        return new PatientPreview(SummaryComposer.Compose(request), null, null);
     }
 
     public async Task<ClinicalAiAnalysisDto> AnalyzeAsync(

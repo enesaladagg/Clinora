@@ -280,6 +280,16 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
             new TherapyPlanModel { PatientId = patientId, PlannedSessionCount = 3, TherapyGoal = "Ağrı kontrolü" }, Ct);
         await treatments.StartAsync(planId, Ct);
 
+        // Opening a record shows a preview without creating a report; a requested summary replaces it.
+        var history = _app.Get<IAiReportService>();
+        var before = (await history.ListAsync(patientId, Ct)).Count;
+        var preview = await ai.PreviewPatientAsync(planId, Ct);
+        Assert.Null(preview.CreatedAt);
+        Assert.NotEmpty(preview.Summary.Overview);
+        Assert.Equal(before, (await history.ListAsync(patientId, Ct)).Count);
+        await ai.SummarizePatientAsync(planId, Ct);
+        Assert.NotNull((await ai.PreviewPatientAsync(planId, Ct)).CreatedAt);
+
         var session = new SessionScheduleModel
         {
             TreatmentId = planId,

@@ -116,6 +116,7 @@ public partial class TreatmentForm : BaseEditForm
     {
         await LoadCopilotAsync(cancellationToken);
         await RefreshAsync(cancellationToken);
+        await LoadPreviewAsync(cancellationToken);
     }
 
     private async Task RefreshAsync(CancellationToken cancellationToken)
@@ -303,6 +304,8 @@ public partial class TreatmentForm : BaseEditForm
         btnDraft.Enabled = _canEdit;
         btnCopilot.Enabled = owner && _session.Has(Permission.UseAi);
         btnAiApply.Enabled = false;
+        btnAiNote.Enabled = _canEdit && btnCopilot.Enabled;
+        btnAiEpicrisis.Enabled = _canEdit && btnCopilot.Enabled;
 
         var readOnly = _canEdit ? DefaultBoolean.Default : DefaultBoolean.True;
         pageExaminationLayout.OptionsView.IsReadOnly = readOnly;

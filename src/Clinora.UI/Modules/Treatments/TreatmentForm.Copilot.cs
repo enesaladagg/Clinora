@@ -1,5 +1,6 @@
 using System.Text;
 using Clinora.Business.AI.Contracts;
+using Clinora.Entities.Common;
 using Clinora.Business.Services;
 using Clinora.Entities.Enums;
 using Clinora.UI.Common;
@@ -20,10 +21,14 @@ public partial class TreatmentForm
     private Guid? _suggestionReport;
     private const string TransferCaption = "Sonucu Kayda Aktar";
     private const string ReviewCaption = "Okudum, Onayla";
+    private const int PreviewRow = 2;
 
     private void InitializeCopilot()
     {
         btnCopilot.Click += (_, _) => ShowCopilot();
+        btnPreviewAi.Click += (_, _) => RunFromScreen(SummarizeAsync);
+        btnAiNote.Click += (_, _) => AnalyzeNote();
+        btnAiEpicrisis.Click += (_, _) => RunFromScreen(PostCareAsync);
         btnAiClose.Click += (_, _) => flyoutPanel.HidePopup();
         btnAiCancel.Click += (_, _) => _aiRequest?.Cancel();
         btnAiSummary.Click += (_, _) => _ = SummarizeAsync();
@@ -61,6 +66,51 @@ public partial class TreatmentForm
         flyoutPanel.ShowPopup();
     }
 
+    // The shortcuts on the record open the panel, so the answer is shown where it can be applied.
+    private void RunFromScreen(Func<Task> request)
+    {
+        ShowCopilot();
+        _ = request();
+    }
+
+    private void AnalyzeNote()
+    {
+        memoAiNote.Text = memoNotes.Text;
+        ShowCopilot();
+        if (string.IsNullOrWhiteSpace(memoAiNote.Text))
+        {
+            memoAiResult.Text = "Önce klinik notu yazın, sonra \"Notu Yapılandır\" düğmesine basın.";
+            return;
+        }
+
+        _ = ParseAsync();
+    }
+
+    /// <summary>The strip under the allergy band. Reads only what is already stored.</summary>
+    private async Task LoadPreviewAsync(CancellationToken cancellationToken)
+    {
+        var shown = btnCopilot.Enabled;
+        var visibility = shown ? LayoutVisibility.Always : LayoutVisibility.Never;
+        itemLabelPreview.Visibility = visibility;
+        itemBtnPreviewAi.Visibility = visibility;
+        layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions[PreviewRow].Height = shown ? 42 : 0;
+        if (!shown)
+        {
+            return;
+        }
+
+        var preview = await _ai.PreviewPatientAsync(_treatmentId, cancellationToken);
+        var title = preview.CreatedAt is { } created
+            ? $"AI özeti · {ClinicTime.ToLocal(created):dd.MM.yyyy} · {Captions.Of(preview.Provider!.Value)}"
+            : "AI ön bakış · bu bilgisayarda hazırlandı";
+        var body = string.Join("  ·  ", preview.Summary.FollowUps.Take(2).Prepend(preview.Summary.Overview));
+        labelPreview.Text = $"{title}: {body}";
+        labelPreview.ToolTip = string.Join(
+            Environment.NewLine,
+            preview.Summary.Highlights.Concat(preview.Summary.FollowUps).Select(line => $"- {line}")
+                .Prepend(preview.Summary.Overview));
+    }
+
     private Task SummarizeAsync() => RunAiAsync(async token =>
     {
         var response = await _ai.SummarizePatientAsync(_treatmentId, token);
@@ -86,6 +136,7 @@ public partial class TreatmentForm
 
         // Reading aid only; the button records that the doctor saw it.
         Present(response, text.ToString(), null);
+        await LoadPreviewAsync(token);
     });
 
     private Task ParseAsync() => RunAiAsync(async token =>
@@ -267,6 +318,8 @@ public partial class TreatmentForm
         btnAiParse.Enabled = !busy;
         btnAiRisk.Enabled = !busy;
         btnAiCare.Enabled = !busy;
+        // The shortcuts on the record cannot start a second request either.
+        btnPreviewAi.Enabled = !busy;
         btnAiCancel.Enabled = busy;
     }
 
