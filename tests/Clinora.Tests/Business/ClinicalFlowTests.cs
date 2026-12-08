@@ -106,6 +106,25 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
     }
 
     [Fact]
+    public async Task Session_appointments_cannot_be_booked_by_hand()
+    {
+        await _app.Get<IAuthenticationService>()
+            .SignInAsync(SeedCredentials.AdminUsername, PostgresFixture.DemoPassword, Ct);
+        var doctor = (await _app.Get<IDoctorService>().ListAsync(Ct))[0].Id;
+        var start = ClinicTime.ToUtc(ClinicTime.Today(TimeProvider.System).AddDays(200), new TimeOnly(10, 0));
+        var model = new AppointmentEditModel
+        {
+            PatientId = await PatientAsync("Mehmet Kaya"),
+            DoctorId = doctor,
+            StartAt = start,
+            EndAt = start.AddMinutes(20),
+            Type = AppointmentType.TherapySession,
+        };
+
+        await Assert.ThrowsAsync<DomainException>(() => _app.Get<IAppointmentService>().SaveAsync(model, Ct));
+    }
+
+    [Fact]
     public async Task Calendar_entry_leads_to_its_therapy_plan()
     {
         await _app.Get<IAuthenticationService>()

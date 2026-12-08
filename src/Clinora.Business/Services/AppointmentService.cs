@@ -126,6 +126,10 @@ internal sealed class AppointmentService : IAppointmentService
         {
             appointment = await work.Appointments.RequireAsync(id, cancellationToken);
             work.Appointments.SetExpectedVersion(appointment, model.Version);
+            if (appointment.Type != model.Type)
+            {
+                RefuseHandMadeSession(appointment.Type, model.Type);
+            }
 
             var moved = appointment.StartAt != model.StartAt || appointment.EndAt != model.EndAt
                 || appointment.DoctorId != model.DoctorId || appointment.PatientId != model.PatientId;
@@ -151,6 +155,7 @@ internal sealed class AppointmentService : IAppointmentService
         }
         else
         {
+            RefuseHandMadeSession(model.Type);
             await _conflicts.EnsureBookableAsync(
                 work, model.DoctorId, model.PatientId, model.StartAt, model.EndAt, null, cancellationToken);
             appointment = new Appointment(
@@ -201,6 +206,15 @@ internal sealed class AppointmentService : IAppointmentService
         }
 
         await work.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>A session appointment without a therapy plan could never be opened or closed.</summary>
+    private static void RefuseHandMadeSession(params AppointmentType[] types)
+    {
+        if (types.Contains(AppointmentType.TherapySession))
+        {
+            throw new DomainException("Tedavi seansı randevusu, tedavi planındaki \"Seans Planla\" ile oluşturulur.");
+        }
     }
 
     private static async Task MoveLinkedSessionAsync(

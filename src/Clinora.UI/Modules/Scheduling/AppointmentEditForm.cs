@@ -37,7 +37,6 @@ public partial class AppointmentEditForm : BaseEditForm
         InitializeComponent();
         Attach(presenter);
 
-        Captions.Bind(lookType, Captions.OptionsOf<AppointmentType>());
         Prompts.UseHourMinute(timeStart);
         labelConflicts.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.Critical;
         labelConflicts.Appearance.Options.UseForeColor = true;
@@ -78,6 +77,12 @@ public partial class AppointmentEditForm : BaseEditForm
             : _draft.Start ?? DateTime.Today.AddDays(1).AddHours(9);
         searchPatient.EditValue = existing?.PatientId;
         lookDoctor.EditValue = existing?.DoctorId ?? _draft.DoctorId;
+        // Sessions are planned from their therapy plan, so the type cannot be picked or changed here.
+        var isSession = existing?.Type == AppointmentType.TherapySession;
+        Captions.Bind(lookType, Captions.OptionsOf<AppointmentType>()
+            .Where(o => isSession || !Equals(o.Value, AppointmentType.TherapySession))
+            .ToList());
+        lookType.ReadOnly = isSession;
         lookType.EditValue = existing?.Type ?? AppointmentType.Consultation;
         memoReason.Text = existing?.Reason;
         dateDay.EditValue = start.Date;
