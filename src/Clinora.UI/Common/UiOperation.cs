@@ -1,4 +1,5 @@
 using DevExpress.XtraSplashScreen;
+using DevExpress.XtraWaitForm;
 
 namespace Clinora.UI.Common;
 
@@ -26,9 +27,7 @@ internal sealed class UiOperation : IDisposable
         }
 
         _busy = true;
-        var overlay = _owner.IsHandleCreated && _owner.Visible
-            ? SplashScreenManager.ShowOverlayForm(_owner)
-            : null;
+        var indicator = ShowWait();
         Exception? failure = null;
         try
         {
@@ -40,11 +39,7 @@ internal sealed class UiOperation : IDisposable
         }
         finally
         {
-            if (overlay is not null)
-            {
-                SplashScreenManager.CloseOverlayForm(overlay);
-            }
-
+            indicator?.Dispose();
             _busy = false;
         }
 
@@ -59,6 +54,35 @@ internal sealed class UiOperation : IDisposable
                 presenter.Present(failure, _owner.FindForm());
             }
         }
+    }
+
+    /// <summary>
+    /// Dialogs are covered by an overlay. Modules in tabs only get a small panel: a closing overlay
+    /// takes the focus back, which pulled the user to a tab they had already left.
+    /// </summary>
+    private IDisposable? ShowWait()
+    {
+        if (!_owner.IsHandleCreated || !_owner.Visible)
+        {
+            return null;
+        }
+
+        if (_owner is not BaseModuleControl)
+        {
+            return new Overlay(SplashScreenManager.ShowOverlayForm(_owner));
+        }
+
+        var panel = new ProgressPanel { Caption = "Lütfen bekleyin", Description = "Veriler yükleniyor...", TabStop = false };
+        panel.Size = _owner.LogicalToDeviceUnits(new Size(220, 64));
+        panel.Location = new Point((_owner.Width - panel.Width) / 2, (_owner.Height - panel.Height) / 2);
+        _owner.Controls.Add(panel);
+        panel.BringToFront();
+        return panel;
+    }
+
+    private sealed class Overlay(IOverlaySplashScreenHandle handle) : IDisposable
+    {
+        public void Dispose() => SplashScreenManager.CloseOverlayForm(handle);
     }
 
     public void Dispose()
