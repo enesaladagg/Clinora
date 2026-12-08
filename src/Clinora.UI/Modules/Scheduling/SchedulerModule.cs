@@ -213,8 +213,16 @@ public partial class SchedulerModule : BaseModuleControl
         Add(e, "Düzenle", true, () => OpenEditor(new AppointmentDraft(appointment, null, null)));
         Add(e, "Onayla", appointment.Status == AppointmentStatus.Scheduled,
             () => Apply(t => _appointments.ConfirmAsync(appointment.Id, t)));
-        Add(e, "Hasta geldi", open, () => Apply(t => _appointments.CheckInAsync(appointment.Id, t)));
-        Add(e, "Gelmedi", open, () => Apply(t => _appointments.MarkNoShowAsync(appointment.Id, t)));
+        var local = ClinicTime.ToLocal(appointment.StartAt);
+        var future = local.Date > ClinicTime.ToLocal(DateTime.UtcNow).Date;
+        Add(e, "Hasta geldi", open && !future, () => Apply(t => _appointments.CheckInAsync(appointment.Id, t)));
+        Add(e, "Gelmedi", open && appointment.StartAt <= DateTime.UtcNow, () =>
+        {
+            if (GridHelpers.Confirm(this, "Hasta gelmedi olarak işaretlensin mi? Bu işlem geri alınamaz."))
+            {
+                Apply(t => _appointments.MarkNoShowAsync(appointment.Id, t));
+            }
+        });
         if (appointment.Type == AppointmentType.TherapySession)
         {
             Add(e, "Tedavi planını aç", _session.Has(Permission.ViewClinical), () => OpenPlan(appointment.Id));
@@ -223,7 +231,14 @@ public partial class SchedulerModule : BaseModuleControl
         {
             Add(e, "Muayeneyi aç",
                 _session.Current?.DoctorId == appointment.DoctorId && appointment.Status != AppointmentStatus.NoShow,
-                () => OpenConsultation(appointment.Id));
+                () =>
+                {
+                    if (!future || GridHelpers.Confirm(
+                            this, $"Bu randevu {local:dd.MM.yyyy HH:mm} tarihinde. Muayene şimdiden açılsın mı?"))
+                    {
+                        OpenConsultation(appointment.Id);
+                    }
+                });
         }
         Add(e, "İptal et", open || appointment.Status == AppointmentStatus.CheckedIn, () =>
         {

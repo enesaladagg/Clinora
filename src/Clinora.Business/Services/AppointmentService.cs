@@ -172,7 +172,19 @@ internal sealed class AppointmentService : IAppointmentService
         => ChangeAsync(id, a => a.Confirm(), closesAppointment: false, cancellationToken);
 
     public Task CheckInAsync(Guid id, CancellationToken cancellationToken = default)
-        => ChangeAsync(id, a => a.CheckIn(), closesAppointment: false, cancellationToken);
+        => ChangeAsync(
+            id,
+            a =>
+            {
+                if (DateOnly.FromDateTime(ClinicTime.ToLocal(a.StartAt)) > ClinicTime.Today(_timeProvider))
+                {
+                    throw new DomainException("İleri tarihli bir randevu için hasta geldi olarak işaretlenemez.");
+                }
+
+                a.CheckIn();
+            },
+            closesAppointment: false,
+            cancellationToken);
 
     public Task CompleteAsync(Guid id, CancellationToken cancellationToken = default)
         => ChangeAsync(id, a => a.Complete(), closesAppointment: true, cancellationToken);
@@ -181,7 +193,20 @@ internal sealed class AppointmentService : IAppointmentService
         => ChangeAsync(id, a => a.Cancel(reason), closesAppointment: true, cancellationToken);
 
     public Task MarkNoShowAsync(Guid id, CancellationToken cancellationToken = default)
-        => ChangeAsync(id, a => a.MarkNoShow(), closesAppointment: true, cancellationToken);
+        => ChangeAsync(
+            id,
+            a =>
+            {
+                // It cannot be undone, so it is only accepted once the appointment time has passed.
+                if (a.StartAt > _timeProvider.GetUtcNow().UtcDateTime)
+                {
+                    throw new DomainException("Randevu saati gelmeden gelmedi olarak işaretlenemez.");
+                }
+
+                a.MarkNoShow();
+            },
+            closesAppointment: true,
+            cancellationToken);
 
     private async Task ChangeAsync(
         Guid id, Action<Appointment> change, bool closesAppointment, CancellationToken cancellationToken)

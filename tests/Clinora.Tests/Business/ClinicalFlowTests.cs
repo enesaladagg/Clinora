@@ -111,7 +111,13 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
         await _app.Get<IAuthenticationService>()
             .SignInAsync(SeedCredentials.AdminUsername, PostgresFixture.DemoPassword, Ct);
         var doctor = (await _app.Get<IDoctorService>().ListAsync(Ct))[0].Id;
-        var start = ClinicTime.ToUtc(ClinicTime.Today(TimeProvider.System).AddDays(200), new TimeOnly(10, 0));
+        var day = ClinicTime.Today(TimeProvider.System).AddDays(200);
+        while (day.DayOfWeek != DayOfWeek.Tuesday)
+        {
+            day = day.AddDays(1);
+        }
+
+        var start = ClinicTime.ToUtc(day, new TimeOnly(10, 0));
         var model = new AppointmentEditModel
         {
             PatientId = await PatientAsync("Mehmet Kaya"),
@@ -122,6 +128,12 @@ public sealed class ClinicalFlowTests : IClassFixture<BusinessFixture>
         };
 
         await Assert.ThrowsAsync<DomainException>(() => _app.Get<IAppointmentService>().SaveAsync(model, Ct));
+
+        // A future appointment can neither be attended nor missed yet.
+        model.Type = AppointmentType.Consultation;
+        var booked = await _app.Get<IAppointmentService>().SaveAsync(model, Ct);
+        await Assert.ThrowsAsync<DomainException>(() => _app.Get<IAppointmentService>().CheckInAsync(booked, Ct));
+        await Assert.ThrowsAsync<DomainException>(() => _app.Get<IAppointmentService>().MarkNoShowAsync(booked, Ct));
     }
 
     [Fact]

@@ -54,13 +54,25 @@ public partial class TreatmentForm : BaseEditForm
         btnStart.Click += (_, _) => Act(t => _treatments.StartAsync(_treatmentId, t));
         btnSuspend.Click += (_, _) => ActWithReason("Tedaviyi askıya al", (r, t) => _treatments.SuspendAsync(_treatmentId, r, t));
         btnResume.Click += (_, _) => Act(t => _treatments.ResumeAsync(_treatmentId, t));
-        btnComplete.Click += (_, _) => Act(t => _treatments.CompleteAsync(_treatmentId, t));
+        btnComplete.Click += (_, _) =>
+        {
+            if (GridHelpers.Confirm(this, "Kayıt tamamlansın mı? Tamamlanan kayıt değiştirilemez."))
+            {
+                Act(t => _treatments.CompleteAsync(_treatmentId, t));
+            }
+        };
         btnCancelRecord.Click += (_, _) => ActWithReason("Kaydı iptal et", (r, t) => _treatments.CancelAsync(_treatmentId, r, t));
         btnClose.Click += (_, _) => Close();
 
         btnSchedule.Click += (_, _) => OpenChild(() => _dialogs.Create<SessionForm>(new PlanTarget(_treatmentId)));
         btnSessionDone.Click += OnSessionDone;
-        btnSessionMissed.Click += (_, _) => ForSession(s => Act(t => _treatments.MarkSessionMissedAsync(_treatmentId, s.Id, t)));
+        btnSessionMissed.Click += (_, _) => ForSession(s =>
+        {
+            if (GridHelpers.Confirm(this, $"{s.SequenceNo}. seans gelinmedi olarak işaretlensin mi?"))
+            {
+                Act(t => _treatments.MarkSessionMissedAsync(_treatmentId, s.Id, t));
+            }
+        });
         btnSessionCancel.Click += (_, _) => ForSession(s =>
             ActWithReason("Seansı iptal et", (r, t) => _treatments.CancelSessionAsync(_treatmentId, s.Id, r, t)));
         btnPrescribe.Click += (_, _) => OpenChild(() => _dialogs.Create<PrescriptionForm>(new TreatmentTarget(_treatmentId)));
