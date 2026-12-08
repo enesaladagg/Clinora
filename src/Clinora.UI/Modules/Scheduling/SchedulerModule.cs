@@ -76,6 +76,15 @@ public partial class SchedulerModule : BaseModuleControl
         schedulerControl.Start = DateTime.Today;
         schedulerControl.DayView.WorkTime = new WorkTimeInterval(TimeSpan.FromHours(9), TimeSpan.FromHours(17));
         schedulerControl.WorkWeekView.WorkTime = schedulerControl.DayView.WorkTime;
+        // The views come without a time column; without it no slot can be read off the screen.
+        foreach (var view in new[] { schedulerControl.DayView, schedulerControl.WorkWeekView })
+        {
+            if (view.TimeRulers.Count == 0)
+            {
+                view.TimeRulers.Add(new TimeRuler());
+            }
+        }
+
         schedulerControl.DayView.TopRowTime = TimeSpan.FromHours(9);
         schedulerControl.WorkWeekView.TopRowTime = TimeSpan.FromHours(9);
 
