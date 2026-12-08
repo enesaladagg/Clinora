@@ -134,6 +134,8 @@ public sealed class RulesTests
 
         var unknown = AnamnesisParser.Parse("Rapor yenileme için geldi.");
         Assert.Equal(AnamnesisParser.Unassessed, unknown.PreliminaryAssessment);
+        Assert.False(unknown.IsAssessed);
+        Assert.True(AnamnesisParser.Parse("Boğaz ağrısı var").IsAssessed);
         Assert.Empty(unknown.RecommendedTests);
     }
 

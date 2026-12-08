@@ -18,6 +18,8 @@ public partial class TreatmentForm
     private CancellationTokenSource? _aiRequest;
     private Action? _applySuggestion;
     private Guid? _suggestionReport;
+    private const string TransferCaption = "Sonucu Kayda Aktar";
+    private const string ReviewCaption = "Okudum, Onayla";
 
     private void InitializeCopilot()
     {
@@ -82,8 +84,8 @@ public partial class TreatmentForm
             }
         }
 
-        // Reading aid only; applying it records that the doctor saw it.
-        Present(response, text.ToString(), () => { });
+        // Reading aid only; the button records that the doctor saw it.
+        Present(response, text.ToString(), null);
     });
 
     private Task ParseAsync() => RunAiAsync(async token =>
@@ -100,7 +102,8 @@ public partial class TreatmentForm
             text.AppendLine($"- {test.Name}: {test.Rationale}");
         }
 
-        Present(response, text.ToString(), () =>
+        // A note the engine did not understand must never replace what the doctor typed.
+        Present(response, text.ToString(), !result.IsAssessed ? null : () =>
         {
             txtComplaint.Text = result.ChiefComplaint;
             var summary = text.ToString().TrimEnd();
@@ -140,8 +143,8 @@ public partial class TreatmentForm
                 ? $"{response.ProviderUsed} yukarıdaki ek uyarıları bildirdi."
                 : $"{response.ProviderUsed} kuralların dışında ek bir risk bildirmedi.");
 
-        // A risk assessment is information only; applying it records the review.
-        Present(response, text.ToString(), () => { });
+        // A risk assessment is information only; the button records the review.
+        Present(response, text.ToString(), null);
         if (result.RequiresAcknowledgement)
         {
             alertControl.Show(this, "Kontrendikasyon uyarısı", result.Summary);
@@ -181,35 +184,37 @@ public partial class TreatmentForm
         });
     });
 
-    private void Present<T>(AiResponse<T> response, string text, Action apply)
+    /// <param name="apply">Writes the suggestion into the record; null when there is only something to read.</param>
+    private void Present<T>(AiResponse<T> response, string text, Action? apply)
     {
         labelProvider.Text = response.IsOfflineFallback
             ? "Çevrimdışı Demo Motoru Aktif"
             : $"Yanıtlayan: {response.ProviderUsed} ({response.LatencyMs} ms)";
         memoAiResult.Text = text;
-        _applySuggestion = apply;
+        // The button says what it will really do: a closed record cannot be written to.
+        _applySuggestion = _canEdit ? apply : null;
         _suggestionReport = response.ReportId;
+        btnAiApply.Text = _applySuggestion is null ? ReviewCaption : TransferCaption;
         btnAiApply.Enabled = true;
     }
 
     private async Task ApplyAsync()
     {
-        if (_applySuggestion is not { } apply)
+        var report = _suggestionReport;
+        _applySuggestion?.Invoke();
+        ClearSuggestion();
+        if (report is { } id)
         {
-            return;
+            await RunAiAsync(token => _reports.MarkReviewedAsync(id, token));
         }
+    }
 
-        if (_canEdit)
-        {
-            apply();
-        }
-
-        btnAiApply.Enabled = false;
+    private void ClearSuggestion()
+    {
         _applySuggestion = null;
-        if (_suggestionReport is { } report)
-        {
-            await RunAiAsync(token => _reports.MarkReviewedAsync(report, token));
-        }
+        _suggestionReport = null;
+        btnAiApply.Enabled = false;
+        btnAiApply.Text = TransferCaption;
     }
 
     private async Task RunAiAsync(Func<CancellationToken, Task> work)
@@ -219,6 +224,8 @@ public partial class TreatmentForm
             return;
         }
 
+        // An earlier answer must not stay applicable once a new request has started.
+        ClearSuggestion();
         using var request = new CancellationTokenSource();
         _aiRequest = request;
         SetBusy(true);

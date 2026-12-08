@@ -52,7 +52,11 @@ public sealed record AnamnesisResult(
     string ChiefComplaint,
     IReadOnlyList<string> ObjectiveFindings,
     string PreliminaryAssessment,
-    IReadOnlyList<RecommendedTest> RecommendedTests);
+    IReadOnlyList<RecommendedTest> RecommendedTests)
+{
+    /// <summary>False when the engine recognised nothing in the note; there is then nothing to transfer.</summary>
+    public bool IsAssessed => ChiefComplaint != Offline.AnamnesisParser.Unassessed;
+}
 
 /// <summary>A risk as reported by a provider, before the source is attributed.</summary>
 public sealed record ProviderRiskFinding(
