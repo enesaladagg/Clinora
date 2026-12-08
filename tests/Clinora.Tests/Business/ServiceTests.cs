@@ -260,7 +260,10 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         Assert.True(option.UnreviewedCount > 0);
         Assert.Equal(RiskSeverity.Critical, option.HighestSeverity);
         Assert.True((await reports.ListAsync(model.PatientId, Ct)).Single(r => r.Id == locked.Id).CanReview);
+        var waiting = await reports.GetPendingAsync(Ct);
+        Assert.True(waiting.HighRiskCount > 0);
         await reports.MarkReviewedAsync(locked.Id, Ct);
+        Assert.Equal(waiting.Count - 1, (await reports.GetPendingAsync(Ct)).Count);
         Assert.False((await reports.ListAsync(model.PatientId, Ct)).Single(r => r.Id == locked.Id).CanReview);
 
         await SignInAsync(SeedCredentials.AdminUsername);

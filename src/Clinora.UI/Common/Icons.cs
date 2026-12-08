@@ -82,6 +82,7 @@ internal static class Icons
         ["btnCopilot"] = ("sparkle", Accent),
         ["btnAiSummary"] = ("document", Accent),
         ["btnAiOpinion"] = ("sparkle", Accent),
+        ["btnAiPending"] = ("sparkle", Accent),
         ["btnPreviewAi"] = ("sparkle", Accent),
         ["btnAiNote"] = ("sparkle", Accent),
         ["btnAiEpicrisis"] = ("sparkle", Accent),

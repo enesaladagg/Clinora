@@ -24,6 +24,8 @@ partial class DashboardModule
         this.dateTo = new DevExpress.XtraEditors.DateEdit();
         this.itemDateTo = new DevExpress.XtraLayout.LayoutControlItem();
         this.btnRefresh = new DevExpress.XtraEditors.SimpleButton();
+        this.btnAiPending = new DevExpress.XtraEditors.SimpleButton();
+        this.itemBtnAiPending = new DevExpress.XtraLayout.LayoutControlItem();
         this.itemBtnRefresh = new DevExpress.XtraLayout.LayoutControlItem();
         this.kpiPatients = new DevExpress.XtraEditors.LabelControl();
         this.itemKpiPatients = new DevExpress.XtraLayout.LayoutControlItem();
@@ -70,6 +72,7 @@ partial class DashboardModule
         ((System.ComponentModel.ISupportInitialize)(this.itemChartDepartments)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.chartPlans)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemChartPlans)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnAiPending)).BeginInit();
         this.layoutMain.SuspendLayout();
         this.SuspendLayout();
         this.dateFrom.Name = "dateFrom";
@@ -78,6 +81,11 @@ partial class DashboardModule
         this.dateTo.Name = "dateTo";
         this.dateTo.StyleController = this.layoutMain;
         this.layoutMain.Controls.Add(this.dateTo);
+        this.btnAiPending.Name = "btnAiPending";
+        this.btnAiPending.Text = "AI raporları";
+        this.btnAiPending.Enabled = false;
+        this.btnAiPending.StyleController = this.layoutMain;
+        this.layoutMain.Controls.Add(this.btnAiPending);
         this.btnRefresh.Name = "btnRefresh";
         this.btnRefresh.Text = "Yenile";
         this.btnRefresh.StyleController = this.layoutMain;
@@ -129,19 +137,25 @@ partial class DashboardModule
         this.itemDateFrom.Text = "Başlangıç";
         this.itemDateFrom.OptionsTableLayoutItem.RowIndex = 0;
         this.itemDateFrom.OptionsTableLayoutItem.ColumnIndex = 0;
-        this.itemDateFrom.OptionsTableLayoutItem.ColumnSpan = 5;
+        this.itemDateFrom.OptionsTableLayoutItem.ColumnSpan = 4;
         this.itemDateTo.Control = this.dateTo;
         this.itemDateTo.Name = "itemDateTo";
         this.itemDateTo.Text = "Bitiş";
         this.itemDateTo.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemDateTo.OptionsTableLayoutItem.ColumnIndex = 5;
-        this.itemDateTo.OptionsTableLayoutItem.ColumnSpan = 5;
+        this.itemDateTo.OptionsTableLayoutItem.ColumnIndex = 4;
+        this.itemDateTo.OptionsTableLayoutItem.ColumnSpan = 4;
         this.itemBtnRefresh.Control = this.btnRefresh;
         this.itemBtnRefresh.Name = "itemBtnRefresh";
         this.itemBtnRefresh.TextVisible = false;
         this.itemBtnRefresh.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 10;
-        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnSpan = 5;
+        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 8;
+        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnSpan = 2;
+        this.itemBtnAiPending.Control = this.btnAiPending;
+        this.itemBtnAiPending.Name = "itemBtnAiPending";
+        this.itemBtnAiPending.TextVisible = false;
+        this.itemBtnAiPending.OptionsTableLayoutItem.RowIndex = 0;
+        this.itemBtnAiPending.OptionsTableLayoutItem.ColumnIndex = 10;
+        this.itemBtnAiPending.OptionsTableLayoutItem.ColumnSpan = 5;
         this.itemKpiPatients.Control = this.kpiPatients;
         this.itemKpiPatients.Name = "itemKpiPatients";
         this.itemKpiPatients.TextVisible = false;
@@ -235,7 +249,7 @@ partial class DashboardModule
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 30D });
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 35D });
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 35D });
-        this.layoutMainRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemDateFrom, this.itemDateTo, this.itemBtnRefresh, this.itemKpiPatients, this.itemKpiToday, this.itemKpiPeriod, this.itemKpiPlans, this.itemKpiNoShow, this.itemGaugeOccupancy, this.itemGaugeCompletion, this.itemGaugeAttendance, this.itemChartDaily, this.itemChartDepartments, this.itemChartPlans });
+        this.layoutMainRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemDateFrom, this.itemDateTo, this.itemBtnRefresh, this.itemBtnAiPending, this.itemKpiPatients, this.itemKpiToday, this.itemKpiPeriod, this.itemKpiPlans, this.itemKpiNoShow, this.itemGaugeOccupancy, this.itemGaugeCompletion, this.itemGaugeAttendance, this.itemChartDaily, this.itemChartDepartments, this.itemChartPlans });
         this.layoutMain.Dock = System.Windows.Forms.DockStyle.Fill;
         this.layoutMain.Name = "layoutMain";
         this.layoutMain.Root = this.layoutMainRoot;
@@ -267,6 +281,7 @@ partial class DashboardModule
         ((System.ComponentModel.ISupportInitialize)(this.itemChartDepartments)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.chartPlans)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemChartPlans)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnAiPending)).EndInit();
         this.layoutMain.ResumeLayout(false);
         this.ResumeLayout(false);
     }
@@ -278,6 +293,8 @@ partial class DashboardModule
     private DevExpress.XtraEditors.DateEdit dateTo;
     private DevExpress.XtraLayout.LayoutControlItem itemDateTo;
     private DevExpress.XtraEditors.SimpleButton btnRefresh;
+    private DevExpress.XtraEditors.SimpleButton btnAiPending;
+    private DevExpress.XtraLayout.LayoutControlItem itemBtnAiPending;
     private DevExpress.XtraLayout.LayoutControlItem itemBtnRefresh;
     private DevExpress.XtraEditors.LabelControl kpiPatients;
     private DevExpress.XtraLayout.LayoutControlItem itemKpiPatients;

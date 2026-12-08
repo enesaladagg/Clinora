@@ -36,6 +36,9 @@ public partial class AiReportListControl : BaseModuleControl
         viewControl.FocusedRowObjectChanged += (_, _) => ShowDetail();
     }
 
+    /// <summary>Opens the history of one patient, for shortcuts from other screens.</summary>
+    public void ShowPatient(Guid patientId) => searchPatient.EditValue = patientId;
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         await LoadPatientsAsync(cancellationToken);

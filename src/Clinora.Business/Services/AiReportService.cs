@@ -42,8 +42,14 @@ public sealed record AiPatientOption(
         : UnreviewedCount == 0 ? $"{ReportCount} rapor" : $"{ReportCount} rapor · {UnreviewedCount} onaysız";
 }
 
+/// <summary>Analyses waiting for the signed-in doctor. The patient is the one to look at first.</summary>
+public sealed record AiPendingSummary(int Count, int HighRiskCount, Guid? PatientId);
+
 public interface IAiReportService
 {
+    /// <summary>Unreviewed analyses of the doctor's own records and patients.</summary>
+    Task<AiPendingSummary> GetPendingAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Own patients first, then those with the most recent analyses.</summary>
     Task<IReadOnlyList<AiPatientOption>> ListPatientsAsync(CancellationToken cancellationToken = default);
 
@@ -65,6 +71,28 @@ internal sealed class AiReportService : IAiReportService
         _unitOfWork = unitOfWork;
         _session = session;
         _timeProvider = timeProvider;
+    }
+
+    public async Task<AiPendingSummary> GetPendingAsync(CancellationToken cancellationToken = default)
+    {
+        var session = _session.Demand(Permission.UseAi);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var patients = await OwnPatientIdsAsync(work, session.DoctorId, cancellationToken);
+        var records = (await work.ClinicalRecords.ListAsync(r => r.DoctorId == session.DoctorId, cancellationToken))
+            .Select(r => r.Id)
+            .ToHashSet();
+
+        // A report of a record belongs to its doctor; one without a record to the patient's doctors.
+        var pending = (await work.Repository<AiAnalysisReport>().ListAsync(r => r.ReviewedAt == null, cancellationToken))
+            .Where(r => r.TreatmentId is { } record ? records.Contains(record) : patients.Contains(r.PatientId))
+            .OrderByDescending(r => r.HighestSeverity)
+            .ThenByDescending(r => r.CreatedAt)
+            .ToList();
+
+        return new AiPendingSummary(
+            pending.Count,
+            pending.Count(r => r.HighestSeverity >= RiskSeverity.High),
+            pending.FirstOrDefault()?.PatientId);
     }
 
     public async Task<IReadOnlyList<AiPatientOption>> ListPatientsAsync(CancellationToken cancellationToken = default)

@@ -1,6 +1,9 @@
+using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.Entities.Common;
 using Clinora.UI.Common;
+using Clinora.UI.Modules.Ai;
+using Clinora.UI.Shell;
 using DevExpress.Utils;
 using DevExpress.XtraGauges.Core.Base;
 using DevExpress.XtraGauges.Core.Drawing;
@@ -18,13 +21,22 @@ namespace Clinora.UI.Modules.Dashboard;
 public partial class DashboardModule : BaseModuleControl
 {
     private readonly IDashboardService _dashboard;
+    private readonly IAiReportService _aiReports;
+    private readonly bool _reviewsAi;
+    private Guid? _pendingPatient;
     private readonly Meter _occupancy;
     private readonly Meter _completion;
     private readonly Meter _attendance;
 
-    public DashboardModule(IDashboardService dashboard, ExceptionPresenter presenter)
+    public DashboardModule(
+        IDashboardService dashboard,
+        IAiReportService aiReports,
+        IUserSessionContext session,
+        ExceptionPresenter presenter)
     {
         _dashboard = dashboard;
+        _aiReports = aiReports;
+        _reviewsAi = session.Has(Permission.UseAi);
         InitializeComponent();
         Attach(presenter);
 
@@ -59,6 +71,11 @@ public partial class DashboardModule : BaseModuleControl
         dateFrom.EditValue = today.AddDays(-30);
         dateTo.EditValue = today.AddDays(7);
         btnRefresh.Click += (_, _) => Reload();
+        btnAiPending.Click += (_, _) => OpenPendingReports();
+        // Only someone who can approve analyses is reminded of them.
+        itemBtnAiPending.Visibility = _reviewsAi
+            ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
+            : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
     }
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
@@ -67,6 +84,31 @@ public partial class DashboardModule : BaseModuleControl
         var to = dateTo.EditValue is DateTime end ? DateOnly.FromDateTime(end) : from;
         var snapshot = await _dashboard.GetAsync(from, to, cancellationToken);
         Show(snapshot);
+        if (_reviewsAi)
+        {
+            ShowPending(await _aiReports.GetPendingAsync(cancellationToken));
+        }
+    }
+
+    private void ShowPending(AiPendingSummary pending)
+    {
+        _pendingPatient = pending.PatientId;
+        btnAiPending.Enabled = pending.Count > 0;
+        btnAiPending.Text = pending.Count == 0
+            ? "Onay bekleyen AI raporu yok"
+            : $"Onayınızı bekleyen {pending.Count} AI raporu"
+                + (pending.HighRiskCount > 0 ? $" · {pending.HighRiskCount} yüksek riskli" : string.Empty);
+        btnAiPending.Appearance.ForeColor = pending.HighRiskCount > 0 ? Color.FromArgb(192, 57, 43) : Color.Empty;
+        btnAiPending.Appearance.Options.UseForeColor = pending.HighRiskCount > 0;
+    }
+
+    private void OpenPendingReports()
+    {
+        if (_pendingPatient is { } patient && FindForm() is MainForm main
+            && main.OpenModule("aireports") is AiReportListControl reports)
+        {
+            reports.ShowPatient(patient);
+        }
     }
 
     private void Show(DashboardSnapshot snapshot)
