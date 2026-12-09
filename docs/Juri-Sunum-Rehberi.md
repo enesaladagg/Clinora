@@ -40,7 +40,8 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 ## 3. Demo senaryosu (8 dakika)
 
 ### A. Hasta kabul (`kabul`)
-1. **Hastalar:** "Ayşe" arayın, satırı açıp randevu geçmişini gösterin.
+0. Uygulama **Bugün** listesiyle açılır: bir hastayı seçip **Hasta Geldi** deyin, durumun renkli değiştiğini gösterin.
+1. **Hastalar:** "Ayşe" arayın, satırı açıp randevu geçmişini gösterin. **Randevu Ver** düğmesi seçili hastayla randevu formunu açar.
 2. **Randevu Takvimi → Yeni Randevu:** Ayşe Yılmaz, Uzm. Dr. Selin Aydın, yarın bir saat. Kaydedin.
 3. Aynı saate ikinci randevu açmayı deneyin: kırmızı çakışma uyarısı çıkar. "Bunu veritabanı da engeller."
 4. Menüde muayene ekranlarının **olmadığını** gösterin (rol bazlı yetki).
@@ -51,7 +52,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
    Sonra nota `İki gündür boğaz ağrısı var, ateş yok. TA 120/80, nabız 84.` yazın →
    **Notu Ayrıştır** → **Sonucu Kayda Aktar**. "Ateş yok" ifadesinin şikâyete eklenmediğini gösterin.
 3. Tanı kodu `J02.9`, tanı `Akut farenjit` yazıp **Kaydet**.
-4. **Reçete → Yeni Reçete:** `Amoksisilin 500 mg` → **Risk Kontrolü**: *Kritik, penisilin alerjisi*.
+4. **Reçete → Yeni Reçete:** `Amoksisilin 500 mg` seçer seçmez kutuda *Kritik, penisilin alerjisi* uyarısı çıkar (**Risk Kontrolü** düğmesine basmak gerekmez). İsterseniz **AI İkinci Görüş** düğmesini gösterin.
    **Reçeteyi Yaz** deyince gerekçe sorulur; **vazgeçin**, `Parasetamol 500 mg` ile değiştirip yazın.
 5. **Epikriz → Taslak Oluştur** → **PDF Kaydet**, ardından **Kaydet** ve **Tamamla**. Kayıt kilitlenir.
    Reçete sekmesindeki **PDF Kaydet** de kilitli kayıtta çalışır.
@@ -64,7 +65,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 ### D. Yönetim (`admin`)
 1. **Özet Paneli:** doluluk, tamamlanma, katılım göstergeleri ve bölüm dağılımı.
 2. **Hekimler → Yeni** ile hekim ekleyin, **Giriş Hesabı** açın.
-3. **AI Rapor Geçmişi:** Ayşe Yılmaz → hangi motorun yanıtladığı ve yedek geçiş izi.
+3. **AI Rapor Geçmişi:** Ayşe Yılmaz → hangi motorun yanıtladığı ve yedek geçiş izi. Doktor hesabıyla listede **★ Hastam** işaretini ve onay bekleyen raporları (özet panelindeki düğme) gösterin.
 
 **Süre kısalırsa:** B-4 (alerji uyarısı) ve C-2 (kalp pili) mutlaka gösterilsin.
 
@@ -82,7 +83,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 | AI yanlış söylerse? | Çıktı şemaya göre doğrulanır, hekim onayı olmadan kayda yazılmaz, güvenlik kuralları ayrıca çalışır. |
 | Hasta verisi AI'a gidiyor mu? | Kimlik bilgisi gitmez; yaş, cinsiyet, alerji, hastalık, ilaç ve maskelenmiş not gider. |
 | Silinen kayıt ne olur? | Soft delete. Tıbbi kaydı olan hasta veya hekim hiç silinemez. |
-| Nasıl test ettiniz? | 76 test, gerçek PostgreSQL üzerinde. |
+| Nasıl test ettiniz? | 78 test, gerçek PostgreSQL üzerinde. |
 
 ## 5. Dürüstçe söylenecek sınırlar
 
