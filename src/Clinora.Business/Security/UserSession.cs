@@ -18,6 +18,7 @@ public enum Permission
     UseAi,
     ViewAiReports,
     ViewDashboard,
+    ManageOwnAccount,
 }
 
 /// <summary>The signed-in user and what that user may do.</summary>
@@ -39,17 +40,17 @@ internal sealed class UserSessionContext : IUserSessionContext
         [
             Permission.ManageOrganization, Permission.ViewPatients, Permission.EditPatients,
             Permission.ManageAppointments, Permission.ViewClinical, Permission.ViewAiReports,
-            Permission.ViewDashboard,
+            Permission.ViewDashboard, Permission.ManageOwnAccount,
         ],
         [UserRole.Doctor] =
         [
             Permission.ViewPatients, Permission.EditPatients, Permission.ManageAppointments,
             Permission.ViewClinical, Permission.EditClinical, Permission.UseAi,
-            Permission.ViewAiReports, Permission.ViewDashboard,
+            Permission.ViewAiReports, Permission.ViewDashboard, Permission.ManageOwnAccount,
         ],
         [UserRole.Receptionist] =
         [
-            Permission.ViewPatients, Permission.EditPatients, Permission.ManageAppointments,
+            Permission.ViewPatients, Permission.EditPatients, Permission.ManageAppointments, Permission.ManageOwnAccount,
         ],
     };
 

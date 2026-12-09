@@ -72,6 +72,7 @@ public static class DependencyInjection
         services.AddTransient<IAiReportService, AiReportService>();
         services.AddTransient<IValidator<AccountEditModel>, AccountValidator>();
         services.AddTransient<IUserAccountService, UserAccountService>();
+        services.AddTransient<IAccountSettingsService, AccountSettingsService>();
         services.AddTransient<IDashboardService, DashboardService>();
     }
 

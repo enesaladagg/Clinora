@@ -271,7 +271,41 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
     }
 
     [Fact]
+    public async Task Users_may_change_only_their_own_contact_details()
+    {
+        var doctorSession = await SignInAsync(SeedCredentials.CardiologyUsername);
+        var settings = _app.Get<IAccountSettingsService>();
+
+        var profile = await settings.GetProfileAsync(Ct);
+        Assert.True(profile.HasPerson);
+        Assert.Equal(SeedCredentials.CardiologyUsername, profile.Username);
+        Assert.Equal(UserRole.Doctor, profile.Role);
+        Assert.Contains("·", profile.Position);
+
+        await Assert.ThrowsAsync<DomainException>(
+            () => settings.SaveContactAsync(new ContactModel { Phone = "abc" }, Ct));
+        await Assert.ThrowsAsync<DomainException>(
+            () => settings.SaveContactAsync(new ContactModel { Email = "yanlis" }, Ct));
+
+        await settings.SaveContactAsync(new ContactModel { Phone = " 0555 111 22 33 ", Email = "dr@ornek.test" }, Ct);
+        var saved = await settings.GetProfileAsync(Ct);
+        Assert.Equal("0555 111 22 33", saved.Phone);
+        Assert.Equal("dr@ornek.test", saved.Email);
+
+        // The change is on the signed-in doctor's own record, visible to the administrator.
+        await SignInAsync(SeedCredentials.AdminUsername);
+        var listed = (await _app.Get<IDoctorService>().ListAsync(Ct)).Single(d => d.Id == doctorSession.DoctorId);
+        Assert.Equal("0555 111 22 33", listed.Phone);
+
+        // Clearing a field is allowed.
+        await SignInAsync(SeedCredentials.CardiologyUsername);
+        await settings.SaveContactAsync(new ContactModel(), Ct);
+        Assert.Null((await settings.GetProfileAsync(Ct)).Phone);
+    }
+
+    [Fact]
     public async Task Therapy_plan_with_offline_ai_keeps_the_calendar_consistent()
+
     {
         await SignInAsync(SeedCredentials.PhysiotherapyUsername);
         var treatments = _app.Get<ITreatmentService>();
