@@ -67,6 +67,8 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 2. **Hekimler → Yeni** ile hekim ekleyin, **Giriş Hesabı** açın.
 3. **AI Rapor Geçmişi:** Ayşe Yılmaz → hangi motorun yanıtladığı ve yedek geçiş izi. Doktor hesabıyla listede **★ Hastam** işaretini ve onay bekleyen raporları (özet panelindeki düğme) gösterin.
 
+4. **Ayarlar** (menüde Hesap grubu): telefon ve e-postayı değiştirin, parola alanlarını gösterin. Ad ve rolün yalnızca yönetici tarafından değiştirildiğini söyleyin.
+
 **Süre kısalırsa:** B-4 (alerji uyarısı) ve C-2 (kalp pili) mutlaka gösterilsin.
 
 ## 4. Olası sorular
@@ -83,7 +85,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 | AI yanlış söylerse? | Çıktı şemaya göre doğrulanır, hekim onayı olmadan kayda yazılmaz, güvenlik kuralları ayrıca çalışır. |
 | Hasta verisi AI'a gidiyor mu? | Kimlik bilgisi gitmez; yaş, cinsiyet, alerji, hastalık, ilaç ve maskelenmiş not gider. |
 | Silinen kayıt ne olur? | Soft delete. Tıbbi kaydı olan hasta veya hekim hiç silinemez. |
-| Nasıl test ettiniz? | 78 test, gerçek PostgreSQL üzerinde. |
+| Nasıl test ettiniz? | 79 test, gerçek PostgreSQL üzerinde. |
 
 ## 5. Dürüstçe söylenecek sınırlar
 
