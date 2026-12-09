@@ -36,6 +36,7 @@ internal static class Icons
         ["play"] = "M7 5l12 7-12 7z",
         ["pause"] = "M8 5v14 M16 5v14",
         ["open"] = "M4 7h6l2 3h8v9H4z",
+        ["settings"] = "M4 7h9 M17 7h3 M13 4v6 M4 17h3 M11 17h9 M7 14v6",
         ["key"] = "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 11h9 M18 11v4 M15 11v3",
         ["logout"] = "M14 4H5v16h9 M10 12h11 M17 8l4 4-4 4",
         ["login"] = "M10 4h9v16h-9 M3 12h11 M10 8l4 4-4 4",

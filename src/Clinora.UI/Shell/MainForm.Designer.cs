@@ -20,7 +20,7 @@ partial class MainForm
         this.ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
         this.btnSignOut = new DevExpress.XtraBars.BarButtonItem();
         this.btnCloseAll = new DevExpress.XtraBars.BarButtonItem();
-        this.btnPassword = new DevExpress.XtraBars.BarButtonItem();
+        this.btnSettings = new DevExpress.XtraBars.BarButtonItem();
         this.itemUser = new DevExpress.XtraBars.BarStaticItem();
         this.itemAi = new DevExpress.XtraBars.BarStaticItem();
         this.pageHome = new DevExpress.XtraBars.Ribbon.RibbonPage();
@@ -43,7 +43,7 @@ partial class MainForm
         this.ribbon.ShowToolbarCustomizeItem = false;
         this.ribbon.Toolbar.ShowCustomizeItem = false;
         this.ribbon.ToolbarLocation = DevExpress.XtraBars.Ribbon.RibbonQuickAccessToolbarLocation.Hidden;
-        this.ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { this.ribbon.ExpandCollapseItem, this.btnSignOut, this.btnCloseAll, this.itemUser, this.itemAi, this.btnPassword });
+        this.ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { this.ribbon.ExpandCollapseItem, this.btnSignOut, this.btnCloseAll, this.itemUser, this.itemAi, this.btnSettings });
         this.ribbon.MaxItemId = 6;
         this.ribbon.Name = "ribbon";
         this.ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { this.pageHome });
@@ -54,9 +54,9 @@ partial class MainForm
         this.btnCloseAll.Caption = "Tüm Sekmeleri Kapat";
         this.btnCloseAll.Id = 2;
         this.btnCloseAll.Name = "btnCloseAll";
-        this.btnPassword.Caption = "Parola Değiştir";
-        this.btnPassword.Id = 5;
-        this.btnPassword.Name = "btnPassword";
+        this.btnSettings.Caption = "Ayarlar";
+        this.btnSettings.Id = 5;
+        this.btnSettings.Name = "btnSettings";
         this.itemUser.Id = 3;
         this.itemUser.Name = "itemUser";
         this.itemAi.Alignment = DevExpress.XtraBars.BarItemLinkAlignment.Right;
@@ -68,7 +68,7 @@ partial class MainForm
         this.groupView.ItemLinks.Add(this.btnCloseAll);
         this.groupView.Name = "groupView";
         this.groupView.Text = "Görünüm";
-        this.groupSession.ItemLinks.Add(this.btnPassword);
+        this.groupSession.ItemLinks.Add(this.btnSettings);
         this.groupSession.ItemLinks.Add(this.btnSignOut);
         this.groupSession.Name = "groupSession";
         this.groupSession.Text = "Oturum";
@@ -106,7 +106,7 @@ partial class MainForm
     private DevExpress.XtraBars.Ribbon.RibbonControl ribbon;
     private DevExpress.XtraBars.BarButtonItem btnSignOut;
     private DevExpress.XtraBars.BarButtonItem btnCloseAll;
-    private DevExpress.XtraBars.BarButtonItem btnPassword;
+    private DevExpress.XtraBars.BarButtonItem btnSettings;
     private DevExpress.XtraBars.BarStaticItem itemUser;
     private DevExpress.XtraBars.BarStaticItem itemAi;
     private DevExpress.XtraBars.Ribbon.RibbonPage pageHome;

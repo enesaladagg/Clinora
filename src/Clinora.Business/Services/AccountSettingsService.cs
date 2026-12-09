@@ -49,13 +49,14 @@ internal sealed partial class AccountSettingsService : IAccountSettingsService
         var person = await FindPersonAsync(work, session, cancellationToken);
         var position = person switch
         {
-            Doctor { Department: { } department } doctor => $"{doctor.Title} · {department.Name}",
+            Doctor { Department: { } department } => department.Name,
             { } other => other.RoleTitle,
             _ => Captions(session.Role),
         };
 
         return new MyProfile(
-            person?.DisplayName ?? session.DisplayName,
+            // Staff display names carry the job title; the profile shows it on its own line.
+            person is Doctor ? person.DisplayName : person?.FullName ?? session.DisplayName,
             session.Username,
             session.Role,
             position,

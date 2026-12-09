@@ -68,8 +68,8 @@ Uygulama, Docker içindeki PostgreSQL'e bağlanır (`127.0.0.1:5432`, veritaban�
 Bağlantı ayarı `src/Clinora.UI/appsettings.Local.json` dosyasındadır.
 
 Yeni hekim veya personelin sisteme girebilmesi için yönetici, ilgili listede kaydı seçip
-**Giriş Hesabı** düğmesiyle kullanıcı adı ve parola tanımlar. Herkes kendi parolasını şeritteki
-**Parola Değiştir** düğmesiyle değiştirebilir.
+**Giriş Hesabı** düğmesiyle kullanıcı adı ve parola tanımlar. Herkes kendi telefon, e-posta ve
+parolasını şeritteki **Ayarlar** düğmesinden (ya da soldaki Hesap menüsünden) değiştirebilir.
 
 ### Adım adım
 

@@ -25,6 +25,7 @@ public partial class MainForm : RibbonForm
         ["doctors"] = "doctor",
         ["departments"] = "building",
         ["staff"] = "staff",
+        ["settings"] = "settings",
     };
 
     private readonly IServiceScopeFactory _scopes;
@@ -43,13 +44,13 @@ public partial class MainForm : RibbonForm
         InitializeComponent();
         IconOptions.Icon = Branding.AppIcon;
         btnCloseAll.ImageOptions.SvgImage = Icons.Get("tabs");
-        btnPassword.ImageOptions.SvgImage = Icons.Get("key");
+        btnSettings.ImageOptions.SvgImage = Icons.Get("settings");
         btnSignOut.ImageOptions.SvgImage = Icons.Get("logout");
         BuildNavigation();
         ShowStatus();
 
         btnSignOut.ItemClick += OnSignOut;
-        btnPassword.ItemClick += OnChangePassword;
+        btnSettings.ItemClick += (_, _) => OpenModule("settings");
         btnCloseAll.ItemClick += (_, _) => tabbedView.Controller.CloseAll();
         tabbedView.DocumentClosed += (_, e) => Forget(e.Document);
         tabbedView.DocumentActivated += (_, e) => (e.Document.Control as BaseModuleControl)?.RefreshIfStale();
@@ -146,15 +147,6 @@ public partial class MainForm : RibbonForm
             AiProviderKind.Groq => "AI: Groq",
             _ => "Çevrimdışı Demo Motoru Aktif",
         };
-    }
-
-    private void OnChangePassword(object sender, ItemClickEventArgs e)
-    {
-        using var form = _dialogs.Create<ChangePasswordForm>();
-        if (form.ShowDialog(this) == DialogResult.OK)
-        {
-            XtraMessageBox.Show(this, "Parolanız değiştirildi.", "Bilgi");
-        }
     }
 
     private void OnSignOut(object sender, ItemClickEventArgs e)

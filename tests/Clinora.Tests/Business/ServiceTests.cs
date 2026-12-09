@@ -280,7 +280,8 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         Assert.True(profile.HasPerson);
         Assert.Equal(SeedCredentials.CardiologyUsername, profile.Username);
         Assert.Equal(UserRole.Doctor, profile.Role);
-        Assert.Contains("·", profile.Position);
+        Assert.NotEmpty(profile.Position);
+        Assert.Contains("Dr.", profile.FullName);
 
         await Assert.ThrowsAsync<DomainException>(
             () => settings.SaveContactAsync(new ContactModel { Phone = "abc" }, Ct));

@@ -4,6 +4,7 @@ using Clinora.UI.Modules.Dashboard;
 using Clinora.UI.Modules.Organization;
 using Clinora.UI.Modules.Patients;
 using Clinora.UI.Modules.Scheduling;
+using Clinora.UI.Modules.Settings;
 using Clinora.UI.Modules.Treatments;
 
 namespace Clinora.UI.Shell;
@@ -24,5 +25,6 @@ internal static class ModuleCatalog
         new("doctors", "Hekimler", "Yönetim", Permission.ManageOrganization, typeof(DoctorListControl)),
         new("departments", "Bölümler", "Yönetim", Permission.ManageOrganization, typeof(DepartmentListControl)),
         new("staff", "Personel", "Yönetim", Permission.ManageOrganization, typeof(StaffListControl)),
+        new("settings", "Ayarlar", "Hesap", Permission.ManageOwnAccount, typeof(SettingsModule)),
     ];
 }
