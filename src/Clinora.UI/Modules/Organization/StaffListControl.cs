@@ -7,11 +7,14 @@ namespace Clinora.UI.Modules.Organization;
 public partial class StaffListControl : BaseModuleControl
 {
     private readonly IStaffService _staff;
+    private readonly IUserAccountService _accounts;
     private readonly IDialogFactory _dialogs;
 
-    public StaffListControl(IStaffService staff, IDialogFactory dialogs, ExceptionPresenter presenter)
+    public StaffListControl(
+        IStaffService staff, IUserAccountService accounts, IDialogFactory dialogs, ExceptionPresenter presenter)
     {
         _staff = staff;
+        _accounts = accounts;
         _dialogs = dialogs;
         InitializeComponent();
         GridHelpers.ShowEmptyText(gridView);
@@ -21,6 +24,7 @@ public partial class StaffListControl : BaseModuleControl
         btnEdit.Click += (_, _) => EditFocused();
         btnDelete.Click += OnDelete;
         btnAccount.Click += OnAccount;
+        btnRevoke.Click += OnRevoke;
         btnRefresh.Click += (_, _) => Reload();
         gridView.DoubleClick += (_, _) => EditFocused();
     }
@@ -37,6 +41,19 @@ public partial class StaffListControl : BaseModuleControl
         if (form.ShowDialog(FindForm()) == DialogResult.OK)
         {
             Reload();
+        }
+    }
+
+    private void OnRevoke(object? sender, EventArgs e)
+    {
+        if (gridView.Focused<StaffDto>() is { HasAccount: true } member
+            && GridHelpers.Confirm(this, $"{member.FullName} için giriş hesabı kapatılsın mı?"))
+        {
+            Execute(async cancellationToken =>
+            {
+                await _accounts.RevokeAsync(new AccountOwner(null, member.Id), cancellationToken);
+                await LoadDataAsync(cancellationToken);
+            });
         }
     }
 
