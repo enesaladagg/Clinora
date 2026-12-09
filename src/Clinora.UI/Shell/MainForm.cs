@@ -17,6 +17,7 @@ public partial class MainForm : RibbonForm
     private static readonly Dictionary<string, string> NavigationIcons = new()
     {
         ["dashboard"] = "dashboard",
+        ["today"] = "login",
         ["patients"] = "patients",
         ["calendar"] = "calendar",
         ["treatments"] = "clipboard",
@@ -51,6 +52,7 @@ public partial class MainForm : RibbonForm
         btnPassword.ItemClick += OnChangePassword;
         btnCloseAll.ItemClick += (_, _) => tabbedView.Controller.CloseAll();
         tabbedView.DocumentClosed += (_, e) => Forget(e.Document);
+        tabbedView.DocumentActivated += (_, e) => (e.Document.Control as BaseModuleControl)?.RefreshIfStale();
     }
 
     public bool SignOutRequested { get; private set; }
@@ -91,10 +93,10 @@ public partial class MainForm : RibbonForm
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        // Reception has no dashboard and starts with the patient list.
+        // Reception has no dashboard and starts with today's list.
         if (OpenModule("dashboard") is null)
         {
-            OpenModule("patients");
+            OpenModule("today");
         }
     }
 

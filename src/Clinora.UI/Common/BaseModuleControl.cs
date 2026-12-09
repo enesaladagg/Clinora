@@ -13,6 +13,8 @@ public class BaseModuleControl : XtraUserControl
     private ExceptionPresenter? _presenter;
     private bool _loaded;
     private bool _reloadRequested;
+    private DateTime _loadedAt = DateTime.MinValue;
+    private static readonly TimeSpan StaleAfter = TimeSpan.FromSeconds(20);
 
     public BaseModuleControl() => _operation = new UiOperation(this);
 
@@ -51,9 +53,26 @@ public class BaseModuleControl : XtraUserControl
             {
                 _reloadRequested = false;
                 await LoadDataAsync(cancellationToken);
+                _loadedAt = DateTime.UtcNow;
             }
             while (_reloadRequested);
         });
+    }
+
+    /// <summary>A screen that keeps its own state, such as expanded rows, can refuse to be reloaded on return.</summary>
+    protected virtual bool RefreshOnActivate => true;
+
+    /// <summary>
+    /// Called when the user returns to this tab: other screens may have changed the data meanwhile.
+    /// A tab that was just loaded is left alone.
+    /// </summary>
+    internal void RefreshIfStale()
+    {
+        if (_loaded && RefreshOnActivate && !IsBusy && _loadedAt != DateTime.MinValue
+            && DateTime.UtcNow - _loadedAt > StaleAfter)
+        {
+            Reload();
+        }
     }
 
     protected override void OnLoad(EventArgs e)

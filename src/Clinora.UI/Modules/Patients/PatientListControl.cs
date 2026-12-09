@@ -70,6 +70,9 @@ public partial class PatientListControl : BaseModuleControl
         gridView.MasterRowGetChildList += OnGetChildList;
     }
 
+    // Expanded history rows would collapse.
+    protected override bool RefreshOnActivate => false;
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         var rows = await _patients.SearchAsync(searchControl.Text, take: 500, cancellationToken: cancellationToken);
