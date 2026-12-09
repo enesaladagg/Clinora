@@ -7,7 +7,8 @@ using Clinora.UI.Common;
 namespace Clinora.UI.Modules.Scheduling;
 
 /// <summary>What the appointment dialog starts with. Times are clinic local.</summary>
-public sealed record AppointmentDraft(AppointmentDto? Existing, Guid? DoctorId, DateTime? Start);
+public sealed record AppointmentDraft(
+    AppointmentDto? Existing, Guid? DoctorId, DateTime? Start, Guid? PatientId = null);
 
 public partial class AppointmentEditForm : BaseEditForm
 {
@@ -75,7 +76,7 @@ public partial class AppointmentEditForm : BaseEditForm
         var start = existing is not null
             ? ClinicTime.ToLocal(existing.StartAt)
             : _draft.Start ?? DateTime.Today.AddDays(1).AddHours(9);
-        searchPatient.EditValue = existing?.PatientId;
+        searchPatient.EditValue = existing?.PatientId ?? _draft.PatientId;
         lookDoctor.EditValue = existing?.DoctorId ?? _draft.DoctorId;
         // Sessions are planned from their therapy plan, so the type cannot be picked or changed here.
         var isSession = existing?.Type == AppointmentType.TherapySession;

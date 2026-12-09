@@ -2,6 +2,7 @@ using Clinora.Business.Dtos;
 using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.UI.Common;
+using Clinora.UI.Modules.Scheduling;
 using Clinora.UI.Modules.Treatments;
 using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraLayout.Utils;
@@ -17,6 +18,7 @@ public partial class PatientListControl : BaseModuleControl
     private readonly IPatientService _patients;
     private readonly ITreatmentService _treatments;
     private readonly IDialogFactory _dialogs;
+    private readonly IUserSessionContext _session;
 
     // Detail rows are loaded the first time a patient is expanded.
     private readonly Dictionary<Guid, PatientHistory> _histories = [];
@@ -31,6 +33,7 @@ public partial class PatientListControl : BaseModuleControl
         _patients = patients;
         _treatments = treatments;
         _dialogs = dialogs;
+        _session = session;
         InitializeComponent();
         Attach(presenter);
         GridHelpers.TranslateCells(gridView, viewAppointments, viewTreatments);
@@ -41,6 +44,14 @@ public partial class PatientListControl : BaseModuleControl
             ? LayoutVisibility.Always
             : LayoutVisibility.Never;
         btnExamine.Click += OnExamine;
+
+        itemBtnAppointment.Visibility = session.Has(Permission.ManageAppointments)
+            ? LayoutVisibility.Always
+            : LayoutVisibility.Never;
+        btnAppointment.Click += OnGiveAppointment;
+
+        // A past record opens from the patient's own history; the detail views are templates of every row's clone.
+        viewTreatments.DoubleClick += OnTreatmentDoubleClick;
 
         btnNew.Click += (_, _) => Edit(null);
         btnEdit.Click += (_, _) => EditFocused();
@@ -111,6 +122,46 @@ public partial class PatientListControl : BaseModuleControl
                 form.ShowDialog(FindForm());
                 Reload();
             });
+        });
+    }
+
+    private void OnGiveAppointment(object? sender, EventArgs e)
+    {
+        if (gridView.Focused<PatientListItem>() is not { } patient)
+        {
+            return;
+        }
+
+        using var form = _dialogs.Create<AppointmentEditForm>(
+            new AppointmentDraft(null, _session.Current?.DoctorId, null, patient.Id));
+        if (form.ShowDialog(FindForm()) == DialogResult.OK)
+        {
+            // The patient's detail rows are read again the next time they are expanded.
+            _histories.Remove(patient.Id);
+            Reload();
+        }
+    }
+
+    private void OnTreatmentDoubleClick(object? sender, EventArgs e)
+    {
+        var view = (GridView)sender!;
+        var point = view.GridControl.PointToClient(Control.MousePosition);
+        if (!view.CalcHitInfo(point).InRow || view.Focused<PatientTreatmentRow>() is not { } row)
+        {
+            return;
+        }
+
+        Execute(_ =>
+        {
+            // Posted so that the wait panel is gone before the dialog opens.
+            BeginInvoke(() =>
+            {
+                using var form = _dialogs.Create<TreatmentForm>(new TreatmentTarget(row.Id));
+                form.ShowDialog(FindForm());
+                _histories.Clear();
+                Reload();
+            });
+            return Task.CompletedTask;
         });
     }
 
