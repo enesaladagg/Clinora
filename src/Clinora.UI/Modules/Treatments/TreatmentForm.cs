@@ -75,6 +75,7 @@ public partial class TreatmentForm : BaseEditForm
         });
         btnSessionCancel.Click += (_, _) => ForSession(s =>
             ActWithReason("Seansı iptal et", (r, t) => _treatments.CancelSessionAsync(_treatmentId, s.Id, r, t)));
+        btnSessionCount.Click += (_, _) => ChangeSessionCount();
         btnPrescribe.Click += (_, _) => OpenChild(() => _dialogs.Create<PrescriptionForm>(new TreatmentTarget(_treatmentId)));
         btnDraft.Click += (_, _) => DraftEpicrisis();
         btnPrescriptionPdf.Click += (_, _) => SavePrescriptionPdf();
@@ -329,6 +330,7 @@ public partial class TreatmentForm : BaseEditForm
         btnSessionDone.Enabled = inProgress;
         btnSessionMissed.Enabled = inProgress;
         btnSessionCancel.Enabled = _canEdit;
+        btnSessionCount.Enabled = _canEdit && detail.IsTherapyPlan;
         btnPrescribe.Enabled = inProgress;
         btnDraft.Enabled = _canEdit;
         btnCopilot.Enabled = owner && _session.Has(Permission.UseAi);
@@ -472,6 +474,33 @@ public partial class TreatmentForm : BaseEditForm
         {
             action(session);
         }
+    }
+
+    /// <summary>Ends a plan early or adds sessions; the plan itself refuses fewer than already booked.</summary>
+    private void ChangeSessionCount()
+    {
+        if (_detail is null)
+        {
+            return;
+        }
+
+        var answer = XtraInputBox.Show(
+            this,
+            $"Planlanan seans sayısı şu an {_detail.Steps.Count}. Planı erken bitirmek için yapılan seans sayısını girin.",
+            "Seans sayısı",
+            _detail.Steps.Count.ToString(System.Globalization.CultureInfo.CurrentCulture));
+        if (answer is null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(answer.Trim(), out var count))
+        {
+            XtraMessageBox.Show(this, "Bir sayı girin.", "Seans sayısı");
+            return;
+        }
+
+        Act(t => _treatments.ChangeSessionCountAsync(_treatmentId, count, t));
     }
 
     private void OnSessionDone(object? sender, EventArgs e)

@@ -75,6 +75,7 @@ internal static class Icons
         ["btnRemoveMedications"] = ("trash", Danger),
         ["btnCancelRecord"] = ("ban", Danger),
         ["btnSessionCancel"] = ("ban", Danger),
+        ["btnSessionCount"] = ("edit", Neutral),
         ["btnAiCancel"] = ("ban", Danger),
         ["btnRevoke"] = ("ban", Danger),
         ["btnSessionMissed"] = ("ban", Neutral),
