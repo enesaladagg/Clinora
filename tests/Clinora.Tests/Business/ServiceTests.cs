@@ -539,7 +539,11 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         var consultationId = await treatments.OpenConsultationAsync(visitId, Ct);
         await Assert.ThrowsAsync<DomainException>(() => appointments.CancelAsync(visitId, "x", Ct));
         await treatments.CancelAsync(consultationId, "Yanlış kayıt", Ct);
-        await appointments.CancelAsync(visitId, "Yanlış kayıt", Ct);
+
+        // Cancelling the consultation also ends the visit, so the patient is no longer shown as inside.
+        var ended = (await appointments.GetCalendarAsync(visit, visit.AddMinutes(1), [doctor.DoctorId!.Value], Ct))
+            .Single(a => a.Id == visitId);
+        Assert.Equal(AppointmentStatus.Cancelled, ended.Status);
 
         var listed = await treatments.ListAsync(doctor.DoctorId, TreatmentStatus.InProgress, Ct);
         Assert.Contains(listed, t => t.Id == planId);

@@ -7,6 +7,7 @@ using Clinora.Business.Scheduling;
 using Clinora.Business.Security;
 using Clinora.DataAccess.UnitOfWork;
 using Clinora.Entities.Clinical;
+using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Exceptions;
 using Clinora.Entities.People;
@@ -142,9 +143,12 @@ internal sealed class TreatmentService : ITreatmentService
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         await work.Patients.RequireAsync(patientId, cancellationToken);
 
+        // Only today's unfinished visit is continued; an old one left open must not absorb a new visit.
+        var todayStart = ClinicTime.ToUtc(ClinicTime.Today(_timeProvider), TimeOnly.MinValue);
         var open = await work.ClinicalRecords.ListAsync(
             r => r is OutpatientConsultation && r.PatientId == patientId && r.DoctorId == doctorId
-                && r.AppointmentId == null && r.Status == TreatmentStatus.InProgress,
+                && r.AppointmentId == null && r.Status == TreatmentStatus.InProgress
+                && r.StartedAt >= todayStart,
             cancellationToken);
         if (open.Count > 0)
         {
@@ -337,6 +341,14 @@ internal sealed class TreatmentService : ITreatmentService
                 }
             }
 
+            else if (record.AppointmentId is { } appointmentId)
+            {
+                // The visit ends with the consultation; otherwise the patient stays "inside" and the
+                // appointment can neither be reopened nor closed.
+                await CancelAppointmentAsync(
+                    work, appointmentId, Shorten($"Muayene iptal edildi: {reason}"), cancellationToken);
+            }
+
             record.Cancel(reason);
         }, cancellationToken);
 
@@ -487,6 +499,8 @@ internal sealed class TreatmentService : ITreatmentService
         var appointmentId = plan.Sessions.First(s => s.Id == sessionId).AppointmentId;
         return appointmentId is { } id ? await work.Appointments.GetByIdAsync(id, cancellationToken) : null;
     }
+
+    private static string Shorten(string text) => text.Length <= 300 ? text : text[..300];
 
     private static async Task CancelAppointmentAsync(
         IUnitOfWork work, Guid? appointmentId, string reason, CancellationToken cancellationToken)
