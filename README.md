@@ -4,20 +4,33 @@
 
 Klinik Yönetimi, Tedavi Süreci Takibi ve Yapay Zeka Destek Otomasyonu.
 
-## Durum
+Nesne Tabanlı Programlama dersi dönem projesi. Bir polikliniğin hasta kabulünden tedavinin
+tamamlanmasına kadar olan işlerini tek bir masaüstü uygulamasında toplar.
 
-| Faz | Kapsam | Durum |
-|---|---|---|
-| 0 | Mimari blueprint ([docs/Faz0-Blueprint.md](docs/Faz0-Blueprint.md)) | Tamam |
-| 1 | Domain, PostgreSQL persistence, seed data | Tamam |
-| 2 | Business logic ve 3 katmanlı AI motoru | Tamam (Gemini ve Groq 7 Aralık 2026 tarihinde canlı anahtarla sınandı) |
-| 3 | DevExpress shell, login, ana modüller | Tamam |
-| 4 | Randevu takvimi, tedavi süreci, AI Copilot | Tamam |
-| 5 | Dashboard, [final denetim](docs/Final-Denetim.md), [jüri rehberi](docs/Juri-Sunum-Rehberi.md) | Tamam |
+![Özet paneli](docs/ekranlar/ozet-paneli.png)
 
-Arayüzde giriş, özet paneli, hasta, randevu takvimi, muayene ve seanslı tedavi, reçete, AI Copilot,
-AI rapor geçmişi, hekim, bölüm ve personel ekranları vardır. Reçete ve epikriz PDF olarak kaydedilebilir;
-AI Copilot muayene öncesi hasta geçmişini özetler.
+## Neler yapıyor?
+
+- **Hasta kabul:** hasta kaydı (alerji, kronik hastalık, kullanılan ilaçlar), randevu takvimi,
+  çakışan randevunun engellenmesi, günün randevularını gösteren **Bugün** listesi.
+- **Muayene ve tedavi:** poliklinik muayenesi, seanslı tedavi planı ve süreç çubuğu, reçete,
+  epikriz; reçete ve epikriz PDF olarak kaydedilir.
+- **Güvenlik kuralları:** alerjisi olan hastaya riskli ilaç seçilir seçilmez uyarı; kalp pili olan
+  hastaya elektroterapi gibi işlemler engellenir.
+- **Yapay zeka:** not ayrıştırma, risk kontrolü, bakım talimatı ve hasta geçmişi özeti.
+  Gemini → Groq → çevrimdışı kural motoru sırasıyla çalışır; sonuç hekim aktarmadan kayda girmez.
+- **Yönetim:** hekim, bölüm, personel ve giriş hesapları; özet paneli; herkes için **Ayarlar**.
+
+| Muayene ekranı | Reçete uyarısı |
+|---|---|
+| ![Muayene ekranı](docs/ekranlar/muayene.png) | ![Reçete uyarısı](docs/ekranlar/recete-uyarisi.png) |
+
+Ekran görüntülerindeki tüm kişi verileri kurgusaldır. Ayrıntılı tasarım ve denetim için
+[docs/Final-Denetim.md](docs/Final-Denetim.md), sunum ve demo akışı için
+[docs/Juri-Sunum-Rehberi.md](docs/Juri-Sunum-Rehberi.md). İlk tasarım belgesi
+[docs/Faz0-Blueprint.md](docs/Faz0-Blueprint.md) tarihsel kayıt olarak duruyor.
+
+**Test:** 82 birim ve entegrasyon testi, gerçek PostgreSQL üzerinde (`dotnet test Clinora.slnx`).
 
 ## DevExpress
 
@@ -44,14 +57,26 @@ environment variable olarak verilir: `Ai__Gemini__ApiKey` ve `Ai__Groq__ApiKey`.
 
 ## Gereksinimler
 
-- .NET SDK 10.0.4xx
-- Docker Desktop (açık olmalı)
-- Visual Studio 2026
+- Windows 10 veya 11 (64 bit)
+- .NET SDK 10.0.400 veya üstü (`global.json` bunu ister)
+- Docker Desktop (WSL 2 ve sanallaştırma açık olmalı)
+- İlk derlemede internet: NuGet paketleri, DevExpress dahil, nuget.org'dan iner
+- İsteğe bağlı: Visual Studio 2026
 
 ## Çalıştırma
 
+Depoyu indirin:
+
+```powershell
+git clone https://github.com/enesaladagg/Clinora.git
+```
+
 **Tek tık:** `Clinora-Baslat.cmd` dosyasına çift tıklayın; Docker Desktop'ı, veritabanını ve
 uygulamayı sırayla başlatır. İlk çalıştırmada sizden demo hesapları için bir parola ister.
+Docker Desktop kapalıysa açılmasını bekler.
+
+5432 portunu başka bir PostgreSQL kullanıyorsa kurulum boş bir port (5433, 5434 ...) seçer ve hem
+`.env` hem bağlantı dizesi ona göre yazılır.
 
 ## Parolalar ve yerel ayarlar
 
@@ -73,10 +98,11 @@ parolasını şeritteki **Ayarlar** düğmesinden (ya da soldaki Hesap menüsün
 
 ### Adım adım
 
-Yerel ayarları bir kez oluşturun:
+Yerel ayarları bir kez oluşturun (betik imzasız olduğu için yürütme ilkesi yalnızca bu komut için
+açılır; zip olarak indirdiyseniz de çalışır):
 
 ```powershell
-.\Kurulum.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Kurulum.ps1
 ```
 
 PostgreSQL'i başlatın:
@@ -111,8 +137,10 @@ dotnet test Clinora.slnx
 docker compose --profile tools up -d
 ```
 
-Portları veya parolaları değiştirmek için `.env` dosyasını düzenleyin. Var olan bir veritabanının
-parolası `.env` değiştirilince kendiliğinden değişmez.
+Portu veya parolayı sonradan değiştirirseniz `.env` ile `src/Clinora.UI/appsettings.Local.json`
+içindeki bağlantı dizesini birlikte güncelleyin; ikisi kendiliğinden eşitlenmez. En kolayı iki dosyayı
+silip `Kurulum.ps1`'i yeniden çalıştırmaktır. Var olan bir veritabanının parolası `.env` değiştirilince
+kendiliğinden değişmez.
 
 ## Demo hesapları
 
