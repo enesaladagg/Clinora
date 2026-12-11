@@ -7,14 +7,15 @@ namespace Clinora.UI.Modules.Treatments;
 public partial class TherapyPlanForm : BaseEditForm
 {
     private readonly ITreatmentService _treatments;
-    private readonly IPatientService _patients;
+    private readonly PatientPicker _picker;
 
     public TherapyPlanForm(ITreatmentService treatments, IPatientService patients, ExceptionPresenter presenter)
     {
         _treatments = treatments;
-        _patients = patients;
         InitializeComponent();
         Attach(presenter);
+        _picker = new PatientPicker(searchPatient, searchPatientView, patients);
+        FormClosed += (_, _) => _picker.Dispose();
 
         spinSessions.EditValue = 10;
         btnSave.Click += OnSave;
@@ -26,13 +27,7 @@ public partial class TherapyPlanForm : BaseEditForm
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
-        var patients = await _patients.SearchAsync(null, take: 500, cancellationToken: cancellationToken);
-        searchPatient.Properties.DataSource = patients.ToList();
-        searchPatient.Properties.ValueMember = nameof(PatientListItem.Id);
-        searchPatient.Properties.DisplayMember = nameof(PatientListItem.FullName);
-        searchPatientView.Columns.Clear();
-        searchPatientView.Columns.AddVisible(nameof(PatientListItem.FullName), "Ad Soyad");
-        searchPatientView.Columns.AddVisible(nameof(PatientListItem.ProtocolNumber), "Protokol");
+        await _picker.LoadAsync(cancellationToken);
     }
 
     private void OnSave(object? sender, EventArgs e)

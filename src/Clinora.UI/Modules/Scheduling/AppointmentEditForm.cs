@@ -13,7 +13,6 @@ public sealed record AppointmentDraft(
 public partial class AppointmentEditForm : BaseEditForm
 {
     private readonly IAppointmentService _appointments;
-    private readonly IPatientService _patients;
     private readonly IDoctorService _doctors;
     private readonly IDepartmentService _departments;
     private readonly AppointmentDraft _draft;
@@ -21,6 +20,7 @@ public partial class AppointmentEditForm : BaseEditForm
     private IReadOnlyList<TimeSlot> _slots = [];
     private CancellationTokenSource? _advice;
     private bool _ready;
+    private readonly PatientPicker _picker;
 
     public AppointmentEditForm(
         IAppointmentService appointments,
@@ -31,12 +31,13 @@ public partial class AppointmentEditForm : BaseEditForm
         AppointmentDraft draft)
     {
         _appointments = appointments;
-        _patients = patients;
         _doctors = doctors;
         _departments = departments;
         _draft = draft;
         InitializeComponent();
         Attach(presenter);
+        _picker = new PatientPicker(searchPatient, searchPatientView, patients, showNationalId: true);
+        FormClosed += (_, _) => _picker.Dispose();
 
         Prompts.UseHourMinute(timeStart);
         labelConflicts.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.Critical;
@@ -54,14 +55,8 @@ public partial class AppointmentEditForm : BaseEditForm
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
-        var patients = await _patients.SearchAsync(null, take: 500, cancellationToken: cancellationToken);
-        searchPatient.Properties.DataSource = patients.ToList();
-        searchPatient.Properties.ValueMember = nameof(PatientListItem.Id);
-        searchPatient.Properties.DisplayMember = nameof(PatientListItem.FullName);
-        searchPatientView.Columns.Clear();
-        searchPatientView.Columns.AddVisible(nameof(PatientListItem.FullName), "Ad Soyad");
-        searchPatientView.Columns.AddVisible(nameof(PatientListItem.ProtocolNumber), "Protokol");
-        searchPatientView.Columns.AddVisible(nameof(PatientListItem.NationalId), "T.C. No");
+        await _picker.LoadAsync(cancellationToken);
+        await _picker.EnsureAsync(_draft.Existing?.PatientId ?? _draft.PatientId, cancellationToken);
 
         var departments = (await _departments.ListAsync(cancellationToken)).ToDictionary(d => d.Id);
         var doctors = await _doctors.ListAsync(cancellationToken);

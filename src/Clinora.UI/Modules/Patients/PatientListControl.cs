@@ -14,6 +14,7 @@ public partial class PatientListControl : BaseModuleControl
 {
     private const string AppointmentsRelation = "Randevular";
     private const string TreatmentsRelation = "Tedaviler";
+    private const int ListLimit = 500;
 
     private readonly IPatientService _patients;
     private readonly ITreatmentService _treatments;
@@ -75,9 +76,13 @@ public partial class PatientListControl : BaseModuleControl
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
-        var rows = await _patients.SearchAsync(searchControl.Text, take: 500, cancellationToken: cancellationToken);
+        var rows = await _patients.SearchAsync(searchControl.Text, take: ListLimit, cancellationToken: cancellationToken);
         _histories.Clear();
         gridControl.DataSource = rows.ToList();
+
+        // A cut-off list must say so, otherwise a missing patient looks like an unregistered one.
+        gridView.OptionsView.ShowViewCaption = rows.Count >= ListLimit;
+        gridView.ViewCaption = $"İlk {ListLimit} hasta gösteriliyor; aradığınız hasta yoksa adını, protokol veya T.C. numarasını yazıp Enter'a basın.";
     }
 
     private void OnSearchKeyDown(object? sender, KeyEventArgs e)
