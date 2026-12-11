@@ -452,7 +452,19 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
     }
 
     [Fact]
+    public async Task Patient_search_ignores_turkish_letters()
+    {
+        await SignInAsync(SeedCredentials.AdminUsername);
+        var patients = _app.Get<IPatientService>();
+
+        Assert.Contains(await patients.SearchAsync("ayse yilmaz", cancellationToken: Ct), p => p.FullName == "Ayşe Yılmaz");
+        Assert.Contains(await patients.SearchAsync("AYŞE", cancellationToken: Ct), p => p.FullName == "Ayşe Yılmaz");
+        Assert.Contains(await patients.SearchAsync("celik", cancellationToken: Ct), p => p.FullName == "Ali Çelik");
+    }
+
+    [Fact]
     public async Task Reception_edits_do_not_touch_the_medical_profile()
+
     {
         await SignInAsync(SeedCredentials.ReceptionUsername);
         var patients = _app.Get<IPatientService>();

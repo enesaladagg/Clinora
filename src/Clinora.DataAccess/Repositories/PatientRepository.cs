@@ -32,7 +32,7 @@ internal sealed class PatientRepository : EfRepository<Patient>, IPatientReposit
 
         if (!string.IsNullOrWhiteSpace(term))
         {
-            var name = TurkishText.NormalizeForSearch(term);
+            var name = TurkishText.FoldForSearch(term);
             var raw = term.Trim();
             query = query.Where(p =>
                 p.SearchName.Contains(name) || p.ProtocolNumber.Contains(name) || p.NationalId.StartsWith(raw));

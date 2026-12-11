@@ -36,11 +36,13 @@ public sealed class DomainRulesTests
     }
 
     [Fact]
-    public void Search_names_use_turkish_casing()
+    public void Search_names_use_turkish_casing_without_turkish_letters()
     {
         var patient = new Patient { FirstName = " ibrahim ", LastName = "ışık" };
 
-        Assert.Equal("İBRAHİM IŞIK", patient.SearchName);
+        // Turkish casing first (i -> İ, ı -> I), then the letters are folded so "isik" also matches.
+        Assert.Equal("IBRAHIM ISIK", patient.SearchName);
+        Assert.Equal(patient.SearchName, TurkishText.FoldForSearch("İbrahim IŞIK"));
         Assert.Equal("Hasta", patient.RoleTitle);
     }
 

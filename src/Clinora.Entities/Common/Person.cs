@@ -31,7 +31,7 @@ public abstract class Person : BaseEntity
         }
     }
 
-    /// <summary>Upper-cased (tr-TR) full name used for dotted/dotless I safe searching.</summary>
+    /// <summary>Full name upper-cased with Turkish rules and without Turkish letters, for searching.</summary>
     public string SearchName { get; private set; } = string.Empty;
 
     public string NationalId { get; set; } = string.Empty;
@@ -59,5 +59,5 @@ public abstract class Person : BaseEntity
         return BirthDate > onDate.AddYears(-age) ? age - 1 : age;
     }
 
-    private void RefreshSearchName() => SearchName = TurkishText.NormalizeForSearch(FullName);
+    private void RefreshSearchName() => SearchName = TurkishText.FoldForSearch(FullName);
 }

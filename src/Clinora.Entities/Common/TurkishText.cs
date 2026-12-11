@@ -18,4 +18,32 @@ public static class TurkishText
         var words = value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return string.Join(' ', words).ToUpper(Culture);
     }
+
+    /// <summary>
+    /// Search key that also ignores Turkish letters: "isik", "ışık" and "IŞIK" all give "ISIK",
+    /// because names are often typed on keyboards without them.
+    /// </summary>
+    public static string FoldForSearch(string? value)
+    {
+        var upper = NormalizeForSearch(value);
+        var folded = new char[upper.Length];
+        for (var index = 0; index < upper.Length; index++)
+        {
+            folded[index] = upper[index] switch
+            {
+                'Ç' => 'C',
+                'Ğ' => 'G',
+                'İ' => 'I',
+                'Ö' => 'O',
+                'Ş' => 'S',
+                'Ü' => 'U',
+                'Â' => 'A',
+                'Î' => 'I',
+                'Û' => 'U',
+                var other => other,
+            };
+        }
+
+        return new string(folded);
+    }
 }
