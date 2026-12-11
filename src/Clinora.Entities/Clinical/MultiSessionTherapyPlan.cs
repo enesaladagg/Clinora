@@ -109,6 +109,40 @@ public sealed class MultiSessionTherapyPlan : ClinicalRecord
         FindSession(sessionId).MarkMissed();
     }
 
+    /// <summary>
+    /// Changes how many sessions the plan has, for example to finish early or to add sessions.
+    /// It cannot drop below the sessions already done or booked.
+    /// </summary>
+    public void ChangePlannedSessionCount(int count)
+    {
+        EnsureEditable();
+        var used = CountedSessions.Count();
+        if (count < Math.Max(1, used))
+        {
+            throw new DomainException($"Seans sayısı yapılmış veya planlanmış {used} seanstan az olamaz.");
+        }
+
+        if (count > MaxSessionCount)
+        {
+            throw new DomainException($"Bir plan en fazla {MaxSessionCount} seans içerebilir.");
+        }
+
+        PlannedSessionCount = count;
+    }
+
+    /// <summary>A booked session the patient will not come to; its slot is freed for another date.</summary>
+    public TreatmentSession ReleaseSession(Guid sessionId)
+    {
+        EnsureEditable();
+        var session = FindSession(sessionId);
+        if (session.Status != SessionStatus.Planned)
+        {
+            throw new InvalidStateTransitionException("Yalnızca planlanmış seans serbest bırakılabilir.");
+        }
+
+        return session;
+    }
+
     public void CancelSession(Guid sessionId, string reason)
     {
         EnsureEditable();

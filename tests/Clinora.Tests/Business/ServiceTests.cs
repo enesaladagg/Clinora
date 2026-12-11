@@ -338,8 +338,10 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         var firstAppointment = (await _app.Get<IAppointmentService>()
             .GetCalendarAsync(session.StartAt, session.StartAt.AddMinutes(1), cancellationToken: Ct))
             .Single(a => a.PatientId == patientId);
-        await Assert.ThrowsAsync<DomainException>(
-            () => _app.Get<IAppointmentService>().CancelAsync(firstAppointment.Id, "x", Ct));
+        // Cancelling the session appointment from the calendar releases the session and its quota.
+        await _app.Get<IAppointmentService>().CancelAsync(firstAppointment.Id, "Hasta gelemeyecek", Ct);
+        Assert.Empty((await treatments.GetAsync(planId, Ct)).Sessions);
+        firstSession = await treatments.ScheduleSessionAsync(session, Ct);
 
         await treatments.SuspendAsync(planId, "Seyahat", Ct);
         Assert.Empty((await treatments.GetAsync(planId, Ct)).Sessions);
@@ -367,8 +369,14 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         Assert.NotNull(stored.Single(r => r.Id == risk.ReportId).ReviewedAt);
         Assert.Contains("API anahtarı", stored.Single(r => r.Id == risk.ReportId).FallbackTrail, StringComparison.Ordinal);
 
+        // The number of sessions can grow or shrink, but not below what is already done or booked.
+        await Assert.ThrowsAsync<DomainException>(() => treatments.ChangeSessionCountAsync(planId, 0, Ct));
+        await treatments.ChangeSessionCountAsync(planId, 2, Ct);
+        Assert.Equal(50, (await treatments.GetAsync(planId, Ct)).Progress);
+
         var third = await treatments.ScheduleSessionAsync(
             new SessionScheduleModel { TreatmentId = planId, StartAt = Slot(2, 11), ProcedureName = "Manuel terapi" }, Ct);
+        await Assert.ThrowsAsync<DomainException>(() => treatments.ChangeSessionCountAsync(planId, 1, Ct));
         await treatments.CancelAsync(planId, "Hasta isteği", Ct);
         var cancelled = await treatments.GetAsync(planId, Ct);
         Assert.Equal(TreatmentStatus.Cancelled, cancelled.Status);

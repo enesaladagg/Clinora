@@ -93,7 +93,28 @@ public sealed class TreatmentLifecycleTests
     }
 
     [Fact]
+    public void Plan_can_be_shortened_to_finish_early_but_not_below_its_sessions()
+    {
+        var plan = new MultiSessionTherapyPlan { PlannedSessionCount = 5 };
+        plan.Start(Now);
+        var first = plan.ScheduleSession(Now, "Egzersiz");
+        var second = plan.ScheduleSession(Now.AddDays(1), "Egzersiz");
+        plan.CompleteSession(first.Id, Now, painScore: 3);
+        plan.CompleteSession(second.Id, Now.AddDays(1), painScore: 1);
+        Assert.Throws<DomainException>(() => plan.Complete(Now.AddDays(2)));
+
+        Assert.Throws<DomainException>(() => plan.ChangePlannedSessionCount(1));
+        Assert.Throws<DomainException>(() => plan.ChangePlannedSessionCount(MultiSessionTherapyPlan.MaxSessionCount + 1));
+        plan.ChangePlannedSessionCount(2);
+        plan.Complete(Now.AddDays(2));
+
+        Assert.Equal(TreatmentStatus.Completed, plan.Status);
+        Assert.Equal(100, plan.GetProgressPercentage());
+    }
+
+    [Fact]
     public void Plan_with_no_completed_session_cannot_be_completed()
+
     {
         var plan = new MultiSessionTherapyPlan { PlannedSessionCount = 1 };
         plan.Start(Now);

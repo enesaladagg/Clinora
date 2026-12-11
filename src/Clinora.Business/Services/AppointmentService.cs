@@ -190,7 +190,17 @@ internal sealed class AppointmentService : IAppointmentService
         => ChangeAsync(id, a => a.Complete(), closesAppointment: true, cancellationToken);
 
     public Task CancelAsync(Guid id, string reason, CancellationToken cancellationToken = default)
-        => ChangeAsync(id, a => a.Cancel(reason), closesAppointment: true, cancellationToken);
+        => ChangeAsync(
+            id,
+            a => a.Cancel(reason),
+            closesAppointment: true,
+            cancellationToken,
+            // The patient will not come: the session is released so another date can be booked.
+            (work, plan, session) =>
+            {
+                plan.ReleaseSession(session.Id);
+                work.Repository<Entities.Clinical.TreatmentSession>().Remove(session);
+            });
 
     public Task MarkNoShowAsync(Guid id, CancellationToken cancellationToken = default)
         => ChangeAsync(
@@ -206,20 +216,36 @@ internal sealed class AppointmentService : IAppointmentService
                 a.MarkNoShow();
             },
             closesAppointment: true,
-            cancellationToken);
+            cancellationToken,
+            (_, plan, session) => plan.MarkSessionMissed(session.Id));
 
     private async Task ChangeAsync(
-        Guid id, Action<Appointment> change, bool closesAppointment, CancellationToken cancellationToken)
+        Guid id,
+        Action<Appointment> change,
+        bool closesAppointment,
+        CancellationToken cancellationToken,
+        Action<IUnitOfWork, Entities.Clinical.MultiSessionTherapyPlan, Entities.Clinical.TreatmentSession>? onSession = null)
     {
         _session.Demand(Permission.ManageAppointments);
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var appointment = await work.Appointments.RequireAsync(id, cancellationToken);
 
-        // The outcome of a planned session is recorded on its plan, which closes the appointment too.
-        if (closesAppointment && await work.Repository<Entities.Clinical.TreatmentSession>()
-                .AnyAsync(s => s.AppointmentId == id && s.Status == SessionStatus.Planned, cancellationToken))
+        // A planned session is kept in step with its appointment; the front desk may cancel it or
+        // record that the patient did not come, but its result is entered on the plan.
+        var sessions = closesAppointment
+            ? await work.Repository<Entities.Clinical.TreatmentSession>()
+                .ListAsync(s => s.AppointmentId == id && s.Status == SessionStatus.Planned, cancellationToken)
+            : [];
+        if (sessions.Count > 0)
         {
-            throw new DomainException("Seans randevusunun sonucunu tedavi planı ekranından işleyin.");
+            if (onSession is null)
+            {
+                throw new DomainException("Seans randevusunun sonucunu tedavi planı ekranından işleyin.");
+            }
+
+            var plan = await work.ClinicalRecords.GetWithDetailsAsync(sessions[0].TreatmentId, cancellationToken)
+                as Entities.Clinical.MultiSessionTherapyPlan ?? throw new EntityNotFoundException();
+            onSession(work, plan, plan.Sessions.Single(s => s.Id == sessions[0].Id));
         }
 
         change(appointment);

@@ -62,6 +62,9 @@ public interface ITreatmentService
 
     Task CancelSessionAsync(
         Guid treatmentId, Guid sessionId, string reason, CancellationToken cancellationToken = default);
+
+    /// <summary>Sets the number of sessions of a plan, for example to end it early.</summary>
+    Task ChangeSessionCountAsync(Guid treatmentId, int count, CancellationToken cancellationToken = default);
 }
 
 internal sealed class TreatmentService : ITreatmentService
@@ -462,6 +465,13 @@ internal sealed class TreatmentService : ITreatmentService
             plan.CancelSession(sessionId, reason);
             var appointmentId = plan.Sessions.First(s => s.Id == sessionId).AppointmentId;
             await CancelAppointmentAsync(work, appointmentId, reason, cancellationToken);
+        }, cancellationToken);
+
+    public Task ChangeSessionCountAsync(Guid treatmentId, int count, CancellationToken cancellationToken = default)
+        => ChangeAsync(treatmentId, (_, record) =>
+        {
+            AsPlan(record).ChangePlannedSessionCount(count);
+            return Task.CompletedTask;
         }, cancellationToken);
 
     /// <summary>Loads the record, checks ownership, applies the change and saves atomically.</summary>
