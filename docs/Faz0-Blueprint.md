@@ -2,15 +2,15 @@
 
 **Proje:** Klinik Yönetimi, Tedavi Süreci Takibi ve Yapay Zeka Destek Otomasyonu
 **Tarih:** 7 Aralık 2026
-**Durum:** Onay bekliyor. Bu fazda C# kodu yazılmadı.
+**Durum:** Tarihsel tasarım belgesi. Projenin başında hazırlandı; uygulama tamamlandı. Güncel durum için `README.md` ve `docs/Final-Denetim.md` dosyalarına bakın. Aşağıdaki "henüz yok" ve "yapılacak" notları o günü anlatır.
 
 ---
 
-## 0. Onayınıza sunulan kararlar
+## 0. Başlangıçta alınan kararlar
 
-İstemdeki bazı maddeler bugün geçerli değil ya da daha doğru bir karşılığı var. "Onaylıyorum" demeniz bu tabloyu da onaylamak anlamına gelir.
+Başlangıç şartnamesindeki bazı maddelerin bugün geçerli olmadığı ya da daha doğru bir karşılığı olduğu görüldü; aşağıdaki karşılıklar seçildi.
 
-| # | İstemdeki | Önerilen | Gerekçe |
+| # | Şartnamedeki | Seçilen | Gerekçe |
 |---|---|---|---|
 | K1 | `net8.0-windows` veya `net10.0-windows` | **`net10.0-windows`** | .NET 8 desteği 10 Kasım 2026'da bitti. DevExpress v26.2 de en az .NET 10 istiyor. Makinede SDK 10.0.402 kurulu. |
 | K2 | Groq `llama-3.3-70b-versatile` | **`openai/gpt-oss-120b`** | Eski model 16 Ağustos 2026'da free ve developer tier için kapatıldı. Yeni model production listesinde ve `json_schema` strict mode destekliyor. |
@@ -27,7 +27,7 @@ Docker 29.8.2 ve Visual Studio Community 2026 (18.11) makinede mevcut.
 
 ---
 
-## 1. [Agent-1] Solution & Folder Tree
+## 1. Solution & Folder Tree
 
 ```text
 Clinora/
@@ -147,7 +147,7 @@ Kaynaklar: `Application.ThreadException`, `AppDomain.UnhandledException`, `TaskS
 
 ---
 
-## 2. [Agent-1 + Agent-2] OOP Hiyerarşisi ve Design Pattern Matrisi
+## 2. OOP Hiyerarşisi ve Design Pattern Matrisi
 
 ### Class hiyerarşisi
 
@@ -223,7 +223,7 @@ Bu iki basit akış için State sınıfı yerine geçiş tablosu kullanılır (o
 
 ---
 
-## 3. [Agent-2] PostgreSQL Hibrit Şema
+## 3. PostgreSQL Hibrit Şema
 
 ### Konvansiyonlar
 
@@ -449,7 +449,7 @@ Complex type JSON'da inheritance yerine opsiyonel branş bölümleri kullanılı
 
 ---
 
-## 4. [Agent-1 taslağı, Faz 3'te Agent-4 detaylandırır] Ekran ve Control Haritası
+## 4. Ekran ve Control Haritası
 
 ### Ortak kurallar
 
@@ -483,7 +483,7 @@ Complex type JSON'da inheritance yerine opsiyonel branş bölümleri kullanılı
 
 ---
 
-## 5. [Agent-1, Faz 2'de Agent-3 uygular] AI JSON Contract'ları ve Fallback
+## 5. AI JSON Contract'ları ve Fallback
 
 ### Service ve DTO'lar
 
@@ -652,7 +652,7 @@ Risk bulunamazsa arayüz "güvenli" **demez**: "Tanımlı kurallarda risk buluna
 
 ---
 
-## [Agent-5] Faz 0 Doğrulama Kontrol Listesi
+## Faz 0 Doğrulama Kontrol Listesi
 
 | Kontrol | Durum |
 |---|---|

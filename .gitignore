@@ -7,3 +7,8 @@ TestResults/
 .env
 appsettings.Local.json
 logs/
+
+# Kişisel teslim dosyaları ve çalışma notları depoya girmez.
+Teslim/
+Clinora-yeni-logo/
+CLAUDE.md
