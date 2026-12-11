@@ -2,6 +2,7 @@ using Clinora.DataAccess;
 using Clinora.DataAccess.Seed;
 using Clinora.Entities.Clinical;
 using Clinora.Entities.Enums;
+using Clinora.Entities.Exceptions;
 using Clinora.Entities.Json;
 using Clinora.Entities.Medical;
 using Clinora.Entities.People;
@@ -244,7 +245,8 @@ public sealed class PersistenceTests : IClassFixture<PostgresFixture>
         await first.SaveChangesAsync(Ct);
         secondCopy!.Phone = "0555 222 22 22";
 
-        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => second.SaveChangesAsync(Ct));
+        var conflict = await Assert.ThrowsAsync<ConcurrencyConflictException>(() => second.SaveChangesAsync(Ct));
+        Assert.IsType<DbUpdateConcurrencyException>(conflict.InnerException);
     }
 
     [Fact]
@@ -324,8 +326,10 @@ public sealed class PersistenceTests : IClassFixture<PostgresFixture>
 
     private async Task AssertViolationAsync(Appointment appointment, string constraint)
     {
-        var exception = await Assert.ThrowsAsync<DbUpdateException>(() => SaveAsync(appointment));
-        var postgres = Assert.IsType<PostgresException>(exception.InnerException);
+        // The unit of work turns the database error into a message the user can read.
+        var exception = await Assert.ThrowsAsync<DomainException>(() => SaveAsync(appointment));
+        var update = Assert.IsAssignableFrom<DbUpdateException>(exception.InnerException);
+        var postgres = Assert.IsType<PostgresException>(update.InnerException);
         Assert.Equal(PostgresErrorCodes.ExclusionViolation, postgres.SqlState);
         Assert.Equal(constraint, postgres.ConstraintName);
     }
