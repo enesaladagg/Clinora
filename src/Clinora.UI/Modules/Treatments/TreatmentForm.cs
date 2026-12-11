@@ -76,6 +76,17 @@ public partial class TreatmentForm : BaseEditForm
         btnSessionCancel.Click += (_, _) => ForSession(s =>
             ActWithReason("Seansı iptal et", (r, t) => _treatments.CancelSessionAsync(_treatmentId, s.Id, r, t)));
         btnSessionCount.Click += (_, _) => ChangeSessionCount();
+
+        // The follow-up date becomes a real appointment in one step.
+        dateFollowUp.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(
+            DevExpress.XtraEditors.Controls.ButtonPredefines.Glyph) { Caption = "Randevu ver", Tag = FollowUpButton, ToolTip = "Bu tarihe kontrol randevusu ver" });
+        dateFollowUp.ButtonClick += (_, e) =>
+        {
+            if (Equals(e.Button.Tag, FollowUpButton))
+            {
+                BookFollowUp();
+            }
+        };
         btnPrescribe.Click += (_, _) => OpenChild(() => _dialogs.Create<PrescriptionForm>(new TreatmentTarget(_treatmentId)));
         btnDraft.Click += (_, _) => DraftEpicrisis();
         btnPrescriptionPdf.Click += (_, _) => SavePrescriptionPdf();
@@ -473,6 +484,24 @@ public partial class TreatmentForm : BaseEditForm
         if (viewSessions.Focused<SessionDto>() is { } session)
         {
             action(session);
+        }
+    }
+
+    private const string FollowUpButton = "follow-up";
+
+    private void BookFollowUp()
+    {
+        if (_detail is null)
+        {
+            return;
+        }
+
+        var day = dateFollowUp.EditValue is DateTime date ? date.Date : DateTime.Today.AddDays(7);
+        using var form = _dialogs.Create<Scheduling.AppointmentEditForm>(new Scheduling.AppointmentDraft(
+            null, _detail.DoctorId, day.AddHours(9), _detail.PatientId, AppointmentType.FollowUp));
+        if (form.ShowDialog(this) == DialogResult.OK)
+        {
+            XtraMessageBox.Show(this, "Kontrol randevusu verildi.", "Bilgi");
         }
     }
 

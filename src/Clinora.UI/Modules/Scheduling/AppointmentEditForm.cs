@@ -8,7 +8,7 @@ namespace Clinora.UI.Modules.Scheduling;
 
 /// <summary>What the appointment dialog starts with. Times are clinic local.</summary>
 public sealed record AppointmentDraft(
-    AppointmentDto? Existing, Guid? DoctorId, DateTime? Start, Guid? PatientId = null);
+    AppointmentDto? Existing, Guid? DoctorId, DateTime? Start, Guid? PatientId = null, AppointmentType? Type = null);
 
 public partial class AppointmentEditForm : BaseEditForm
 {
@@ -79,7 +79,7 @@ public partial class AppointmentEditForm : BaseEditForm
             .Where(o => isSession || !Equals(o.Value, AppointmentType.TherapySession))
             .ToList());
         lookType.ReadOnly = isSession;
-        lookType.EditValue = existing?.Type ?? AppointmentType.Consultation;
+        lookType.EditValue = existing?.Type ?? _draft.Type ?? AppointmentType.Consultation;
         memoReason.Text = existing?.Reason;
         dateDay.EditValue = start.Date;
         timeStart.EditValue = start;
