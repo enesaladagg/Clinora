@@ -31,13 +31,11 @@ public partial class MainForm : RibbonForm
     private readonly IServiceScopeFactory _scopes;
     private readonly IUserSessionContext _session;
     private readonly IAIAnalysisService _ai;
-    private readonly IDialogFactory _dialogs;
     private readonly Dictionary<string, (BaseDocument Document, IServiceScope Scope)> _open = [];
 
     public MainForm(
-        IServiceScopeFactory scopes, IUserSessionContext session, IAIAnalysisService ai, IDialogFactory dialogs)
+        IServiceScopeFactory scopes, IUserSessionContext session, IAIAnalysisService ai)
     {
-        _dialogs = dialogs;
         _scopes = scopes;
         _session = session;
         _ai = ai;
