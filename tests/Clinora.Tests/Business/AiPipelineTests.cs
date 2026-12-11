@@ -141,8 +141,26 @@ public sealed class AiPipelineTests
         Assert.Equal(AiProviderKind.Groq, chain.PreferredProvider);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.NotFound)]
+    public async Task Wrong_key_or_model_is_not_retried_on_every_request(HttpStatusCode status)
+    {
+        var gemini = new FakeHandler(status, "{}");
+        var chain = Chain(gemini, new FakeHandler(HttpStatusCode.OK, GroqBody(Anamnesis)));
+
+        var first = await RunAsync(chain, Ct);
+        await RunAsync(chain, Ct);
+
+        Assert.Equal(1, gemini.Calls);
+        Assert.Contains(first.FallbackTrail, s => s.StartsWith("Gemini:", StringComparison.Ordinal)
+            && (s.Contains("anahtar", StringComparison.Ordinal) || s.Contains("bulunamadı", StringComparison.Ordinal)));
+    }
+
     [Fact]
     public async Task Overloaded_provider_is_skipped_for_a_while()
+
     {
         var gemini = new FakeHandler(HttpStatusCode.ServiceUnavailable, "{}");
         var chain = Chain(gemini, new FakeHandler(HttpStatusCode.OK, GroqBody(Anamnesis)));

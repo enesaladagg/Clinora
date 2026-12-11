@@ -12,6 +12,11 @@ internal sealed partial class AiFallbackChain
 {
     private static readonly TimeSpan DefaultPause = TimeSpan.FromSeconds(60);
 
+    // A wrong key or model name does not fix itself; asking again on every click only adds delay.
+    private static readonly TimeSpan ConfigurationPause = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan NetworkPause = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan LongestRetryAfter = TimeSpan.FromMinutes(10);
+
     private readonly IReadOnlyList<IClinicalAiProvider> _providers;
     private readonly ProviderHealthTracker _health;
     private readonly ILogger<AiFallbackChain> _logger;
@@ -72,13 +77,29 @@ internal sealed partial class AiFallbackChain
                 // Rate limited or overloaded: not worth asking again right away.
                 if (exception.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
                 {
-                    _health.Block(provider.Kind, exception.RetryAfter ?? DefaultPause);
+                    var pause = exception.RetryAfter ?? DefaultPause;
+                    _health.Block(provider.Kind, pause > LongestRetryAfter ? LongestRetryAfter : pause);
+                    Skip(provider, exception.Message, trail);
                 }
-
-                Skip(provider, exception.Message, trail);
+                else if (exception.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                {
+                    _health.Block(provider.Kind, ConfigurationPause);
+                    Skip(provider, $"API anahtarı geçersiz veya yetkisiz ({exception.Message})", trail);
+                }
+                else if (exception.StatusCode is HttpStatusCode.NotFound)
+                {
+                    _health.Block(provider.Kind, ConfigurationPause);
+                    Skip(provider, $"model veya adres bulunamadı ({exception.Message})", trail);
+                }
+                else
+                {
+                    Skip(provider, exception.Message, trail);
+                }
             }
             catch (Exception exception) when (exception is HttpRequestException or IOException)
             {
+                // Without a connection the next click would wait for the same failure.
+                _health.Block(provider.Kind, NetworkPause);
                 Skip(provider, "ağ hatası", trail);
             }
             catch (Exception exception) when (exception is not OperationCanceledException
