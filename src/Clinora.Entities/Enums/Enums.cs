@@ -178,3 +178,13 @@ public enum TestCategory
     Imaging,
     Other,
 }
+
+/// <summary>Lifecycle operations of a treatment record; each state says which it allows.</summary>
+public enum TreatmentAction
+{
+    Start,
+    Suspend,
+    Resume,
+    Complete,
+    Cancel,
+}

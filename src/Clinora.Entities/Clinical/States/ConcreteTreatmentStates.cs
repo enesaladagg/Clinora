@@ -6,47 +6,71 @@ internal sealed class PlannedState : TreatmentStateBase
 {
     public override TreatmentStatus Status => TreatmentStatus.Planned;
 
-    protected override string StatusName => "Planlandı";
+    public override string Caption => "Planlandı";
 
-    public override TreatmentStatus Start() => TreatmentStatus.InProgress;
-
-    public override TreatmentStatus Cancel() => TreatmentStatus.Cancelled;
+    protected override IReadOnlyDictionary<TreatmentAction, TreatmentStatus> Transitions { get; } =
+        new Dictionary<TreatmentAction, TreatmentStatus>
+        {
+            [TreatmentAction.Start] = TreatmentStatus.InProgress,
+            [TreatmentAction.Cancel] = TreatmentStatus.Cancelled,
+        };
 }
 
 internal sealed class InProgressState : TreatmentStateBase
 {
     public override TreatmentStatus Status => TreatmentStatus.InProgress;
 
-    protected override string StatusName => "Devam ediyor";
+    public override string Caption => "Devam ediyor";
 
-    public override TreatmentStatus Suspend() => TreatmentStatus.Suspended;
+    // Only a running record takes prescriptions and session results.
+    public override bool AllowsClinicalWork => true;
 
-    public override TreatmentStatus Complete() => TreatmentStatus.Completed;
-
-    public override TreatmentStatus Cancel() => TreatmentStatus.Cancelled;
+    protected override IReadOnlyDictionary<TreatmentAction, TreatmentStatus> Transitions { get; } =
+        new Dictionary<TreatmentAction, TreatmentStatus>
+        {
+            [TreatmentAction.Suspend] = TreatmentStatus.Suspended,
+            [TreatmentAction.Complete] = TreatmentStatus.Completed,
+            [TreatmentAction.Cancel] = TreatmentStatus.Cancelled,
+        };
 }
 
 internal sealed class SuspendedState : TreatmentStateBase
 {
     public override TreatmentStatus Status => TreatmentStatus.Suspended;
 
-    protected override string StatusName => "Askıda";
+    public override string Caption => "Askıda";
 
-    public override TreatmentStatus Resume() => TreatmentStatus.InProgress;
+    // A paused plan books nothing until it is resumed.
+    public override bool AllowsScheduling => false;
 
-    public override TreatmentStatus Cancel() => TreatmentStatus.Cancelled;
+    protected override IReadOnlyDictionary<TreatmentAction, TreatmentStatus> Transitions { get; } =
+        new Dictionary<TreatmentAction, TreatmentStatus>
+        {
+            [TreatmentAction.Resume] = TreatmentStatus.InProgress,
+            [TreatmentAction.Cancel] = TreatmentStatus.Cancelled,
+        };
 }
 
 internal sealed class CompletedState : TreatmentStateBase
 {
     public override TreatmentStatus Status => TreatmentStatus.Completed;
 
-    protected override string StatusName => "Tamamlandı";
+    public override string Caption => "Tamamlandı";
+
+    public override bool IsClosed => true;
+
+    protected override IReadOnlyDictionary<TreatmentAction, TreatmentStatus> Transitions { get; } =
+        new Dictionary<TreatmentAction, TreatmentStatus>();
 }
 
 internal sealed class CancelledState : TreatmentStateBase
 {
     public override TreatmentStatus Status => TreatmentStatus.Cancelled;
 
-    protected override string StatusName => "İptal edildi";
+    public override string Caption => "İptal edildi";
+
+    public override bool IsClosed => true;
+
+    protected override IReadOnlyDictionary<TreatmentAction, TreatmentStatus> Transitions { get; } =
+        new Dictionary<TreatmentAction, TreatmentStatus>();
 }

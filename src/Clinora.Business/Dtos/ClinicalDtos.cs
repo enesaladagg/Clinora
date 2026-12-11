@@ -84,7 +84,15 @@ public sealed record TreatmentDetail(
     IReadOnlyList<SessionDto> Sessions,
     IReadOnlyList<PrescriptionDto> Prescriptions,
     MedicalProfile Profile,
-    uint Version);
+    uint Version,
+    RecordAbilities Abilities);
+
+/// <summary>What the record's lifecycle state allows now; the screen enables its buttons from this.</summary>
+public sealed record RecordAbilities(
+    bool IsClosed,
+    bool AllowsClinicalWork,
+    bool AllowsScheduling,
+    IReadOnlySet<TreatmentAction> Actions);
 
 public sealed class ClinicalDataModel
 {

@@ -1,4 +1,5 @@
 using Clinora.Entities.Clinical;
+using Clinora.Entities.Clinical.States;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Exceptions;
 using Clinora.Entities.Json;
@@ -112,8 +113,38 @@ public sealed class TreatmentLifecycleTests
         Assert.Equal(100, plan.GetProgressPercentage());
     }
 
+    [Theory]
+    [InlineData(TreatmentStatus.Planned, false, false, true, new[] { TreatmentAction.Start, TreatmentAction.Cancel })]
+    [InlineData(TreatmentStatus.InProgress, false, true, true, new[] { TreatmentAction.Suspend, TreatmentAction.Complete, TreatmentAction.Cancel })]
+    [InlineData(TreatmentStatus.Suspended, false, false, false, new[] { TreatmentAction.Resume, TreatmentAction.Cancel })]
+    [InlineData(TreatmentStatus.Completed, true, false, false, new TreatmentAction[0])]
+    [InlineData(TreatmentStatus.Cancelled, true, false, false, new TreatmentAction[0])]
+    public void Each_state_knows_what_it_allows(
+        TreatmentStatus status, bool closed, bool clinicalWork, bool scheduling, TreatmentAction[] actions)
+    {
+        var state = TreatmentStates.For(status);
+
+        Assert.Equal(closed, state.IsClosed);
+        Assert.Equal(clinicalWork, state.AllowsClinicalWork);
+        Assert.Equal(scheduling, state.AllowsScheduling);
+        Assert.Equal(actions.Order(), Enum.GetValues<TreatmentAction>().Where(state.Allows).Order());
+        Assert.False(string.IsNullOrWhiteSpace(state.Caption));
+    }
+
+    [Fact]
+    public void A_consultation_cannot_be_suspended_even_while_running()
+    {
+        var consultation = new OutpatientConsultation();
+        consultation.Start(Now);
+
+        Assert.True(consultation.State.Allows(TreatmentAction.Suspend));
+        Assert.False(consultation.CanPerform(TreatmentAction.Suspend));
+        Assert.True(new MultiSessionTherapyPlan { PlannedSessionCount = 1 }.CanPerform(TreatmentAction.Start));
+    }
+
     [Fact]
     public void Plan_with_no_completed_session_cannot_be_completed()
+
 
     {
         var plan = new MultiSessionTherapyPlan { PlannedSessionCount = 1 };

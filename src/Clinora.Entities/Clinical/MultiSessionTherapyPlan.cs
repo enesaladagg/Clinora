@@ -74,9 +74,9 @@ public sealed class MultiSessionTherapyPlan : ClinicalRecord
     {
         EnsureEditable();
 
-        if (Status == TreatmentStatus.Suspended)
+        if (!State.AllowsScheduling)
         {
-            throw new InvalidStateTransitionException("Askıdaki plana seans eklenemez.");
+            throw new InvalidStateTransitionException($"\"{State.Caption}\" durumundaki plana seans eklenemez.");
         }
 
         if (CountedSessions.Count() >= PlannedSessionCount)
@@ -167,7 +167,7 @@ public sealed class MultiSessionTherapyPlan : ClinicalRecord
 
     private void EnsureInProgress()
     {
-        if (Status != TreatmentStatus.InProgress)
+        if (!State.AllowsClinicalWork)
         {
             throw new InvalidStateTransitionException("Seans işlemi için tedavi planı devam ediyor olmalıdır.");
         }

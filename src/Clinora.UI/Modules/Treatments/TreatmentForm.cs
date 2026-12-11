@@ -179,7 +179,7 @@ public partial class TreatmentForm : BaseEditForm
     private void Show(TreatmentDetail detail)
     {
         var owner = _session.Has(Permission.EditClinical) && _session.Current?.DoctorId == detail.DoctorId;
-        _canEdit = owner && detail.Status is not (TreatmentStatus.Completed or TreatmentStatus.Cancelled);
+        _canEdit = owner && !detail.Abilities.IsClosed;
 
         Text = $"{detail.RecordType} - {detail.PatientName}";
         labelHeader.Text =
@@ -330,14 +330,17 @@ public partial class TreatmentForm : BaseEditForm
 
     private void ApplyPermissions(TreatmentDetail detail, bool owner)
     {
-        var inProgress = _canEdit && detail.Status == TreatmentStatus.InProgress;
+        // The lifecycle state decides what is possible; the screen only adds who may do it.
+        var abilities = detail.Abilities;
+        bool Can(TreatmentAction action) => _canEdit && abilities.Actions.Contains(action);
+        var inProgress = _canEdit && abilities.AllowsClinicalWork;
         btnSave.Enabled = _canEdit;
-        btnStart.Enabled = _canEdit && detail.Status == TreatmentStatus.Planned;
-        btnSuspend.Enabled = inProgress && detail.IsTherapyPlan;
-        btnResume.Enabled = _canEdit && detail.Status == TreatmentStatus.Suspended;
-        btnComplete.Enabled = inProgress;
-        btnCancelRecord.Enabled = _canEdit;
-        btnSchedule.Enabled = _canEdit && detail.Status != TreatmentStatus.Suspended;
+        btnStart.Enabled = Can(TreatmentAction.Start);
+        btnSuspend.Enabled = Can(TreatmentAction.Suspend);
+        btnResume.Enabled = Can(TreatmentAction.Resume);
+        btnComplete.Enabled = Can(TreatmentAction.Complete);
+        btnCancelRecord.Enabled = Can(TreatmentAction.Cancel);
+        btnSchedule.Enabled = _canEdit && abilities.AllowsScheduling;
         btnSessionDone.Enabled = inProgress;
         btnSessionMissed.Enabled = inProgress;
         btnSessionCancel.Enabled = _canEdit;

@@ -553,7 +553,10 @@ internal sealed class TreatmentService : ITreatmentService
             record.ExaminationFindings, record.ExaminationFindings?.Specialty ?? SpecialtyOf(record.Department?.Code),
             (record as OutpatientConsultation)?.FollowUpDate, plan?.PlannedSessionCount,
             plan?.TherapyGoal, record.GetProgressPercentage(), record.GetProcessSteps(), sessions, prescriptions,
-            profile, record.Version);
+            profile, record.Version,
+            new RecordAbilities(
+                record.IsClosed, record.State.AllowsClinicalWork, record.State.AllowsScheduling,
+                Enum.GetValues<TreatmentAction>().Where(record.CanPerform).ToHashSet()));
     }
 
     private static ExaminationSpecialty SpecialtyOf(string? departmentCode) => departmentCode switch

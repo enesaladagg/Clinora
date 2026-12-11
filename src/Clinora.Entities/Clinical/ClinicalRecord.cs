@@ -55,7 +55,14 @@ public abstract class ClinicalRecord : BaseEntity
 
     public IReadOnlyCollection<Prescription> Prescriptions => _prescriptions;
 
-    public bool IsClosed => Status is TreatmentStatus.Completed or TreatmentStatus.Cancelled;
+    /// <summary>The behaviour of the current lifecycle state.</summary>
+    public ITreatmentState State => TreatmentStates.For(Status);
+
+    public bool IsClosed => State.IsClosed;
+
+    /// <summary>Whether an operation is possible now; suspension also depends on the kind of record.</summary>
+    public bool CanPerform(TreatmentAction action)
+        => State.Allows(action) && (action != TreatmentAction.Suspend || SupportsSuspension);
 
     /// <summary>Whether this kind of record may be paused and resumed.</summary>
     public virtual bool SupportsSuspension => false;
@@ -111,7 +118,7 @@ public abstract class ClinicalRecord : BaseEntity
 
     public Prescription IssuePrescription(DateTime nowUtc, string? notes = null)
     {
-        if (Status != TreatmentStatus.InProgress)
+        if (!State.AllowsClinicalWork)
         {
             throw new InvalidStateTransitionException("Reçete yalnızca devam eden bir kayda yazılabilir.");
         }

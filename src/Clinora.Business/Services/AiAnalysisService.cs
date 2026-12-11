@@ -319,14 +319,7 @@ internal sealed class AiAnalysisService : IAIAnalysisService
             .ToList();
     }
 
-    private static string Describe(TreatmentStatus status) => status switch
-    {
-        TreatmentStatus.Planned => "Planlandı",
-        TreatmentStatus.InProgress => "Devam ediyor",
-        TreatmentStatus.Suspended => "Askıda",
-        TreatmentStatus.Completed => "Tamamlandı",
-        _ => "İptal",
-    };
+    private static string Describe(TreatmentStatus status) => Entities.Clinical.States.TreatmentStates.For(status).Caption;
 
     private static string? Progress(MultiSessionTherapyPlan? plan)
     {

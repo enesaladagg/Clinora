@@ -3,23 +3,39 @@ using Clinora.Entities.Exceptions;
 
 namespace Clinora.Entities.Clinical.States;
 
-/// <summary>Rejects every operation; concrete states override only what they allow.</summary>
+/// <summary>
+/// Rejects every operation the concrete state does not list. Concrete states only declare where
+/// each allowed operation leads and what may be done to a record while it is in them.
+/// </summary>
 internal abstract class TreatmentStateBase : ITreatmentState
 {
     public abstract TreatmentStatus Status { get; }
 
-    protected abstract string StatusName { get; }
+    public abstract string Caption { get; }
 
-    public virtual TreatmentStatus Start() => throw Reject("başlatılamaz");
+    public virtual bool IsClosed => false;
 
-    public virtual TreatmentStatus Suspend() => throw Reject("askıya alınamaz");
+    public virtual bool AllowsClinicalWork => false;
 
-    public virtual TreatmentStatus Resume() => throw Reject("devam ettirilemez");
+    public virtual bool AllowsScheduling => !IsClosed;
 
-    public virtual TreatmentStatus Complete() => throw Reject("tamamlanamaz");
+    /// <summary>The operations this state allows and the status each one leads to.</summary>
+    protected abstract IReadOnlyDictionary<TreatmentAction, TreatmentStatus> Transitions { get; }
 
-    public virtual TreatmentStatus Cancel() => throw Reject("iptal edilemez");
+    public bool Allows(TreatmentAction action) => Transitions.ContainsKey(action);
 
-    private InvalidStateTransitionException Reject(string action) =>
-        new($"\"{StatusName}\" durumundaki kayıt {action}.");
+    public TreatmentStatus Start() => Next(TreatmentAction.Start, "başlatılamaz");
+
+    public TreatmentStatus Suspend() => Next(TreatmentAction.Suspend, "askıya alınamaz");
+
+    public TreatmentStatus Resume() => Next(TreatmentAction.Resume, "devam ettirilemez");
+
+    public TreatmentStatus Complete() => Next(TreatmentAction.Complete, "tamamlanamaz");
+
+    public TreatmentStatus Cancel() => Next(TreatmentAction.Cancel, "iptal edilemez");
+
+    private TreatmentStatus Next(TreatmentAction action, string refusal)
+        => Transitions.TryGetValue(action, out var next)
+            ? next
+            : throw new InvalidStateTransitionException($"\"{Caption}\" durumundaki kayıt {refusal}.");
 }
