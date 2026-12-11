@@ -22,12 +22,23 @@ function Test-DemoPassword([string]$Value) {
     $Value.Length -ge 8 -and $Value.Length -le 100 -and $Value -match '\p{L}' -and $Value -match '\d'
 }
 
+# A PostgreSQL already installed on the machine usually holds 5432; the container then takes the next free port.
+function Get-FreePort([int]$First) {
+    for ($port = $First; $port -lt $First + 20; $port++) {
+        $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $port)
+        try { $listener.Start(); return $port } catch { } finally { $listener.Stop() }
+    }
+    throw "Boş port bulunamadı ($First-$($First + 19))."
+}
+
 if (-not (Test-Path -LiteralPath $envFile)) {
+    $postgresPort = Get-FreePort 5432
+    if ($postgresPort -ne 5432) { Write-Host "5432 portu kullanımda; veritabanı $postgresPort portunu kullanacak." }
     $lines = @(
         'POSTGRES_DB=clinora'
         'POSTGRES_USER=clinora'
         "POSTGRES_PASSWORD=$(New-RandomPassword)"
-        'POSTGRES_PORT=5432'
+        "POSTGRES_PORT=$postgresPort"
         'PGADMIN_EMAIL=admin@clinora.dev'
         "PGADMIN_PASSWORD=$(New-RandomPassword)"
         'PGADMIN_PORT=5050'
