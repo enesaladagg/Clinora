@@ -9,7 +9,9 @@ public static class UiSetup
 {
     public static void Apply()
     {
-        var culture = TurkishText.Culture;
+        // Turkish, but dates always with two digit days (09.12.2026 rather than 9.12.2026).
+        var culture = (CultureInfo)TurkishText.Culture.Clone();
+        culture.DateTimeFormat.ShortDatePattern = "dd.MM.yyyy";
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         Thread.CurrentThread.CurrentCulture = culture;
