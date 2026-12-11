@@ -17,6 +17,7 @@ internal sealed class TreatmentSessionConfiguration : BaseEntityConfiguration<Tr
         });
 
         builder.Property(s => s.StatusReason).HasMaxLength(300);
+        builder.Property(s => s.RiskAcknowledgementReason).HasMaxLength(300);
         builder.Property(s => s.ProcedureName).HasMaxLength(150).IsRequired();
 
         builder.HasIndex(s => new { s.TreatmentId, s.SequenceNo }).IsUnique().HasFilter(NotDeleted);

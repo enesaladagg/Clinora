@@ -69,7 +69,8 @@ public sealed class MultiSessionTherapyPlan : ClinicalRecord
         return steps;
     }
 
-    public TreatmentSession ScheduleSession(DateTime plannedAtUtc, string procedureName, Guid? appointmentId = null)
+    public TreatmentSession ScheduleSession(
+        DateTime plannedAtUtc, string procedureName, Guid? appointmentId = null, string? riskAcknowledgementReason = null)
     {
         EnsureEditable();
 
@@ -87,6 +88,7 @@ public sealed class MultiSessionTherapyPlan : ClinicalRecord
         {
             TreatmentId = Id,
             AppointmentId = appointmentId,
+            RiskAcknowledgementReason = riskAcknowledgementReason,
             SequenceNo = _sessions.Count == 0 ? 1 : _sessions.Max(s => s.SequenceNo) + 1,
             PlannedAt = plannedAtUtc,
             ProcedureName = procedureName,

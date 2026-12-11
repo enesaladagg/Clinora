@@ -33,6 +33,9 @@ public sealed class TreatmentSession : BaseEntity
 
     public string? Notes { get; private set; }
 
+    /// <summary>The doctor's written reason for going ahead despite a high risk. Clinical, not for the front desk.</summary>
+    public string? RiskAcknowledgementReason { get; internal set; }
+
     internal void Complete(DateTime performedAtUtc, int? painScore, string? notes)
     {
         EnsurePlanned();

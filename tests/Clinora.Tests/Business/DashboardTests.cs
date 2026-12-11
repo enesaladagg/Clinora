@@ -79,6 +79,13 @@ public sealed class DashboardTests : IClassFixture<BusinessFixture>
         await Assert.ThrowsAsync<RiskAcknowledgementRequiredException>(() => treatments.ScheduleSessionAsync(surgery, Ct));
         surgery.RiskAcknowledgementReason = "INR kontrol edildi";
         await treatments.ScheduleSessionAsync(surgery, Ct);
+
+        // The reason is clinical: it is kept on the session, not on the appointment the front desk sees.
+        var planned = (await treatments.GetAsync(surgery.TreatmentId, Ct)).Sessions.Single();
+        Assert.Equal("INR kontrol edildi", planned.RiskAcknowledgementReason);
+        var booked = (await _app.Get<IAppointmentService>().GetCalendarAsync(
+            surgery.StartAt, surgery.StartAt.AddMinutes(1), cancellationToken: Ct)).Single(a => a.StartAt == surgery.StartAt && a.Type == Clinora.Entities.Enums.AppointmentType.TherapySession);
+        Assert.Equal("Diş çekimi", booked.Reason);
     }
 
     [Fact]

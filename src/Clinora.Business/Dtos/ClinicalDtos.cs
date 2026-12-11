@@ -33,7 +33,7 @@ public sealed record TimeSlot(DateTime StartAt, DateTime EndAt);
 
 public sealed record SessionDto(
     Guid Id, int SequenceNo, SessionStatus Status, DateTime PlannedAt, DateTime? PerformedAt,
-    string ProcedureName, int? PainScore, string? Notes);
+    string ProcedureName, int? PainScore, string? Notes, string? RiskAcknowledgementReason);
 
 public sealed record PrescriptionItemDto(
     Guid MedicationId, string MedicationName, string Dose, string Frequency, int DurationDays, string? Instructions);

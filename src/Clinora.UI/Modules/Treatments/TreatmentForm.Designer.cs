@@ -87,6 +87,7 @@ partial class TreatmentForm
         this.colSessionsStatus = new DevExpress.XtraGrid.Columns.GridColumn();
         this.colSessionsPainScore = new DevExpress.XtraGrid.Columns.GridColumn();
         this.colSessionsNotes = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colSessionsRisk = new DevExpress.XtraGrid.Columns.GridColumn();
         this.itemGridSessions = new DevExpress.XtraLayout.LayoutControlItem();
         this.chartPain = new DevExpress.XtraCharts.ChartControl();
         this.itemChartPain = new DevExpress.XtraLayout.LayoutControlItem();
@@ -455,7 +456,13 @@ partial class TreatmentForm
         this.colSessionsNotes.Visible = true;
         this.colSessionsNotes.VisibleIndex = 5;
         this.colSessionsNotes.Width = 260;
-        this.viewSessions.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { this.colSessionsSequenceNo, this.colSessionsPlannedAt, this.colSessionsProcedureName, this.colSessionsStatus, this.colSessionsPainScore, this.colSessionsNotes });
+        this.colSessionsRisk.Caption = "Risk gerekçesi";
+        this.colSessionsRisk.FieldName = "RiskAcknowledgementReason";
+        this.colSessionsRisk.Name = "colSessionsRisk";
+        this.colSessionsRisk.Visible = true;
+        this.colSessionsRisk.VisibleIndex = 6;
+        this.colSessionsRisk.Width = 200;
+        this.viewSessions.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { this.colSessionsSequenceNo, this.colSessionsPlannedAt, this.colSessionsProcedureName, this.colSessionsStatus, this.colSessionsPainScore, this.colSessionsNotes, this.colSessionsRisk });
         this.pageSessionsLayout.Controls.Add(this.gridSessions);
         this.chartPain.Name = "chartPain";
         this.pageSessionsLayout.Controls.Add(this.chartPain);
@@ -1283,6 +1290,7 @@ partial class TreatmentForm
     private DevExpress.XtraGrid.Columns.GridColumn colSessionsStatus;
     private DevExpress.XtraGrid.Columns.GridColumn colSessionsPainScore;
     private DevExpress.XtraGrid.Columns.GridColumn colSessionsNotes;
+    private DevExpress.XtraGrid.Columns.GridColumn colSessionsRisk;
     private DevExpress.XtraLayout.LayoutControlItem itemGridSessions;
     private DevExpress.XtraCharts.ChartControl chartPain;
     private DevExpress.XtraLayout.LayoutControlItem itemChartPain;

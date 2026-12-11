@@ -381,7 +381,7 @@ internal sealed class TreatmentService : ITreatmentService
                     $"Bu işlem hastaya uygulanamaz: {risk.Findings[0].ConflictsWith}. {risk.Findings[0].Explanation}");
             }
 
-            var note = model.ProcedureName.Trim();
+            string? reason = null;
             if (risk.RequiresAcknowledgement)
             {
                 if (string.IsNullOrWhiteSpace(model.RiskAcknowledgementReason))
@@ -389,13 +389,16 @@ internal sealed class TreatmentService : ITreatmentService
                     throw new RiskAcknowledgementRequiredException(risk);
                 }
 
-                note = $"{note} - risk onayı: {model.RiskAcknowledgementReason.Trim()}";
-                note = note[..Math.Min(note.Length, 300)];
+                reason = model.RiskAcknowledgementReason.Trim();
+                reason = reason[..Math.Min(reason.Length, 300)];
             }
 
+            // The appointment is seen by the front desk, so it carries only the procedure name;
+            // the clinical reason stays with the session.
             var appointment = new Appointment(
-                plan.PatientId, plan.DoctorId, model.StartAt, endAt, AppointmentType.TherapySession, note);
-            var session = plan.ScheduleSession(model.StartAt, model.ProcedureName.Trim(), appointment.Id);
+                plan.PatientId, plan.DoctorId, model.StartAt, endAt, AppointmentType.TherapySession,
+                model.ProcedureName.Trim());
+            var session = plan.ScheduleSession(model.StartAt, model.ProcedureName.Trim(), appointment.Id, reason);
             work.Appointments.Add(appointment);
             sessionId = session.Id;
         }, cancellationToken);
@@ -506,7 +509,8 @@ internal sealed class TreatmentService : ITreatmentService
         var sessions = plan?.Sessions
             .OrderBy(s => s.SequenceNo)
             .Select(s => new SessionDto(
-                s.Id, s.SequenceNo, s.Status, s.PlannedAt, s.PerformedAt, s.ProcedureName, s.PainScore, s.Notes))
+                s.Id, s.SequenceNo, s.Status, s.PlannedAt, s.PerformedAt, s.ProcedureName, s.PainScore, s.Notes,
+                s.RiskAcknowledgementReason))
             .ToList() ?? [];
 
         var prescriptions = record.Prescriptions

@@ -758,6 +758,11 @@ namespace Clinora.DataAccess.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("procedure_name");
 
+                    b.Property<string>("RiskAcknowledgementReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("risk_acknowledgement_reason");
+
                     b.Property<int>("SequenceNo")
                         .HasColumnType("integer")
                         .HasColumnName("sequence_no");
