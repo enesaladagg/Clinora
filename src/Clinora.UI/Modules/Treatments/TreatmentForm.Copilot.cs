@@ -156,8 +156,16 @@ public partial class TreatmentForm
         // A note the engine did not understand must never replace what the doctor typed.
         Present(response, text.ToString(), !result.IsAssessed ? null : () =>
         {
-            txtComplaint.Text = result.ChiefComplaint;
-            var summary = text.ToString().TrimEnd();
+            // What the doctor already wrote is replaced only when the doctor agrees.
+            var complaint = txtComplaint.Text.Trim();
+            if (complaint.Length == 0
+                || (complaint != result.ChiefComplaint && GridHelpers.Confirm(
+                    this, $"Şikâyet alanındaki \"{complaint}\" metni \"{result.ChiefComplaint}\" ile değiştirilsin mi?")))
+            {
+                txtComplaint.Text = result.ChiefComplaint;
+            }
+
+            var summary = SourceLine(response) + Environment.NewLine + text.ToString().TrimEnd();
             memoNotes.Text = string.IsNullOrWhiteSpace(memoNotes.Text)
                 ? summary
                 : memoNotes.Text + Environment.NewLine + Environment.NewLine + summary;
@@ -210,9 +218,14 @@ public partial class TreatmentForm
 
     private Task PostCareAsync() => RunAiAsync(async token =>
     {
-        // The instructions are built from the saved diagnosis and prescriptions.
-        await SaveClinicalAsync(token);
-        await RefreshAsync(token);
+        // The instructions are built from the saved diagnosis and prescriptions; saving is the doctor's call.
+        if (_canEdit && HasUnsavedChanges && GridHelpers.Confirm(
+                this,
+                "Bakım talimatı kayıtlı tanı ve reçeteden hazırlanır. Ekrandaki değişiklikler önce kaydedilsin mi?"))
+        {
+            await SaveClinicalAsync(token);
+            await RefreshAsync(token);
+        }
 
         var response = await _ai.GeneratePostCareAsync(_treatmentId, token);
         var result = response.Result;
@@ -236,10 +249,15 @@ public partial class TreatmentForm
 
         Present(response, text.ToString(), () =>
         {
-            richEpicrisis.Document.AppendText(Environment.NewLine + Environment.NewLine + text);
+            richEpicrisis.Document.AppendText(
+                Environment.NewLine + Environment.NewLine + SourceLine(response) + Environment.NewLine + text);
             MarkChanged();
         });
     });
+
+    /// <summary>Marks text that came from the assistant, so the record shows where it came from.</summary>
+    private static string SourceLine<T>(AiResponse<T> response)
+        => $"[Yapay zeka önerisi · {response.ProviderUsed} · {ClinicTime.ToLocal(DateTime.UtcNow):dd.MM.yyyy HH:mm} · hekim tarafından aktarıldı]";
 
     /// <param name="apply">Writes the suggestion into the record; null when there is only something to read.</param>
     private void Present<T>(AiResponse<T> response, string text, Action? apply)
