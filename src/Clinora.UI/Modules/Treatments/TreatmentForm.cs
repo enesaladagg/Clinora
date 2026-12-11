@@ -98,11 +98,18 @@ public partial class TreatmentForm : BaseEditForm
         // The step circles are a reminder of where the record stands, not the main content.
         stepProgress.ItemOptions.Indicator.Width = LogicalToDeviceUnits(18);
 
+        // Coloured only while it can be clicked: a forced colour would hide the disabled look.
         static void Tint(SimpleButton button, Color color)
         {
-            button.Appearance.ForeColor = color;
-            button.Appearance.FontStyleDelta = FontStyle.Bold;
-            button.Appearance.Options.UseForeColor = true;
+            void Apply()
+            {
+                button.Appearance.ForeColor = button.Enabled ? color : Color.Empty;
+                button.Appearance.FontStyleDelta = button.Enabled ? FontStyle.Bold : FontStyle.Regular;
+                button.Appearance.Options.UseForeColor = button.Enabled;
+            }
+
+            button.EnabledChanged += (_, _) => Apply();
+            Apply();
         }
     }
 
