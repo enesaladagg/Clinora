@@ -63,6 +63,17 @@ public partial class TreatmentForm
             memoAiNote.Text = memoNotes.Text;
         }
 
+        // The drugs already prescribed on this record are what the doctor wants checked first.
+        var items = checkedDrugs.Properties.Items.Cast<CheckedListBoxItem>().ToList();
+        if (_detail is not null && items.All(i => i.CheckState != CheckState.Checked))
+        {
+            var prescribed = _detail.Prescriptions.SelectMany(p => p.Items).Select(i => i.MedicationId).ToHashSet();
+            foreach (var item in items.Where(i => prescribed.Contains((Guid)i.Value)))
+            {
+                item.CheckState = CheckState.Checked;
+            }
+        }
+
         flyoutPanel.ShowPopup();
     }
 
