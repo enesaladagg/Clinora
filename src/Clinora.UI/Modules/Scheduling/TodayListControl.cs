@@ -45,7 +45,21 @@ public partial class TodayListControl : BaseModuleControl
         gridView.DoubleClick += (_, _) => OpenRecord();
         gridView.FocusedRowObjectChanged += (_, _) => UpdateButtons();
         UpdateButtons();
+
+        // Front desk and doctor work on the same list from different computers: it refreshes itself
+        // while it is on screen, so an arrival shows up without pressing Refresh.
+        _refresh.Tick += (_, _) =>
+        {
+            if (Visible && !IsBusy)
+            {
+                Reload();
+            }
+        };
+        _refresh.Start();
+        Disposed += (_, _) => _refresh.Dispose();
     }
+
+    private readonly System.Windows.Forms.Timer _refresh = new() { Interval = 60_000 };
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
@@ -60,7 +74,14 @@ public partial class TodayListControl : BaseModuleControl
             .OrderBy(a => a.StartAt)
             .Select(a => new TodayRow(a))
             .ToList();
+        // The selected appointment stays selected across refreshes.
+        var selected = SelectedAppointment?.Id;
         gridControl.DataSource = rows;
+        var again = rows.FindIndex(r => r.Appointment.Id == selected);
+        if (again >= 0)
+        {
+            gridView.FocusedRowHandle = gridView.GetRowHandle(again);
+        }
 
         var waiting = rows.Count(r => r.Appointment.Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed);
         var present = rows.Count(r => r.Appointment.Status == AppointmentStatus.CheckedIn);
