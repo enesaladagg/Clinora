@@ -76,6 +76,14 @@ public sealed class RulesTests
             Patient(pacemaker: true), [], ["TENS ve sıcak uygulama"]));
         Assert.Equal(RiskSeverity.Critical, procedure.OverallSeverity);
 
+        // Keywords start words: "TENS" is not found inside "hipertansiyon", an X-ray is no surgery.
+        Assert.Null(RiskRuleEngine.Evaluate(new RiskCheckRequest(
+            Patient(pacemaker: true), [], ["Hipertensiyon eğitimi"])).OverallSeverity);
+        Assert.Null(RiskRuleEngine.Evaluate(new RiskCheckRequest(
+            Patient(current: DrugClass.Anticoagulant), [], ["Röntgen çekimi"])).OverallSeverity);
+        Assert.Equal(RiskSeverity.High, RiskRuleEngine.Evaluate(new RiskCheckRequest(
+            Patient(current: DrugClass.Anticoagulant), [], ["Diş çekimi"])).OverallSeverity);
+
         var duplicate = RiskRuleEngine.Evaluate(new RiskCheckRequest(
             Patient(),
             [Drug("Amoksisilin", DrugClass.Penicillin), Drug("Amoksisilin + Klavulanik asit", DrugClass.Penicillin)],

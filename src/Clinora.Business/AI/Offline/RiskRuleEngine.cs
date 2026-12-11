@@ -143,7 +143,7 @@ internal static class RiskRuleEngine
         {
             var words = TurkishText.NormalizeForSearch(procedure);
             foreach (var rule in rules.ProcedureRules.Where(r =>
-                         r.Keywords.Any(k => words.Contains(k, StringComparison.Ordinal))))
+                         r.Keywords.Any(k => StartsWord(words, k))))
             {
                 if (rule.RequiresPacemaker == true && request.Patient.HasPacemaker)
                 {
@@ -160,6 +160,25 @@ internal static class RiskRuleEngine
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// The keyword must begin a word ("ÇEKİMİ" matches "ÇEKİM"), so that it is not found inside
+    /// another word ("HİPERTENSİYON" must not match "TENS").
+    /// </summary>
+    private static bool StartsWord(string text, string keyword)
+    {
+        for (var index = text.IndexOf(keyword, StringComparison.Ordinal);
+             index >= 0;
+             index = text.IndexOf(keyword, index + 1, StringComparison.Ordinal))
+        {
+            if (index == 0 || !char.IsLetterOrDigit(text[index - 1]))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool Matches(ProposedDrug drug, DrugClass? drugClass, string? ingredient)

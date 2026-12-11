@@ -28,6 +28,6 @@
   ],
   "procedureRules": [
     { "keywords": [ "TENS", "ELEKTROTERAPİ", "ELEKTRİK STİMÜLASYON" ], "requiresPacemaker": true, "severity": "Critical", "explanation": "Elektriksel akım kalp pilinin çalışmasını bozabilir.", "recommendation": "Elektroterapi uygulamayın." },
-    { "keywords": [ "ÇEKİM", "İMPLANT" ], "requiresDrugClass": "Anticoagulant", "severity": "High", "explanation": "Antikoagülan kullanan hastada cerrahi işlem kanama riski taşır.", "recommendation": "INR kontrolü yapın ve hekimiyle koordine edin." }
+    { "keywords": [ "DİŞ ÇEKİM", "DİŞ ÇEKİLMESİ", "İMPLANT", "CERRAHİ", "AMELİYAT", "KÜRETAJ" ], "requiresDrugClass": "Anticoagulant", "severity": "High", "explanation": "Antikoagülan kullanan hastada cerrahi işlem kanama riski taşır.", "recommendation": "INR kontrolü yapın ve hekimiyle koordine edin." }
   ]
 }
