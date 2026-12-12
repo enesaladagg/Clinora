@@ -35,9 +35,22 @@ echo Veritabanı hazırlanıyor...
 docker compose up -d --wait postgres
 if errorlevel 1 goto hata
 
-echo Clinora açılıyor...
-dotnet run --project src\Clinora.UI
+rem Uygulama zaten açıksa ikinci kopyayı başlatmaz (derleme de açık dosyayı değiştiremez).
+tasklist /fi "imagename eq Clinora.UI.exe" | find /i "Clinora.UI.exe" >nul
+if not errorlevel 1 goto zaten_acik
+
+echo Clinora hazırlanıyor...
+dotnet build src\Clinora.UI -v q -nologo
 if errorlevel 1 goto hata
+
+rem Uygulama kendi penceresinde açılır; bu pencere kapanır ve terminale bağlı kalmaz.
+echo Clinora açılıyor...
+start "" "%~dp0src\Clinora.UI\bin\Debug\net10.0-windows\Clinora.UI.exe"
+exit /b 0
+
+:zaten_acik
+echo Clinora zaten açık.
+ping -n 3 127.0.0.1 >nul
 exit /b 0
 
 :hata
