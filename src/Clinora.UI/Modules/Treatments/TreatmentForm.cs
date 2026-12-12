@@ -182,9 +182,11 @@ public partial class TreatmentForm : BaseEditForm
         _canEdit = owner && !detail.Abilities.IsClosed;
 
         Text = $"{detail.RecordType} - {detail.PatientName}";
-        labelHeader.Text =
-            $"{detail.PatientName}   |   {detail.DoctorName}   |   Durum: {Captions.Of(detail.Status)}" +
-            $"   |   İlerleme: %{detail.Progress}" + (detail.StatusReason is null ? string.Empty : $"   |   {detail.StatusReason}");
+        // The patient comes first; the rest of the line is context.
+        labelHeader.AllowHtmlString = true;
+        var context = $"{detail.DoctorName}  ·  {detail.RecordType}  ·  Durum: <b>{Captions.Of(detail.Status)}</b>  ·  İlerleme: %{detail.Progress}"
+            + (detail.StatusReason is null ? string.Empty : $"  ·  {detail.StatusReason.Replace("<", "&lt;")}");
+        labelHeader.Text = $"<size=+3><b>{detail.PatientName.Replace("<", "&lt;")}</b></size>     <color={Theme.Hex(Theme.Muted)}>{context}</color>";
 
         ShowProfile(detail.Profile);
         ShowSteps(detail);
