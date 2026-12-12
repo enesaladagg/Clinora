@@ -22,11 +22,21 @@ public partial class TreatmentForm
     private const string TransferCaption = "Sonucu Kayda Aktar";
     private const string ReviewCaption = "Okudum, Onayla";
     private const int PreviewRow = 2;
+    private const string SummaryCaption = "AI Özeti Al";
+    private const string LiveCaption = "Öneriyi Aç";
+    // Live suggestions start once the doctor pauses; short fragments are not worth a request.
+    private const int LiveDelayMs = 3000;
+    private const int LiveMinLength = 30;
+    private readonly System.Windows.Forms.Timer _liveTimer = new() { Interval = LiveDelayMs };
+    private CancellationTokenSource? _background;
+    private AiResponse<AnamnesisResult>? _liveResponse;
+    private string _liveText = string.Empty;
+    private string _ruleSummary = string.Empty;
 
     private void InitializeCopilot()
     {
         btnCopilot.Click += (_, _) => ShowCopilot();
-        btnPreviewAi.Click += (_, _) => RunFromScreen(SummarizeAsync);
+        btnPreviewAi.Click += (_, _) => OpenPreview();
         btnAiNote.Click += (_, _) => AnalyzeNote();
         btnAiEpicrisis.Click += (_, _) => RunFromScreen(PostCareAsync);
         btnAiClose.Click += (_, _) => flyoutPanel.HidePopup();
@@ -38,6 +48,105 @@ public partial class TreatmentForm
         btnAiApply.Click += (_, _) => _ = ApplyAsync();
         memoAiResult.Properties.ReadOnly = true;
         SetBusy(false);
+
+        // While the doctor writes, a model reads the complaint and notes and offers a structured view.
+        _liveTimer.Tick += (_, _) =>
+        {
+            _liveTimer.Stop();
+            _ = RunLiveAsync();
+        };
+        txtComplaint.EditValueChanged += (_, _) => ScheduleLive();
+        memoNotes.EditValueChanged += (_, _) => ScheduleLive();
+    }
+
+    /// <summary>True when a real model, not the rule engine, would answer.</summary>
+    private bool RemoteAi => _ai.PreferredProvider != AiProviderKind.Offline;
+
+    private bool AutoAiAllowed => RemoteAi && _canEdit && btnCopilot.Enabled && !IsDisposed;
+
+    private string LiveText => $"{txtComplaint.Text.Trim()}\n{memoNotes.Text.Trim()}".Trim();
+
+    private void ScheduleLive()
+    {
+        if (_showing || !AutoAiAllowed)
+        {
+            return;
+        }
+
+        _liveTimer.Stop();
+        _liveTimer.Start();
+    }
+
+    private async Task RunLiveAsync()
+    {
+        var text = LiveText;
+        if (!AutoAiAllowed || text.Length < LiveMinLength || text == _liveText)
+        {
+            return;
+        }
+
+        // A request the doctor started, or one still running, goes first; try again after the next pause.
+        if (_aiRequest is not null || _background is not null)
+        {
+            _liveTimer.Start();
+            return;
+        }
+
+        _liveText = text;
+        await RunBackgroundAsync(async token =>
+        {
+            ShowStrip("Canlı öneri hazırlanıyor…", _ruleSummary);
+            var response = await _ai.ParseClinicalNoteAsync(_treatmentId, text, token);
+            var result = response.Result;
+            if (!result.IsAssessed)
+            {
+                ShowStrip(PreviewTitle, _ruleSummary);
+                return;
+            }
+
+            _liveResponse = response;
+            var tests = string.Join(", ", result.RecommendedTests.Take(3).Select(t => t.Name));
+            ShowStrip(
+                $"Canlı öneri · {response.ProviderUsed}",
+                $"{result.PreliminaryAssessment}" + (tests.Length == 0 ? string.Empty : $"  ·  Tetkik: {tests}"));
+            btnPreviewAi.Text = LiveCaption;
+        });
+    }
+
+    /// <summary>Work the doctor did not ask for: it never shows an error box and stops with the form.</summary>
+    private async Task RunBackgroundAsync(Func<CancellationToken, Task> work)
+    {
+        using var background = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        _background = background;
+        try
+        {
+            await work(background.Token);
+        }
+        // Any failure only means no suggestion this time; the doctor can still ask from the panel.
+        catch (Exception)
+        {
+            if (!IsDisposed)
+            {
+                ShowStrip(PreviewTitle, _ruleSummary);
+            }
+        }
+        finally
+        {
+            _background = null;
+        }
+    }
+
+    private void OpenPreview()
+    {
+        if (_liveResponse is { } live)
+        {
+            ShowCopilot();
+            memoAiNote.Text = _liveText;
+            PresentParse(live);
+            return;
+        }
+
+        RunFromScreen(SummarizeAsync);
     }
 
     private async Task LoadCopilotAsync(CancellationToken cancellationToken)
@@ -111,15 +220,49 @@ public partial class TreatmentForm
         }
 
         var preview = await _ai.PreviewPatientAsync(_treatmentId, cancellationToken);
-        var title = preview.CreatedAt is { } created
-            ? $"AI özeti · {ClinicTime.ToLocal(created):dd.MM.yyyy} · {Captions.Of(preview.Provider!.Value)}"
-            : "AI ön bakış · bu bilgisayarda hazırlandı";
-        var body = string.Join("  ·  ", preview.Summary.FollowUps.Take(2).Prepend(preview.Summary.Overview));
-        labelPreview.Text = $"{title}: {body}";
+        // The title says honestly where the text came from: a model, or rules on this computer.
+        PreviewTitle = preview switch
+        {
+            { Provider: null } => "Kural tabanlı ön bakış (yapay zekâ değil)",
+            { Provider: AiProviderKind.Offline, CreatedAt: { } at } => $"Kural tabanlı özet · {ClinicTime.ToLocal(at):dd.MM.yyyy HH:mm}",
+            { CreatedAt: { } at } => $"AI özeti · {Captions.Of(preview.Provider!.Value)} · {ClinicTime.ToLocal(at):dd.MM.yyyy HH:mm}",
+            _ => "Ön bakış",
+        };
+        _ruleSummary = string.Join("  ·  ", preview.Summary.FollowUps.Take(2).Prepend(preview.Summary.Overview));
+        ShowStrip(PreviewTitle, _ruleSummary);
         labelPreview.ToolTip = string.Join(
             Environment.NewLine,
             preview.Summary.Highlights.Concat(preview.Summary.FollowUps).Select(line => $"- {line}")
                 .Prepend(preview.Summary.Overview));
+
+        // A visit without a model summary gets one in the background, so the doctor does not have to ask.
+        if (preview.Provider is null or AiProviderKind.Offline && AutoAiAllowed && _background is null)
+        {
+            _ = RunBackgroundAsync(async token =>
+            {
+                ShowStrip("AI özeti hazırlanıyor…", _ruleSummary);
+                var response = await _ai.SummarizePatientAsync(_treatmentId, token);
+                if (!response.IsOfflineFallback && !IsDisposed)
+                {
+                    _background = null;
+                    await LoadPreviewAsync(token);
+                }
+                else if (!IsDisposed)
+                {
+                    ShowStrip(PreviewTitle, _ruleSummary);
+                }
+            });
+        }
+    }
+
+    private string PreviewTitle { get; set; } = "Ön bakış";
+
+    private void ShowStrip(string title, string body)
+    {
+        if (!IsDisposed)
+        {
+            labelPreview.Text = $"{title}: {body}";
+        }
     }
 
     private Task SummarizeAsync() => RunAiAsync(async token =>
@@ -151,8 +294,10 @@ public partial class TreatmentForm
     });
 
     private Task ParseAsync() => RunAiAsync(async token =>
+        PresentParse(await _ai.ParseClinicalNoteAsync(_treatmentId, memoAiNote.Text, token)));
+
+    private void PresentParse(AiResponse<AnamnesisResult> response)
     {
-        var response = await _ai.ParseClinicalNoteAsync(_treatmentId, memoAiNote.Text, token);
         var result = response.Result;
         var text = new StringBuilder()
             .AppendLine($"Şikâyet: {result.ChiefComplaint}")
@@ -180,8 +325,12 @@ public partial class TreatmentForm
             memoNotes.Text = string.IsNullOrWhiteSpace(memoNotes.Text)
                 ? summary
                 : memoNotes.Text + Environment.NewLine + Environment.NewLine + summary;
+            // What the doctor just applied is not sent back for another suggestion.
+            _liveText = LiveText;
+            _liveResponse = null;
+            btnPreviewAi.Text = SummaryCaption;
         });
-    });
+    }
 
     private Task AssessAsync() => RunAiAsync(async token =>
     {
@@ -274,9 +423,12 @@ public partial class TreatmentForm
     private void Present<T>(AiResponse<T> response, string text, Action? apply)
     {
         labelProvider.Text = response.IsOfflineFallback
-            ? "Çevrimdışı Demo Motoru Aktif"
+            ? "Çevrimdışı Demo Motoru Aktif · yapay zekâya ulaşılamadı, kurallar yanıtladı"
             : $"Yanıtlayan: {response.ProviderUsed} ({response.LatencyMs} ms)";
-        memoAiResult.Text = text;
+        // Why an engine was skipped is part of the answer: the doctor sees what really replied.
+        memoAiResult.Text = response.FallbackTrail.Count == 0
+            ? text
+            : text.TrimEnd() + Environment.NewLine + Environment.NewLine + "Yedeğe geçiş: " + string.Join(" → ", response.FallbackTrail);
         // The button says what it will really do: a closed record cannot be written to.
         _applySuggestion = _canEdit ? apply : null;
         _suggestionReport = response.ReportId;
@@ -362,6 +514,9 @@ public partial class TreatmentForm
         }
 
         _aiRequest?.Cancel();
+        _background?.Cancel();
+        _liveTimer.Stop();
+        _liveTimer.Dispose();
         flyoutPanel.HidePopup();
         base.OnFormClosing(e);
     }
