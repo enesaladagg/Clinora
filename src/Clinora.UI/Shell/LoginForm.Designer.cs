@@ -20,7 +20,7 @@ partial class LoginForm
         this.layoutControl = new DevExpress.XtraLayout.LayoutControl();
         this.labelTitle = new DevExpress.XtraEditors.LabelControl();
         this.txtUsername = new DevExpress.XtraEditors.TextEdit();
-        this.txtPassword = new DevExpress.XtraEditors.TextEdit();
+        this.txtPassword = new DevExpress.XtraEditors.ButtonEdit();
         this.labelError = new DevExpress.XtraEditors.LabelControl();
         this.btnSignIn = new DevExpress.XtraEditors.SimpleButton();
         this.btnExit = new DevExpress.XtraEditors.SimpleButton();
@@ -92,7 +92,7 @@ partial class LoginForm
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Clear();
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 50D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 50D });
-        this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 68D });
+        this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 84D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 32D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 32D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 100D });
@@ -130,14 +130,14 @@ partial class LoginForm
         this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
         this.CancelButton = this.btnExit;
-        this.ClientSize = new System.Drawing.Size(380, 276);
+        this.ClientSize = new System.Drawing.Size(400, 284);
         this.Controls.Add(this.layoutControl);
         this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
         this.MaximizeBox = false;
         this.MinimizeBox = false;
         this.Name = "LoginForm";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-        this.Text = "Clinora";
+        this.Text = "Clinora · Giriş";
         ((System.ComponentModel.ISupportInitialize)(this.layoutControl)).EndInit();
         this.layoutControl.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)(this.txtUsername.Properties)).EndInit();
@@ -156,7 +156,7 @@ partial class LoginForm
     private DevExpress.XtraLayout.LayoutControl layoutControl;
     private DevExpress.XtraEditors.LabelControl labelTitle;
     private DevExpress.XtraEditors.TextEdit txtUsername;
-    private DevExpress.XtraEditors.TextEdit txtPassword;
+    private DevExpress.XtraEditors.ButtonEdit txtPassword;
     private DevExpress.XtraEditors.LabelControl labelError;
     private DevExpress.XtraEditors.SimpleButton btnSignIn;
     private DevExpress.XtraEditors.SimpleButton btnExit;
