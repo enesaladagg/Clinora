@@ -695,7 +695,7 @@ Bu ✅'ler **tasarım** kontrolüdür; derleme ve çalışma doğrulaması ilgil
 | `OperationResult<T>` | Kullanılmadı; servisler `DomainException` / `ValidationException` fırlatır | `GlobalExceptionHandler` tablosuyla aynı yol |
 | Silme kuralı | Randevusu veya tıbbi kaydı olan hasta/hekim hiç silinemez | Tıbbi kayıt korunur; geçmiş listelerden kaybolmaz |
 | Tıbbi profil | Resepsiyon alerji, hastalık, ilaç ve kalp pili bilgisini göremez ve değiştiremez | Risk kontrolünün girdisi korunur |
-| AI timeout | Her iki provider için 15 sn | `CLAUDE.md` kuralı |
+| AI timeout | Gemini 30 sn, Groq 15 sn | Gemini düşünerek yanıtladığı için 13-26 sn sürüyor; 15 sn sınırında hemen her istek Groq'a düşüyordu (13.12.2026 kararı) |
 | `ClinicalAiAnalysisDto` | `AnalyzeAsync` üç sonucu birleştirir; `RiskLevel` boş olabilir | Boş değer "bilinen risk yok" demek; "Low" yanıltıcı olurdu |
 | Gemini `temperature` | Gönderilmiyor | Interactions API şemasında doğrulanamadı |
 | Risk girdisi | Süresi devam eden reçeteler "kullandığı ilaç" sayılır | Aynı etken maddenin ikinci kez yazılması yakalanır |
