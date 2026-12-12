@@ -10,7 +10,7 @@ using DevExpress.XtraLayout.Utils;
 namespace Clinora.UI.Modules.Patients;
 
 /// <summary>Patient search with appointments and treatments as detail rows.</summary>
-public partial class PatientListControl : BaseModuleControl
+public partial class PatientListControl : BaseModuleControl, ICreatesRecords
 {
     private const string AppointmentsRelation = "Randevular";
     private const string TreatmentsRelation = "Tedaviler";
@@ -54,7 +54,7 @@ public partial class PatientListControl : BaseModuleControl
         // A past record opens from the patient's own history; the detail views are templates of every row's clone.
         viewTreatments.DoubleClick += OnTreatmentDoubleClick;
 
-        btnNew.Click += (_, _) => Edit(null);
+        btnNew.Click += (_, _) => CreateNew();
         btnEdit.Click += (_, _) => EditFocused();
         btnDelete.Click += OnDelete;
         btnRefresh.Click += (_, _) => Reload();
@@ -101,6 +101,8 @@ public partial class PatientListControl : BaseModuleControl
             Edit(patient.Id);
         }
     }
+
+    public void CreateNew() => Edit(null);
 
     private void Edit(Guid? id)
     {

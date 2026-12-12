@@ -15,7 +15,7 @@ using AppointmentType = Clinora.Entities.Enums.AppointmentType;
 namespace Clinora.UI.Modules.Scheduling;
 
 /// <summary>Calendar of all appointments. Every change goes through the conflict checks.</summary>
-public partial class SchedulerModule : BaseModuleControl
+public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
 {
     private const string IdField = "ClinicId";
 
@@ -45,7 +45,7 @@ public partial class SchedulerModule : BaseModuleControl
         Attach(presenter);
         ConfigureScheduler();
 
-        btnNew.Click += (_, _) => OpenEditor(new AppointmentDraft(null, CurrentDoctor(), null));
+        btnNew.Click += (_, _) => CreateNew();
         btnDay.Click += (_, _) => SwitchView(SchedulerViewType.Day);
         btnWeek.Click += (_, _) => SwitchView(SchedulerViewType.WorkWeek);
         btnMonth.Click += (_, _) => SwitchView(SchedulerViewType.Month);
@@ -180,6 +180,8 @@ public partial class SchedulerModule : BaseModuleControl
             : new AppointmentDraft(
                 null, e.Appointment.ResourceId as Guid? ?? CurrentDoctor(), e.Appointment.Start));
     }
+
+    public void CreateNew() => OpenEditor(new AppointmentDraft(null, CurrentDoctor(), null));
 
     private void OpenEditor(AppointmentDraft draft)
     {

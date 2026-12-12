@@ -42,13 +42,20 @@ public partial class MainForm : RibbonForm
         InitializeComponent();
         IconOptions.Icon = Branding.AppIcon;
         btnCloseAll.ImageOptions.SvgImage = Icons.Get("tabs");
-        btnSettings.ImageOptions.SvgImage = Icons.Get("settings");
+        btnAccount.ImageOptions.SvgImage = Icons.Get("settings");
         btnSignOut.ImageOptions.SvgImage = Icons.Get("logout");
+        btnNewPatient.ImageOptions.SvgImage = Icons.Get("patients");
+        btnNewAppointment.ImageOptions.SvgImage = Icons.Get("calendar");
+        menuUser.ImageOptions.SvgImage = Icons.Get("user", "#FFFFFF");
+        menuUser.ItemAppearance.Normal.ForeColor = Color.White;
         BuildNavigation();
+        BuildQuickActions();
         ShowStatus();
 
         btnSignOut.ItemClick += OnSignOut;
-        btnSettings.ItemClick += (_, _) => OpenModule("settings");
+        btnAccount.ItemClick += (_, _) => OpenModule("settings");
+        btnNewPatient.ItemClick += (_, _) => CreateIn("patients");
+        btnNewAppointment.ItemClick += (_, _) => CreateIn("calendar");
         btnCloseAll.ItemClick += (_, _) => tabbedView.Controller.CloseAll();
         tabbedView.DocumentClosed += (_, e) => Forget(e.Document);
         tabbedView.DocumentActivated += (_, e) => (e.Document.Control as BaseModuleControl)?.RefreshIfStale();
@@ -131,12 +138,33 @@ public partial class MainForm : RibbonForm
         accordion.EndUpdate();
     }
 
+    private void BuildQuickActions()
+    {
+        btnNewPatient.Visibility = VisibleIf(_session.Has(Permission.EditPatients));
+        btnNewAppointment.Visibility = VisibleIf(_session.Has(Permission.ManageAppointments));
+        groupQuick.Visible = _session.Has(Permission.EditPatients) || _session.Has(Permission.ManageAppointments);
+    }
+
+    private static BarItemVisibility VisibleIf(bool visible)
+        => visible ? BarItemVisibility.Always : BarItemVisibility.Never;
+
+    /// <summary>Opens the module and then its new-record dialog, once the tab has been drawn.</summary>
+    private void CreateIn(string key)
+    {
+        if (OpenModule(key) is ICreatesRecords module)
+        {
+            BeginInvoke(module.CreateNew);
+        }
+    }
+
     private void ShowStatus()
     {
         var user = _session.Current;
         if (user is not null)
         {
             itemUser.Caption = $"{user.DisplayName} ({Captions.Of(user.Role)})";
+            menuUser.Caption = user.DisplayName;
+            menuUser.Hint = Captions.Of(user.Role);
         }
 
         itemAi.Caption = _ai.PreferredProvider switch
