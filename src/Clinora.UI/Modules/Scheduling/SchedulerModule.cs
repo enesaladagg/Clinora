@@ -117,7 +117,12 @@ public partial class SchedulerModule : BaseModuleControl
                     doctor.Id, doctor.DisplayName, own is null || own == doctor.Id ? CheckState.Checked : CheckState.Unchecked, true);
             }
 
-            SwitchView(SchedulerViewType.WorkWeek);
+            // The work week has no weekend: on a Saturday or Sunday the day itself is shown, so today's
+            // appointments are not hidden behind last week.
+            SwitchView(DateTime.Today.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
+                ? SchedulerViewType.Day
+                : SchedulerViewType.WorkWeek);
+            schedulerControl.Start = DateTime.Today;
             _ready = true;
         }
 
