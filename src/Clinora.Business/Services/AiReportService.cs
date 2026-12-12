@@ -83,7 +83,9 @@ internal sealed class AiReportService : IAiReportService
             .ToHashSet();
 
         // A report of a record belongs to its doctor; one without a record to the patient's doctors.
-        var pending = (await work.Repository<AiAnalysisReport>().ListAsync(r => r.ReviewedAt == null, cancellationToken))
+        // The demo data's example reports are not answers anyone has to approve.
+        var pending = (await work.Repository<AiAnalysisReport>().ListAsync(
+                r => r.ReviewedAt == null && r.ModelId != AiAnalysisReport.SampleModelId, cancellationToken))
             .Where(r => r.TreatmentId is { } record ? records.Contains(record) : patients.Contains(r.PatientId))
             .OrderByDescending(r => r.HighestSeverity)
             .ThenByDescending(r => r.CreatedAt)

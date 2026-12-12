@@ -36,6 +36,16 @@ public partial class AiReportListControl : BaseModuleControl
             Reload();
         };
         viewControl.FocusedRowObjectChanged += (_, _) => ShowDetail();
+        // The demo data's hand-written examples must not look like answers of an engine.
+        viewControl.CustomColumnDisplayText += (_, e) =>
+        {
+            if (e.Column == colControlProvider && e.ListSourceRowIndex >= 0
+                && viewControl.GetListSourceRowCellValue(e.ListSourceRowIndex, nameof(AiReportDto.ModelId)) is string model
+                && model == Entities.Clinical.AiAnalysisReport.SampleModelId)
+            {
+                e.DisplayText = "Örnek veri";
+            }
+        };
     }
 
     /// <summary>Opens the history of one patient, for shortcuts from other screens.</summary>

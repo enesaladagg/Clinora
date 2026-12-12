@@ -387,7 +387,7 @@ internal sealed class SeedActivityGenerator
         patient.Id,
         TreatmentId: null,
         AiProviderKind.Offline,
-        "offline-rules-v1",
+        AiAnalysisReport.SampleModelId,
         LatencyMs: 5,
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(input))));
 

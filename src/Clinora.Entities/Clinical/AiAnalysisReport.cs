@@ -24,7 +24,13 @@ public sealed class AiAnalysisReport : BaseEntity
 
     public AiProviderKind Provider { get; private set; }
 
+    /// <summary>Model name of the hand-written example reports in the demo data; they are not real answers.</summary>
+    public const string SampleModelId = "ornek-veri";
+
     public string ModelId { get; private set; } = string.Empty;
+
+    /// <summary>True for the demo data's examples, which no engine produced.</summary>
+    public bool IsSample => ModelId == SampleModelId;
 
     public int LatencyMs { get; private set; }
 

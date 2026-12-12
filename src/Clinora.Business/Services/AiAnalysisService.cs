@@ -209,8 +209,9 @@ internal sealed class AiAnalysisService : IAIAnalysisService
         var subject = await LoadAsync(treatmentId, cancellationToken);
         await using (var work = await _unitOfWork.CreateAsync(cancellationToken))
         {
+            // Only a summary made for this visit is shown; an old one could describe another situation.
             var stored = (await work.Repository<AiAnalysisReport>().ListAsync(
-                    r => r.PatientId == subject.PatientId && r.AnalysisType == AiAnalysisType.Summary,
+                    r => r.TreatmentId == subject.TreatmentId && r.AnalysisType == AiAnalysisType.Summary,
                     cancellationToken))
                 .OrderByDescending(r => r.CreatedAt)
                 .FirstOrDefault();
@@ -367,6 +368,18 @@ internal sealed class AiAnalysisService : IAIAnalysisService
             trail.Length == 0 ? null : trail[..Math.Min(trail.Length, 500)]));
 
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        // Asking again with the same input does not add a second report waiting for approval.
+        var repeated = (await work.Repository<AiAnalysisReport>().ListAsync(
+                r => r.TreatmentId == report.TreatmentId && r.AnalysisType == report.AnalysisType
+                    && r.InputHash == report.InputHash && r.Provider == report.Provider,
+                cancellationToken))
+            .OrderByDescending(r => r.CreatedAt)
+            .FirstOrDefault();
+        if (repeated is not null)
+        {
+            return response with { ReportId = repeated.Id };
+        }
+
         work.Repository<AiAnalysisReport>().Add(report);
         await work.CommitAsync(cancellationToken);
         return response with { ReportId = report.Id };
