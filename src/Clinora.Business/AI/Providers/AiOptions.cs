@@ -33,4 +33,7 @@ public sealed class ProviderOptions
     public string? ApiRevision { get; set; }
 
     public int TimeoutSeconds { get; set; } = 15;
+
+    /// <summary>How long a reasoning model may think; less thinking answers sooner. Used by Gemini.</summary>
+    public string ThinkingLevel { get; set; } = "low";
 }

@@ -31,7 +31,7 @@ internal sealed class GeminiClinicalProvider : RemoteClinicalProvider
                 ["input"] = data,
                 ["generation_config"] = new JsonObject
                 {
-                    ["thinking_level"] = "low",
+                    ["thinking_level"] = string.IsNullOrWhiteSpace(Options.ThinkingLevel) ? "low" : Options.ThinkingLevel,
                     ["max_output_tokens"] = 4096,
                 },
                 ["response_format"] = new JsonObject
