@@ -32,14 +32,30 @@ internal static class GridHelpers
         }
     }
 
-    /// <summary>Draws a percentage column as a bar with the number on it.</summary>
+    private static readonly Color ProgressFill = Color.FromArgb(187, 222, 251);
+
+    /// <summary>Draws a percentage column as a pale bar with the dark number on it, readable at any value.</summary>
     public static void ShowAsProgress(params GridColumn[] columns)
     {
         foreach (var column in columns)
         {
-            var bar = new RepositoryItemProgressBar { Minimum = 0, Maximum = 100, ShowTitle = true, PercentView = true };
-            column.View.GridControl.RepositoryItems.Add(bar);
-            column.ColumnEdit = bar;
+            ((GridView)column.View).CustomDrawCell += (_, e) =>
+            {
+                if (e.Column != column || e.CellValue is not int percent)
+                {
+                    return;
+                }
+
+                var bounds = e.Bounds;
+                bounds.Inflate(-2, -3);
+                e.Cache.FillRectangle(e.Appearance.GetBackBrush(e.Cache), e.Bounds);
+                var filled = bounds with { Width = bounds.Width * Math.Clamp(percent, 0, 100) / 100 };
+                e.Cache.FillRectangle(ProgressFill, filled);
+                e.Appearance.ForeColor = StatusColors.Text;
+                e.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
+                e.Appearance.DrawString(e.Cache, $"%{percent}", bounds);
+                e.Handled = true;
+            };
         }
     }
 
