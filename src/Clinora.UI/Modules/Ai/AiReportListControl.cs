@@ -24,6 +24,8 @@ public partial class AiReportListControl : BaseModuleControl
         viewControl.Tag = "Raporları görmek için yukarıdan bir hasta seçin.";
         btnReview.Enabled = false;
         btnReview.Click += OnReview;
+        // A doctor looks for their own patients first.
+        chkMine.Checked = session.Current?.DoctorId is not null;
         chkMine.CheckedChanged += (_, _) => FilterPatients();
         chkWithReports.CheckedChanged += (_, _) => FilterPatients();
         searchPatient.EditValueChanged += (_, _) =>

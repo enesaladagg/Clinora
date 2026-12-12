@@ -66,6 +66,8 @@ public partial class TodayListControl : BaseModuleControl
         var today = DateOnly.FromDateTime(ClinicTime.ToLocal(DateTime.UtcNow));
         var from = ClinicTime.ToUtc(today, TimeOnly.MinValue);
         var own = _session.Current?.DoctorId;
+        // A doctor's list holds only their own appointments; the doctor column would repeat their name.
+        colDoctorName.Visible = own is null;
         var list = await _appointments.GetCalendarAsync(
             from, from.AddDays(1), own is { } doctor ? [doctor] : null, cancellationToken);
 
