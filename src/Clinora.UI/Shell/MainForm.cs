@@ -141,8 +141,8 @@ public partial class MainForm : RibbonForm
 
         itemAi.Caption = _ai.PreferredProvider switch
         {
-            AiProviderKind.Gemini => "AI: Gemini",
-            AiProviderKind.Groq => "AI: Groq",
+            AiProviderKind.Gemini => "Yapay zekâ: Gemini AI",
+            AiProviderKind.Groq => "Yapay zekâ: Groq AI",
             _ => "Çevrimdışı Demo Motoru Aktif",
         };
     }

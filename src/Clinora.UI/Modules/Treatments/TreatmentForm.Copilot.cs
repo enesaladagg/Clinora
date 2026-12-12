@@ -422,13 +422,14 @@ public partial class TreatmentForm
     /// <param name="apply">Writes the suggestion into the record; null when there is only something to read.</param>
     private void Present<T>(AiResponse<T> response, string text, Action? apply)
     {
+        // The doctor sees which engine replied; why another one was skipped stays in the tooltip
+        // and in the report history, where it is technical detail rather than noise.
+        var seconds = (response.LatencyMs / 1000.0).ToString("0.0", TurkishText.Culture);
         labelProvider.Text = response.IsOfflineFallback
-            ? "Çevrimdışı Demo Motoru Aktif · yapay zekâya ulaşılamadı, kurallar yanıtladı"
-            : $"Yanıtlayan: {response.ProviderUsed} ({response.LatencyMs} ms)";
-        // Why an engine was skipped is part of the answer: the doctor sees what really replied.
-        memoAiResult.Text = response.FallbackTrail.Count == 0
-            ? text
-            : text.TrimEnd() + Environment.NewLine + Environment.NewLine + "Yedeğe geçiş: " + string.Join(" → ", response.FallbackTrail);
+            ? "Çevrimdışı Demo Motoru Aktif · kural tabanlı yanıt"
+            : $"Yanıtlayan: {response.ProviderUsed} · {seconds} sn" + (response.FallbackTrail.Count > 0 ? " · yedek motor" : string.Empty);
+        labelProvider.ToolTip = response.FallbackTrail.Count == 0 ? string.Empty : string.Join(Environment.NewLine, response.FallbackTrail);
+        memoAiResult.Text = text;
         // The button says what it will really do: a closed record cannot be written to.
         _applySuggestion = _canEdit ? apply : null;
         _suggestionReport = response.ReportId;

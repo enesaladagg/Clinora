@@ -52,7 +52,7 @@ internal sealed partial class AiFallbackChain
 
             if (_health.IsBlocked(provider.Kind))
             {
-                trail.Add($"{provider.Kind}: sınır veya yoğunluk nedeniyle beklemede");
+                trail.Add($"{provider.Kind}: kısa bir süre için devre dışı");
                 continue;
             }
 
