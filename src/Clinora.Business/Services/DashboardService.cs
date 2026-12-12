@@ -14,7 +14,10 @@ public sealed record NamedCount(string Name, int Count);
 
 public sealed record DailyCount(DateOnly Date, int Count);
 
-/// <summary>Clinic wide figures of a date range. Contains no patient data.</summary>
+/// <summary>
+/// Figures of a date range. Contains no patient data. A doctor sees only their own work
+/// (<see cref="IsPersonal"/>); the department split is then replaced by appointment types.
+/// </summary>
 public sealed record DashboardSnapshot(
     int TotalPatients,
     int TodayAppointments,
@@ -26,7 +29,9 @@ public sealed record DashboardSnapshot(
     int NoShowPercent,
     IReadOnlyList<NamedCount> ByDepartment,
     IReadOnlyList<DailyCount> ByDay,
-    IReadOnlyList<(TreatmentStatus Status, int Count)> TherapyPlanStatuses);
+    IReadOnlyList<(TreatmentStatus Status, int Count)> TherapyPlanStatuses,
+    bool IsPersonal = false,
+    IReadOnlyList<(AppointmentType Type, int Count)>? ByType = null);
 
 public interface IDashboardService
 {
@@ -74,7 +79,9 @@ internal sealed class DashboardService : IDashboardService
     public async Task<DashboardSnapshot> GetAsync(
         DateOnly from, DateOnly to, CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.ViewDashboard);
+        var session = _session.Demand(Permission.ViewDashboard);
+        // A doctor's panel is about their own patients and appointments, not the whole clinic.
+        var doctorId = session.DoctorId;
         if (to < from || to.DayNumber - from.DayNumber >= MaxDays)
         {
             throw new DomainException("Tarih aralığı geçersiz (en fazla bir yıl).");
@@ -87,17 +94,24 @@ internal sealed class DashboardService : IDashboardService
         var todayUtc = ClinicTime.ToUtc(today, TimeOnly.MinValue);
 
         var appointments = await work.Appointments.ListAsync(
-            a => a.StartAt >= fromUtc && a.StartAt < toUtc, cancellationToken);
+            a => a.StartAt >= fromUtc && a.StartAt < toUtc && (doctorId == null || a.DoctorId == doctorId),
+            cancellationToken);
         var todayCount = await work.Appointments.CountAsync(
             a => a.StartAt >= todayUtc && a.StartAt < todayUtc.AddDays(1)
-                && a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow,
+                && a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow
+                && (doctorId == null || a.DoctorId == doctorId),
             cancellationToken);
         var doctors = await work.Repository<Doctor>().ListWithAsync(null, cancellationToken, d => d.Department);
-        var hours = await work.Repository<DoctorWorkingHour>().ListAsync(cancellationToken: cancellationToken);
+        var hours = await work.Repository<DoctorWorkingHour>().ListAsync(
+            h => doctorId == null || h.DoctorId == doctorId, cancellationToken);
         var plans = (await work.ClinicalRecords.ListWithAsync(
-                r => r is MultiSessionTherapyPlan, cancellationToken, r => ((MultiSessionTherapyPlan)r).Sessions))
+                r => r is MultiSessionTherapyPlan && (doctorId == null || r.DoctorId == doctorId),
+                cancellationToken, r => ((MultiSessionTherapyPlan)r).Sessions))
             .Cast<MultiSessionTherapyPlan>()
             .ToList();
+        var patientCount = doctorId is { } own
+            ? await OwnPatientCountAsync(work, own, cancellationToken)
+            : await work.Patients.CountAsync(cancellationToken: cancellationToken);
 
         var departmentOf = doctors.ToDictionary(d => d.Id, d => d.Department?.Name ?? string.Empty);
         var held = appointments.Where(a => a.BlocksSlot).ToList();
@@ -112,7 +126,7 @@ internal sealed class DashboardService : IDashboardService
         var cancelledPlans = plans.Count(p => p.Status == TreatmentStatus.Cancelled);
 
         return new DashboardSnapshot(
-            TotalPatients: await work.Patients.CountAsync(cancellationToken: cancellationToken),
+            TotalPatients: patientCount,
             TodayAppointments: todayCount,
             PeriodAppointments: held.Count,
             ActiveTherapyPlans: plans.Count(p => p.Status == TreatmentStatus.InProgress),
@@ -137,6 +151,20 @@ internal sealed class DashboardService : IDashboardService
                 .GroupBy(p => p.Status)
                 .OrderBy(g => g.Key)
                 .Select(g => (g.Key, g.Count()))
+                .ToList(),
+            IsPersonal: doctorId is not null,
+            ByType: held
+                .GroupBy(a => a.Type)
+                .OrderBy(g => g.Key)
+                .Select(g => (g.Key, g.Count()))
                 .ToList());
+    }
+
+    // A patient is a doctor's own once they share an appointment or a clinical record.
+    private static async Task<int> OwnPatientCountAsync(IUnitOfWork work, Guid doctorId, CancellationToken cancellationToken)
+    {
+        var booked = await work.Appointments.ListAsync(a => a.DoctorId == doctorId, cancellationToken);
+        var treated = await work.ClinicalRecords.ListAsync(r => r.DoctorId == doctorId, cancellationToken);
+        return booked.Select(a => a.PatientId).Concat(treated.Select(r => r.PatientId)).Distinct().Count();
     }
 }

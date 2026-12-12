@@ -113,4 +113,25 @@ public sealed class DashboardTests : IClassFixture<BusinessFixture>
         await authentication.SignInAsync(SeedCredentials.ReceptionUsername, PostgresFixture.DemoPassword, Ct);
         await Assert.ThrowsAsync<AccessDeniedException>(() => dashboard.GetAsync(today, today, Ct));
     }
+
+    [Fact]
+    public async Task A_doctor_sees_only_their_own_work()
+    {
+        var authentication = _app.Get<IAuthenticationService>();
+        var dashboard = _app.Get<IDashboardService>();
+        var today = ClinicTime.Today(TimeProvider.System);
+
+        await authentication.SignInAsync(SeedCredentials.AdminUsername, PostgresFixture.DemoPassword, Ct);
+        var clinic = await dashboard.GetAsync(today.AddDays(-30), today.AddDays(7), Ct);
+        await authentication.SignInAsync(SeedCredentials.InternalMedicineUsername, PostgresFixture.DemoPassword, Ct);
+        var own = await dashboard.GetAsync(today.AddDays(-30), today.AddDays(7), Ct);
+
+        Assert.False(clinic.IsPersonal);
+        Assert.True(own.IsPersonal);
+        Assert.InRange(own.PeriodAppointments, 1, clinic.PeriodAppointments - 1);
+        Assert.InRange(own.TotalPatients, 1, clinic.TotalPatients - 1);
+        Assert.True(own.TodayAppointments <= clinic.TodayAppointments);
+        Assert.Equal(own.PeriodAppointments, own.ByType!.Sum(t => t.Count));
+    }
 }
+

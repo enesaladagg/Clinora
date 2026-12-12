@@ -156,21 +156,34 @@ public partial class DashboardModule : BaseModuleControl
 
     private void Show(DashboardSnapshot snapshot)
     {
-        Fill(kpiPatients, snapshot.TotalPatients.ToString(TurkishText.Culture), "Kayıtlı hasta");
-        Fill(kpiToday, snapshot.TodayAppointments.ToString(TurkishText.Culture), "Bugünkü randevu");
-        Fill(kpiPeriod, snapshot.PeriodAppointments.ToString(TurkishText.Culture), "Dönem randevusu");
-        Fill(kpiPlans, snapshot.ActiveTherapyPlans.ToString(TurkishText.Culture), "Süren tedavi planı");
+        // A doctor's panel speaks about their own work, so the captions say so.
+        var mine = snapshot.IsPersonal;
+        Fill(kpiPatients, snapshot.TotalPatients.ToString(TurkishText.Culture), mine ? "Hastalarım" : "Kayıtlı hasta");
+        Fill(kpiToday, snapshot.TodayAppointments.ToString(TurkishText.Culture), mine ? "Bugünkü randevularım" : "Bugünkü randevu");
+        Fill(kpiPeriod, snapshot.PeriodAppointments.ToString(TurkishText.Culture), mine ? "Dönem randevularım" : "Dönem randevusu");
+        Fill(kpiPlans, snapshot.ActiveTherapyPlans.ToString(TurkishText.Culture), mine ? "Süren planlarım" : "Süren tedavi planı");
+        itemGaugeOccupancy.Text = mine ? "Takvim doluluğum" : "Klinik doluluk";
+        grpRates.Text = mine ? "Dönem oranlarım" : "Dönem oranları";
         Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Gelmeme oranı", snapshot.NoShowPercent > 10 ? "#C62828" : null);
 
         _occupancy.Show(snapshot.OccupancyPercent);
         _completion.Show(snapshot.PlanCompletionPercent);
         _attendance.Show(snapshot.SessionAttendancePercent);
 
-        Plot(chartDaily, "Günlük randevu sayısı", ViewType.Bar,
+        Plot(chartDaily, mine ? "Günlük randevularım" : "Günlük randevu sayısı", ViewType.Bar,
             snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count, AccentColor)));
-        Plot(chartDepartments, "Bölümlere göre randevu", ViewType.Doughnut,
-            snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count, DepartmentColors[i % DepartmentColors.Length])));
-        Plot(chartPlans, "Tedavi planı durumları", ViewType.Bar,
+        if (mine)
+        {
+            Plot(chartDepartments, "Randevu türlerim", ViewType.Doughnut,
+                (snapshot.ByType ?? []).Select((t, i) => (Captions.Of(t.Type), t.Count, DepartmentColors[i % DepartmentColors.Length])));
+        }
+        else
+        {
+            Plot(chartDepartments, "Bölümlere göre randevu", ViewType.Doughnut,
+                snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count, DepartmentColors[i % DepartmentColors.Length])));
+        }
+
+        Plot(chartPlans, mine ? "Tedavi planlarımın durumu" : "Tedavi planı durumları", ViewType.Bar,
             snapshot.TherapyPlanStatuses.Select(s => (Captions.Of(s.Status), s.Count, StatusColors.Strong(s.Status))));
     }
 
