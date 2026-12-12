@@ -31,6 +31,10 @@ public class BaseEditForm : XtraForm
     {
         Icons.Decorate(this);
         Theme.Apply(this);
+        foreach (var layout in Controls.OfType<DevExpress.XtraLayout.LayoutControl>())
+        {
+            Theme.ArrangeDialogButtons(layout);
+        }
         base.OnLoad(e);
     }
 
