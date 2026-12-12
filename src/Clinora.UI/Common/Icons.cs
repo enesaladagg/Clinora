@@ -120,6 +120,15 @@ internal static class Icons
         return image;
     }
 
+    /// <summary>Draws a known button's icon in another colour, e.g. white on a filled button.</summary>
+    public static void Recolor(SimpleButton button, string color)
+    {
+        if (Buttons.TryGetValue(button.Name, out var icon))
+        {
+            button.ImageOptions.SvgImage = Get(icon.Shape, color);
+        }
+    }
+
     /// <summary>Gives every known button below <paramref name="root"/> its icon.</summary>
     public static void Decorate(Control root)
     {

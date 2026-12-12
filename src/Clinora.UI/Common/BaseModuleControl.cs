@@ -78,6 +78,7 @@ public class BaseModuleControl : XtraUserControl
     protected override void OnLoad(EventArgs e)
     {
         Icons.Decorate(this);
+        Theme.Apply(this);
         base.OnLoad(e);
         if (!_loaded && !DesignMode)
         {
