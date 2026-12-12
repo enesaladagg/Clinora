@@ -31,7 +31,10 @@ public sealed record DashboardSnapshot(
     IReadOnlyList<DailyCount> ByDay,
     IReadOnlyList<(TreatmentStatus Status, int Count)> TherapyPlanStatuses,
     bool IsPersonal = false,
-    IReadOnlyList<(AppointmentType Type, int Count)>? ByType = null);
+    IReadOnlyList<(AppointmentType Type, int Count)>? ByType = null,
+    bool HasWorkingHours = true,
+    bool HasClosedPlans = true,
+    bool HasSessions = true);
 
 public interface IDashboardService
 {
@@ -153,6 +156,10 @@ internal sealed class DashboardService : IDashboardService
                 .Select(g => (g.Key, g.Count()))
                 .ToList(),
             IsPersonal: doctorId is not null,
+            // Without anything to measure a rate is unknown, not zero.
+            HasWorkingHours: DashboardCalculator.WorkingMinutes(hours, from, to) > 0,
+            HasClosedPlans: completedPlans + cancelledPlans > 0,
+            HasSessions: attended + missed > 0,
             ByType: held
                 .GroupBy(a => a.Type)
                 .OrderBy(g => g.Key)

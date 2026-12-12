@@ -42,15 +42,16 @@ public partial class DashboardModule : BaseModuleControl
 
         // Calm white cards on a light canvas; colour is kept for the icon and for warnings.
         layoutMain.BackColor = Canvas;
-        StyleCard(kpiPatients, "patients", Accent);
-        StyleCard(kpiToday, "calendar", Accent);
-        StyleCard(kpiPeriod, "dashboard", Accent);
-        StyleCard(kpiPlans, "clipboard", Accent);
-        StyleCard(kpiNoShow, "ban", "#C62828");
+        // Each figure has its own hue, so the row reads as five things rather than one colour.
+        StyleCard(kpiPatients, "patients", Theme.Hex(Theme.Primary));
+        StyleCard(kpiToday, "calendar", Theme.Hex(Theme.Teal));
+        StyleCard(kpiPeriod, "dashboard", Theme.Hex(Theme.Violet));
+        StyleCard(kpiPlans, "clipboard", Theme.Hex(Theme.Amber));
+        StyleCard(kpiNoShow, "ban", Theme.Hex(Theme.Rose));
 
-        _occupancy = Gauge(gaugeOccupancy);
-        _completion = Gauge(gaugeCompletion);
-        _attendance = Gauge(gaugeAttendance);
+        _occupancy = Gauge(gaugeOccupancy, Theme.Primary);
+        _completion = Gauge(gaugeCompletion, Theme.Green);
+        _attendance = Gauge(gaugeAttendance, Theme.Teal);
         foreach (var item in new[] { itemGaugeOccupancy, itemGaugeCompletion, itemGaugeAttendance })
         {
             item.TextLocation = Locations.Top;
@@ -102,13 +103,6 @@ public partial class DashboardModule : BaseModuleControl
     private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
     private static readonly Color MutedText = Color.FromArgb(107, 114, 128);
     private static readonly Color Gridline = Color.FromArgb(238, 241, 245);
-    private const string Accent = "#0B5FB3";
-    private static readonly Color AccentColor = Color.FromArgb(11, 95, 179);
-    private static readonly Color[] DepartmentColors =
-    [
-        Color.FromArgb(11, 95, 179), Color.FromArgb(74, 144, 217), Color.FromArgb(46, 139, 139),
-        Color.FromArgb(141, 184, 232), Color.FromArgb(148, 163, 184), Color.FromArgb(203, 213, 225),
-    ];
 
     private static int DaysSinceMonday(DateTime day) => ((int)day.DayOfWeek + 6) % 7;
 
@@ -166,21 +160,21 @@ public partial class DashboardModule : BaseModuleControl
         grpRates.Text = mine ? "Dönem oranlarım" : "Dönem oranları";
         Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Gelmeme oranı", snapshot.NoShowPercent > 10 ? "#C62828" : null);
 
-        _occupancy.Show(snapshot.OccupancyPercent);
-        _completion.Show(snapshot.PlanCompletionPercent);
-        _attendance.Show(snapshot.SessionAttendancePercent);
+        _occupancy.Show(snapshot.HasWorkingHours ? snapshot.OccupancyPercent : null);
+        _completion.Show(snapshot.HasClosedPlans ? snapshot.PlanCompletionPercent : null);
+        _attendance.Show(snapshot.HasSessions ? snapshot.SessionAttendancePercent : null);
 
         Plot(chartDaily, mine ? "Günlük randevularım" : "Günlük randevu sayısı", ViewType.Bar,
-            snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count, AccentColor)));
+            snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count, Theme.Primary)));
         if (mine)
         {
             Plot(chartDepartments, "Randevu türlerim", ViewType.Doughnut,
-                (snapshot.ByType ?? []).Select((t, i) => (Captions.Of(t.Type), t.Count, DepartmentColors[i % DepartmentColors.Length])));
+                (snapshot.ByType ?? []).Select((t, i) => (Captions.Of(t.Type), t.Count, Theme.Categorical[i % Theme.Categorical.Length])));
         }
         else
         {
             Plot(chartDepartments, "Bölümlere göre randevu", ViewType.Doughnut,
-                snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count, DepartmentColors[i % DepartmentColors.Length])));
+                snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count, Theme.Categorical[i % Theme.Categorical.Length])));
         }
 
         Plot(chartPlans, mine ? "Tedavi planlarımın durumu" : "Tedavi planı durumları", ViewType.Bar,
@@ -215,7 +209,7 @@ public partial class DashboardModule : BaseModuleControl
     }
 
     /// <summary>A ring that fills with the rate and carries the number in its middle.</summary>
-    private static Meter Gauge(GaugeControl control)
+    private static Meter Gauge(GaugeControl control, Color color)
     {
         control.BorderStyle = BorderStyles.NoBorder;
         control.BackColor = Color.White;
@@ -242,7 +236,7 @@ public partial class DashboardModule : BaseModuleControl
         ring.RoundedCaps = true;
         ring.ShowBackground = true;
         ring.AppearanceRangeBar.BackgroundBrush = new SolidBrushObject(Color.FromArgb(222, 228, 235));
-        ring.AppearanceRangeBar.ContentBrush = new SolidBrushObject(Color.FromArgb(11, 95, 179));
+        ring.AppearanceRangeBar.ContentBrush = new SolidBrushObject(color);
 
         var label = gauge.AddLabel();
         label.Position = center;
@@ -256,10 +250,11 @@ public partial class DashboardModule : BaseModuleControl
 
     private sealed record Meter(ArcScaleComponent Scale, DevExpress.XtraGauges.Win.Base.LabelComponent Label)
     {
-        public void Show(int percent)
+        /// <summary>Null means there was nothing to measure in the range.</summary>
+        public void Show(int? percent)
         {
-            Scale.Value = percent;
-            Label.Text = $"%{percent}";
+            Scale.Value = percent ?? 0;
+            Label.Text = percent is { } value ? $"%{value}" : "—";
         }
     }
 
@@ -274,6 +269,8 @@ public partial class DashboardModule : BaseModuleControl
         chart.ToolTipEnabled = DefaultBoolean.True;
         chart.Series.Clear();
         chart.Titles.Clear();
+        chart.EmptyChartText.Text = "Bu aralıkta gösterilecek veri yok";
+        chart.EmptyChartText.TextColor = MutedText;
         chart.Titles.Add(new ChartTitle
         {
             Text = title,
@@ -321,7 +318,12 @@ public partial class DashboardModule : BaseModuleControl
             ((BarSeriesView)series.View).FillStyle.FillMode = FillMode.Solid;
         }
 
-        chart.Series.Add(series);
+        // A chart without points shows its empty text instead of bare axes.
+        if (series.Points.Count > 0)
+        {
+            chart.Series.Add(series);
+        }
+
         chart.Legend.Visibility = circular ? DefaultBoolean.True : DefaultBoolean.False;
         if (chart.Diagram is XYDiagram diagram)
         {
@@ -336,6 +338,11 @@ public partial class DashboardModule : BaseModuleControl
             diagram.AxisY.Tickmarks.Visible = false;
             diagram.AxisY.Tickmarks.MinorVisible = false;
             diagram.AxisY.Label.TextColor = MutedText;
+            // Counts are whole numbers: the axis must not show 0,3 or 2,7.
+            var highest = series.Points.Cast<SeriesPoint>().Select(p => p.Values[0]).DefaultIfEmpty(0).Max();
+            diagram.AxisY.NumericScaleOptions.AutoGrid = false;
+            diagram.AxisY.NumericScaleOptions.GridSpacing = Math.Max(1, Math.Ceiling(highest / 5));
+            diagram.AxisY.Label.TextPattern = "{V:0}";
         }
     }
 }
