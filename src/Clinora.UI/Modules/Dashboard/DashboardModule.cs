@@ -40,11 +40,13 @@ public partial class DashboardModule : BaseModuleControl
         InitializeComponent();
         Attach(presenter);
 
-        StyleCard(kpiPatients, Color.FromArgb(46, 134, 222));
-        StyleCard(kpiToday, Color.FromArgb(39, 174, 96));
-        StyleCard(kpiPeriod, Color.FromArgb(142, 68, 173));
-        StyleCard(kpiPlans, Color.FromArgb(211, 84, 0));
-        StyleCard(kpiNoShow, Color.FromArgb(192, 57, 43));
+        // Calm white cards on a light canvas; colour is kept for the icon and for warnings.
+        layoutMain.BackColor = Canvas;
+        StyleCard(kpiPatients, "patients", Accent);
+        StyleCard(kpiToday, "calendar", Accent);
+        StyleCard(kpiPeriod, "dashboard", Accent);
+        StyleCard(kpiPlans, "clipboard", Accent);
+        StyleCard(kpiNoShow, "ban", "#C62828");
 
         _occupancy = Gauge(gaugeOccupancy);
         _completion = Gauge(gaugeCompletion);
@@ -52,14 +54,24 @@ public partial class DashboardModule : BaseModuleControl
         foreach (var item in new[] { itemGaugeOccupancy, itemGaugeCompletion, itemGaugeAttendance })
         {
             item.TextLocation = Locations.Top;
+            item.AppearanceItemCaption.TextOptions.HAlignment = HorzAlignment.Center;
+            item.AppearanceItemCaption.Options.UseTextOptions = true;
+            item.AppearanceItemCaption.Font = new Font("Segoe UI", 10.5F);
+            item.AppearanceItemCaption.ForeColor = TextColor;
+            item.AppearanceItemCaption.Options.UseFont = true;
+            item.AppearanceItemCaption.Options.UseForeColor = true;
         }
 
         itemGaugeOccupancy.Text = "Klinik doluluk";
-        itemGaugeCompletion.Text = "Tedavi planı tamamlanma";
+        itemGaugeCompletion.Text = "Plan tamamlanma";
         itemGaugeAttendance.Text = "Seansa katılım";
+        grpRates.AppearanceGroup.Font = new Font("Segoe UI Semibold", 11F);
+        grpRates.AppearanceGroup.Options.UseFont = true;
+        grpRates.AppearanceGroup.BackColor = Color.White;
+        grpRates.AppearanceGroup.Options.UseBackColor = true;
 
         // Without a fixed height the layout cuts the second line of the cards off.
-        var cardHeight = LogicalToDeviceUnits(86);
+        var cardHeight = LogicalToDeviceUnits(88);
         foreach (var item in new[] { itemKpiPatients, itemKpiToday, itemKpiPeriod, itemKpiPlans, itemKpiNoShow })
         {
             item.SizeConstraintsType = SizeConstraintsType.Custom;
@@ -71,11 +83,42 @@ public partial class DashboardModule : BaseModuleControl
         dateFrom.EditValue = today.AddDays(-30);
         dateTo.EditValue = today.AddDays(7);
         btnRefresh.Click += (_, _) => Reload();
+        btnWeek.Click += (_, _) => ShowRange(StartOfWeek(DateTime.Today), DateTime.Today.AddDays(6 - DaysSinceMonday(DateTime.Today)));
+        btnMonth.Click += (_, _) => ShowRange(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1),
+            new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(1).AddDays(-1));
+        btn30Days.Click += (_, _) => ShowRange(DateTime.Today.AddDays(-29), DateTime.Today);
+        foreach (var preset in new[] { btnWeek, btnMonth, btn30Days })
+        {
+            preset.ButtonStyle = BorderStyles.UltraFlat;
+        }
         btnAiPending.Click += (_, _) => OpenPendingReports();
         // Only someone who can approve analyses is reminded of them.
         itemBtnAiPending.Visibility = _reviewsAi
             ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
             : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+    }
+
+    private static readonly Color Canvas = Color.FromArgb(245, 247, 250);
+    private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
+    private static readonly Color MutedText = Color.FromArgb(107, 114, 128);
+    private static readonly Color Gridline = Color.FromArgb(238, 241, 245);
+    private const string Accent = "#0B5FB3";
+    private static readonly Color AccentColor = Color.FromArgb(11, 95, 179);
+    private static readonly Color[] DepartmentColors =
+    [
+        Color.FromArgb(11, 95, 179), Color.FromArgb(74, 144, 217), Color.FromArgb(46, 139, 139),
+        Color.FromArgb(141, 184, 232), Color.FromArgb(148, 163, 184), Color.FromArgb(203, 213, 225),
+    ];
+
+    private static int DaysSinceMonday(DateTime day) => ((int)day.DayOfWeek + 6) % 7;
+
+    private static DateTime StartOfWeek(DateTime day) => day.AddDays(-DaysSinceMonday(day));
+
+    private void ShowRange(DateTime from, DateTime to)
+    {
+        dateFrom.EditValue = from;
+        dateTo.EditValue = to;
+        Reload();
     }
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
@@ -96,7 +139,7 @@ public partial class DashboardModule : BaseModuleControl
         btnAiPending.Enabled = pending.Count > 0;
         btnAiPending.Text = pending.Count == 0
             ? "Onay bekleyen AI raporu yok"
-            : $"Onayınızı bekleyen {pending.Count} AI raporu"
+            : $"{pending.Count} AI raporu onay bekliyor"
                 + (pending.HighRiskCount > 0 ? $" · {pending.HighRiskCount} yüksek riskli" : string.Empty);
         btnAiPending.Appearance.ForeColor = pending.HighRiskCount > 0 ? Color.FromArgb(192, 57, 43) : Color.Empty;
         btnAiPending.Appearance.Options.UseForeColor = pending.HighRiskCount > 0;
@@ -117,40 +160,52 @@ public partial class DashboardModule : BaseModuleControl
         Fill(kpiToday, snapshot.TodayAppointments.ToString(TurkishText.Culture), "Bugünkü randevu");
         Fill(kpiPeriod, snapshot.PeriodAppointments.ToString(TurkishText.Culture), "Dönem randevusu");
         Fill(kpiPlans, snapshot.ActiveTherapyPlans.ToString(TurkishText.Culture), "Süren tedavi planı");
-        Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Gelmeme oranı");
+        Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Gelmeme oranı", snapshot.NoShowPercent > 10 ? "#C62828" : null);
 
         _occupancy.Show(snapshot.OccupancyPercent);
         _completion.Show(snapshot.PlanCompletionPercent);
         _attendance.Show(snapshot.SessionAttendancePercent);
 
         Plot(chartDaily, "Günlük randevu sayısı", ViewType.Bar,
-            snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count)));
+            snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count, AccentColor)));
         Plot(chartDepartments, "Bölümlere göre randevu", ViewType.Doughnut,
-            snapshot.ByDepartment.Select(d => (d.Name, d.Count)));
+            snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count, DepartmentColors[i % DepartmentColors.Length])));
         Plot(chartPlans, "Tedavi planı durumları", ViewType.Bar,
-            snapshot.TherapyPlanStatuses.Select(s => (Captions.Of(s.Status), s.Count)));
+            snapshot.TherapyPlanStatuses.Select(s => (Captions.Of(s.Status), s.Count, StatusColors.Strong(s.Status))));
     }
 
-    private static void StyleCard(LabelControl card, Color color)
+    private void StyleCard(LabelControl card, string icon, string iconColor)
     {
         card.AllowHtmlString = true;
         card.AutoSizeMode = LabelAutoSizeMode.None;
-        card.BorderStyle = BorderStyles.NoBorder;
-        card.Appearance.BackColor = color;
-        card.Appearance.ForeColor = Color.White;
+        card.BorderStyle = BorderStyles.Simple;
+        card.Appearance.BackColor = Color.White;
+        card.Appearance.ForeColor = TextColor;
+        card.Appearance.BorderColor = Color.FromArgb(227, 232, 239);
         card.Appearance.Options.UseBackColor = true;
         card.Appearance.Options.UseForeColor = true;
-        card.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
+        card.Appearance.Options.UseBorderColor = true;
+        card.Appearance.TextOptions.HAlignment = HorzAlignment.Near;
         card.Appearance.TextOptions.VAlignment = VertAlignment.Center;
         card.Appearance.Options.UseTextOptions = true;
+        card.Padding = new Padding(LogicalToDeviceUnits(18), 0, LogicalToDeviceUnits(8), 0);
+        card.ImageOptions.SvgImage = Icons.Get(icon, iconColor);
+        card.ImageOptions.SvgImageSize = new Size(LogicalToDeviceUnits(30), LogicalToDeviceUnits(30));
+        card.ImageAlignToText = ImageAlignToText.LeftCenter;
+        card.IndentBetweenImageAndText = LogicalToDeviceUnits(16);
     }
 
-    private static void Fill(LabelControl card, string value, string caption)
-        => card.Text = $"<size=20><b>{value}</b></size><br>{caption}";
+    private static void Fill(LabelControl card, string value, string caption, string? valueColor = null)
+    {
+        var number = valueColor is null ? $"<b>{value}</b>" : $"<b><color={valueColor}>{value}</color></b>";
+        card.Text = $"<size=20>{number}</size><br><color=107,114,128>{caption}</color>";
+    }
 
     /// <summary>A ring that fills with the rate and carries the number in its middle.</summary>
     private static Meter Gauge(GaugeControl control)
     {
+        control.BorderStyle = BorderStyles.NoBorder;
+        control.BackColor = Color.White;
         var gauge = (CircularGauge)control.AddCircularGauge();
         var center = new PointF2D(125F, 125F);
 
@@ -169,7 +224,7 @@ public partial class DashboardModule : BaseModuleControl
         var ring = gauge.AddRangeBar();
         ring.ArcScale = scale;
         // The ring runs from this radius out to the scale radius minus EndOffset.
-        ring.StartOffset = 72F;
+        ring.StartOffset = 80F;
         ring.EndOffset = 0F;
         ring.RoundedCaps = true;
         ring.ShowBackground = true;
@@ -179,7 +234,7 @@ public partial class DashboardModule : BaseModuleControl
         var label = gauge.AddLabel();
         label.Position = center;
         label.Size = new SizeF(150F, 70F);
-        label.AppearanceText.Font = new Font("Segoe UI", 28F, FontStyle.Bold);
+        label.AppearanceText.Font = new Font("Segoe UI Semibold", 30F);
         label.AppearanceText.TextBrush = new SolidBrushObject(Color.FromArgb(33, 33, 33));
         label.ZOrder = -100;
 
@@ -195,30 +250,79 @@ public partial class DashboardModule : BaseModuleControl
         }
     }
 
-    private static void Plot(ChartControl chart, string title, ViewType type, IEnumerable<(string Argument, int Value)> points)
+    private static void Plot(ChartControl chart, string title, ViewType type, IEnumerable<(string Argument, int Value, Color Color)> points)
     {
         // Keep titles and axis labels; adaptive layout would hide them in a compact dashboard.
         chart.AutoLayout = false;
+        chart.BackColor = Color.White;
+        chart.BorderOptions.Visibility = DefaultBoolean.False;
+        chart.Padding.All = 8;
+        chart.CrosshairEnabled = DefaultBoolean.False;
+        chart.ToolTipEnabled = DefaultBoolean.True;
         chart.Series.Clear();
         chart.Titles.Clear();
-        chart.Titles.Add(new ChartTitle { Text = title, Font = new Font("Segoe UI", 10F) });
+        chart.Titles.Add(new ChartTitle
+        {
+            Text = title,
+            Font = new Font("Segoe UI Semibold", 11F),
+            TextColor = TextColor,
+            Alignment = StringAlignment.Near,
+            Indent = 8,
+        });
 
         // Arguments are captions: "07.11" must not be read as a date.
         var series = new Series(title, type) { ArgumentScaleType = ScaleType.Qualitative };
-        foreach (var (argument, value) in points)
+        foreach (var (argument, value, color) in points)
         {
-            series.Points.Add(new SeriesPoint(argument, value));
+            series.Points.Add(new SeriesPoint(argument, value) { Color = color });
         }
 
         var circular = type == ViewType.Doughnut;
-        series.LabelsVisibility = DefaultBoolean.True;
+        series.ToolTipPointPattern = circular ? "{A}: {V} ({VP:0%})" : "{A}: {V}";
         if (circular)
         {
-            series.Label.TextPattern = "{V}";
-            series.LegendTextPattern = "{A}";
+            // Shares read better than raw counts; the legend sits beside the ring.
+            series.LabelsVisibility = DefaultBoolean.True;
+            series.Label.TextPattern = "{VP:0%}";
+            series.LegendTextPattern = "{A}  ({V})";
+            ((PieSeriesLabel)series.Label).Position = PieSeriesLabelPosition.Inside;
+            series.Label.TextColor = Color.White;
+            series.Label.Border.Visibility = DefaultBoolean.False;
+            series.Label.BackColor = Color.Transparent;
+            ((DoughnutSeriesView)series.View).HoleRadiusPercent = 58;
+            chart.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.RightOutside;
+            chart.Legend.AlignmentVertical = LegendAlignmentVertical.Center;
+            chart.Legend.Border.Visibility = DefaultBoolean.False;
+            chart.Legend.BackColor = Color.Transparent;
+            chart.Legend.TextColor = TextColor;
+        }
+        else
+        {
+            // Values stay on the bars only when there are few of them; a busy daily chart uses tooltips.
+            series.LabelsVisibility = series.Points.Count <= 8 ? DefaultBoolean.True : DefaultBoolean.False;
+            series.Label.Border.Visibility = DefaultBoolean.False;
+            series.Label.BackColor = Color.Transparent;
+            series.Label.TextColor = TextColor;
+            ((BarSeriesLabel)series.Label).Position = BarSeriesLabelPosition.Top;
+            ((BarSeriesView)series.View).BarWidth = 0.6;
+            ((BarSeriesView)series.View).FillStyle.FillMode = FillMode.Solid;
         }
 
         chart.Series.Add(series);
         chart.Legend.Visibility = circular ? DefaultBoolean.True : DefaultBoolean.False;
+        if (chart.Diagram is XYDiagram diagram)
+        {
+            diagram.DefaultPane.BorderVisible = false;
+            diagram.AxisX.GridLines.Visible = false;
+            diagram.AxisX.Tickmarks.Visible = false;
+            diagram.AxisX.Tickmarks.MinorVisible = false;
+            diagram.AxisX.Color = Gridline;
+            diagram.AxisX.Label.TextColor = MutedText;
+            diagram.AxisY.Color = Color.Transparent;
+            diagram.AxisY.GridLines.Color = Gridline;
+            diagram.AxisY.Tickmarks.Visible = false;
+            diagram.AxisY.Tickmarks.MinorVisible = false;
+            diagram.AxisY.Label.TextColor = MutedText;
+        }
     }
 }

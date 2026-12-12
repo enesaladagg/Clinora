@@ -16,6 +16,16 @@ internal static class StatusColors
     /// <summary>The text colour that stays readable on these backgrounds in every skin.</summary>
     public static readonly Color Text = Color.FromArgb(33, 33, 33);
 
+    /// <summary>Stronger shades for chart bars, where pale backgrounds would disappear.</summary>
+    public static Color Strong(TreatmentStatus status) => status switch
+    {
+        TreatmentStatus.Planned => Color.FromArgb(91, 155, 213),
+        TreatmentStatus.InProgress => Color.FromArgb(11, 95, 179),
+        TreatmentStatus.Suspended => Color.FromArgb(242, 178, 51),
+        TreatmentStatus.Completed => Color.FromArgb(46, 125, 50),
+        _ => Color.FromArgb(158, 158, 158),
+    };
+
     /// <summary>Null when the value carries no colour.</summary>
     public static Color? Of(object? value) => value switch
     {
