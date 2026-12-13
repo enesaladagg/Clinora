@@ -12,14 +12,18 @@ tamamlanmasına kadar olan işlerini tek bir masaüstü uygulamasında toplar.
 ## Neler yapıyor?
 
 - **Hasta kabul:** hasta kaydı (alerji, kronik hastalık, kullanılan ilaçlar), randevu takvimi,
-  çakışan randevunun engellenmesi, günün randevularını gösteren **Bugün** listesi.
+  çakışan randevunun engellenmesi, günün randevularını gösteren **Bugün** listesi. Araç
+  çubuğundaki kutudan her ekranda hasta aranır; arama Türkçe harflerden bağımsızdır ("ayse" Ayşe'yi bulur).
 - **Muayene ve tedavi:** poliklinik muayenesi, seanslı tedavi planı ve süreç çubuğu, reçete,
   epikriz; reçete ve epikriz PDF olarak kaydedilir.
 - **Güvenlik kuralları:** alerjisi olan hastaya riskli ilaç seçilir seçilmez uyarı; kalp pili olan
   hastaya elektroterapi gibi işlemler engellenir.
-- **Yapay zeka:** not ayrıştırma, risk kontrolü, bakım talimatı ve hasta geçmişi özeti.
-  Gemini → Groq → çevrimdışı kural motoru sırasıyla çalışır; sonuç hekim aktarmadan kayda girmez.
-- **Yönetim:** hekim, bölüm, personel ve giriş hesapları; özet paneli; herkes için **Ayarlar**.
+- **Yapay zeka:** not ayrıştırma, risk kontrolü, bakım talimatı ve hasta geçmişi özeti. Muayene
+  açılınca hasta özeti arka planda hazırlanır, hekim not yazarken canlı öneri gelir. Gemini →
+  Groq → çevrimdışı kural motoru sırasıyla çalışır; ekranda yanıtı hangi motorun verdiği yazar.
+  Sonuç hekim aktarmadan kayda girmez.
+- **Yönetim:** hekim, bölüm, personel ve giriş hesapları; rolüne göre özet paneli (hekim yalnızca
+  kendi hastalarını ve randevularını görür); herkes için **Ayarlar**.
 
 | Muayene ekranı | Reçete uyarısı |
 |---|---|
@@ -30,7 +34,7 @@ Ekran görüntülerindeki tüm kişi verileri kurgusaldır. Ayrıntılı tasarı
 [docs/Juri-Sunum-Rehberi.md](docs/Juri-Sunum-Rehberi.md). İlk tasarım belgesi
 [docs/Faz0-Blueprint.md](docs/Faz0-Blueprint.md) tarihsel kayıt olarak duruyor.
 
-**Test:** 82 birim ve entegrasyon testi, gerçek PostgreSQL üzerinde (`dotnet test Clinora.slnx`).
+**Test:** 91 birim ve entegrasyon testi, gerçek PostgreSQL üzerinde (`dotnet test Clinora.slnx`).
 
 ## DevExpress
 
@@ -43,6 +47,10 @@ gündür ve yalnızca değerlendirme içindir; uygulama dağıtılamaz (<https:/
 Anahtar yoksa uygulama çevrimdışı kural motoruyla çalışır. Anahtarlar dosyaya yazılmaz;
 environment variable olarak verilir: `Ai__Gemini__ApiKey` ve `Ai__Groq__ApiKey`.
 Ücretsiz katmanlara yalnızca kurgusal demo verisi gönderilmelidir.
+
+Gemini yanıt vermeden önce düşündüğü için yavaş olabilir: 30 saniyede yanıt gelmezse, hata verirse
+ya da istek sınırına takılırsa istek Groq'a geçer. Zaman sınırları
+`src/Clinora.UI/appsettings.json` içindeki `TimeoutSeconds` değerleridir.
 
 ## Kullanılan teknolojiler
 
@@ -94,7 +102,8 @@ Bağlantı ayarı `src/Clinora.UI/appsettings.Local.json` dosyasındadır.
 
 Yeni hekim veya personelin sisteme girebilmesi için yönetici, ilgili listede kaydı seçip
 **Giriş Hesabı** düğmesiyle kullanıcı adı ve parola tanımlar. Herkes kendi telefon, e-posta ve
-parolasını şeritteki **Ayarlar** düğmesinden (ya da soldaki Hesap menüsünden) değiştirebilir.
+parolasını başlık çubuğunda adına tıklayınca açılan menüdeki **Hesap Ayarları**'ndan (ya da soldaki
+Hesap menüsünden) değiştirebilir. Oturumu kapatma da aynı menüdedir.
 
 ### Adım adım
 

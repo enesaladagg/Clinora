@@ -1,14 +1,14 @@
 # Final Denetim
 
-İlk denetim: 7 Aralık 2026. Son güncelleme: 11 Aralık 2026.
+İlk denetim: 7 Aralık 2026. Son güncelleme: 13 Aralık 2026.
 
 ## Doğrulananlar
 
 | Kontrol | Yöntem | Sonuç |
 |---|---|---|
 | Derleme | Temiz derleme | 0 hata, 1 uyarı (`DX1000`, DevExpress değerlendirme bildirimi) |
-| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 82/82 |
-| Ekranlar | Gerçek formları açan geçici sınama programları | 137/137 kontrol |
+| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 91/91 |
+| Ekranlar | Gerçek formları açan geçici sınama programları | 159/159 kontrol |
 | Migration ile model uyumu | `has-pending-model-changes` | Fark yok |
 | Güvenlik açığı bulunan paket | `dotnet list package --vulnerable` | Yok |
 | Standart WinForms kontrolü | Kaynak taraması | Yok |
@@ -38,6 +38,7 @@
 ## Bilinen sınırlar
 
 - Gemini ve Groq canlı anahtarla kurgusal veriyle sınandı (7 Aralık 2026). `gemini-3.8-flash` o gün "yoğun talep" (HTTP 503) döndürdü, Groq devraldı; Gemini isteği `gemini-3.5-flash-lite` ile doğrulandı.
+- `gemini-3.8-flash` yanıt vermeden önce düşündüğü için 13-26 saniye sürüyor. 15 saniyelik sınırda isteklerin çoğu Groq'a düşüyordu; 13 Aralık'ta Gemini sınırı 30 saniyeye çıkarıldı, Groq 15 saniyede kaldı. Zaman aşımına uğrayan motor 60 saniye atlanır.
 - Çevrimdışı risk kuralları demo seviyesindedir, tıbbi olarak doğrulanmamıştır.
 - Takvimde sürükle-bırak ve sağ tık menüsü otomatik sınanmadı.
 - Designer dosyaları Visual Studio tasarım görünümünde açılarak doğrulanmadı.

@@ -52,7 +52,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 4. *İsteğe bağlı.* Menüde muayene ekranlarının **olmadığını** gösterin (rol bazlı yetki).
 
 ### B. Hekim muayenesi (`dr.aydin`)
-1. **Zorunlu.** **Hastalar** → Ayşe Yılmaz → **Muayene Aç**. Üstteki kırmızı şeritte **Penisilin alerjisini** ve altındaki AI ön bakışı gösterin. (Takvimden açmak da mümkün: randevuya sağ tık → **Muayeneyi aç**; sunumdan önce bir kez deneyin.)
+1. **Zorunlu.** **Hastalar** → Ayşe Yılmaz → **Muayene Aç**. Üstteki kırmızı şeritte **Penisilin alerjisini** ve altındaki ön bakışı gösterin; AI anahtarı varsa birkaç saniye içinde "AI özeti" olarak yenilenir. Değerlendirme notuna birkaç cümle yazınca "Canlı öneri" şeridi belirir. (Takvimden açmak da mümkün: randevuya sağ tık → **Muayeneyi aç**; sunumdan önce bir kez deneyin.)
 2. *İsteğe bağlı.* **AI Copilot → Hasta Geçmişini Özetle:** muayeneden önce geçmiş, alerji ve bakılacaklar tek ekranda.
    Sonra nota `İki gündür boğaz ağrısı var, ateş yok. TA 120/80, nabız 84.` yazın →
    **Notu Ayrıştır** → **Sonucu Kayda Aktar**. "Ateş yok" ifadesinin şikâyete eklenmediğini ve aktarılan metnin "Yapay zeka önerisi" etiketiyle işaretlendiğini gösterin.
@@ -71,7 +71,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 1. *İsteğe bağlı.* **Özet Paneli:** doluluk, tamamlanma, katılım göstergeleri ve bölüm dağılımı.
 2. *İsteğe bağlı.* **Hekimler → Yeni** ile hekim ekleyin, **Giriş Hesabı** açın.
 3. *İsteğe bağlı.* **AI Rapor Geçmişi:** Ayşe Yılmaz → hangi motorun yanıtladığı ve yedek geçiş izi. Doktor hesabıyla listede **★ Hastam** işaretini ve onay bekleyen raporları (özet panelindeki düğme) gösterin.
-4. *İsteğe bağlı.* **Ayarlar** (menüde Hesap grubu): telefon ve e-postayı değiştirin, parola alanlarını gösterin. Ad ve rolün yalnızca yönetici tarafından değiştirildiğini söyleyin.
+4. *İsteğe bağlı.* **Ayarlar** (soldaki Hesap grubu ya da başlık çubuğunda adınıza tıklayınca **Hesap Ayarları**): telefon ve e-postayı değiştirin, parola alanlarını gösterin. Ad ve rolün yalnızca yönetici tarafından değiştirildiğini söyleyin.
 
 **Hesap değiştirmek zaman alır:** dört hesap yerine yalnızca `kabul` ve `dr.aydin` ile ilerleyin; C-2 için
 `dr.arslan`'a geçmek gerekir, süre yoksa atlayın ve kalp pili kuralını sözle anlatın.
@@ -100,7 +100,7 @@ Visual Studio'da önceden açık bekletin, her birinde 20-30 saniye:
 | AI yanlış söylerse? | Çıktı şemaya göre doğrulanır, hekim onayı olmadan kayda yazılmaz, güvenlik kuralları ayrıca çalışır. |
 | Hasta verisi AI'a gidiyor mu? | Ad, kimlik no, telefon ve adres alanları gitmez; yaş, cinsiyet, alerji, hastalık, ilaç ve maskelenmiş not gider. Serbest nottaki üçüncü kişi adları güvenle ayıklanamaz, bu yüzden yalnızca kurgusal veri kullanıyoruz. |
 | Silinen kayıt ne olur? | Soft delete. Tıbbi kaydı olan hasta veya hekim hiç silinemez. |
-| Nasıl test ettiniz? | 82 birim ve entegrasyon testi, gerçek PostgreSQL üzerinde geçici veritabanıyla. Ekranlar ayrıca otomatik açılıp denendi. |
+| Nasıl test ettiniz? | 91 birim ve entegrasyon testi, gerçek PostgreSQL üzerinde geçici veritabanıyla. Ekranlar ayrıca otomatik açılıp denendi. |
 | Neden testlerde gerçek veritabanı? | Çakışma engeli, `jsonb` ve kısıtlar PostgreSQL'e özgü; sahte veritabanı bunları sınayamaz. |
 | İki kişi aynı kaydı değiştirirse? | Her satırda sürüm (`xmin`) var; ikinci kayıt reddedilir, kullanıcı güncel veriyi görür. |
 | Parolalar nasıl saklanıyor? | PBKDF2-SHA256, 210.000 tekrar ve kişiye özel tuz; 5 hatalı denemede hesap 5 dakika kilitlenir. |
