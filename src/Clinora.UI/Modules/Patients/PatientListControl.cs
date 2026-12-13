@@ -104,6 +104,13 @@ public partial class PatientListControl : BaseModuleControl, ICreatesRecords
 
     public void CreateNew() => Edit(null);
 
+    /// <summary>Lists the patients matching a text typed elsewhere, such as the main window search box.</summary>
+    public void Search(string text)
+    {
+        searchControl.Text = text;
+        Reload();
+    }
+
     private void Edit(Guid? id)
     {
         using var form = _dialogs.Create<PatientEditForm>(new EditTarget(id));

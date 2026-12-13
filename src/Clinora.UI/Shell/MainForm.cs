@@ -56,6 +56,8 @@ public partial class MainForm : RibbonForm
         btnAccount.ItemClick += (_, _) => OpenModule("settings");
         btnNewPatient.ItemClick += (_, _) => CreateIn("patients");
         btnNewAppointment.ItemClick += (_, _) => CreateIn("calendar");
+        repositorySearch.KeyDown += OnSearchKeyDown;
+        repositorySearch.ButtonClick += (sender, _) => SearchPatients((ButtonEdit)sender!);
         btnCloseAll.ItemClick += (_, _) => tabbedView.Controller.CloseAll();
         tabbedView.DocumentClosed += (_, e) => Forget(e.Document);
         tabbedView.DocumentActivated += (_, e) => (e.Document.Control as BaseModuleControl)?.RefreshIfStale();
@@ -142,6 +144,7 @@ public partial class MainForm : RibbonForm
     {
         btnNewPatient.Visibility = VisibleIf(_session.Has(Permission.EditPatients));
         btnNewAppointment.Visibility = VisibleIf(_session.Has(Permission.ManageAppointments));
+        groupSearch.Visible = _session.Has(Permission.ViewPatients);
         groupQuick.Visible = _session.Has(Permission.EditPatients) || _session.Has(Permission.ManageAppointments);
     }
 
@@ -154,6 +157,31 @@ public partial class MainForm : RibbonForm
         if (OpenModule(key) is ICreatesRecords module)
         {
             BeginInvoke(module.CreateNew);
+        }
+    }
+
+    private void OnSearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Enter && sender is ButtonEdit editor)
+        {
+            e.SuppressKeyPress = true;
+            SearchPatients(editor);
+        }
+    }
+
+    /// <summary>Opens the patient list filtered by the text, from whichever screen the user is on.</summary>
+    private void SearchPatients(ButtonEdit editor)
+    {
+        var text = editor.Text.Trim();
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        editor.EditValue = null;
+        if (OpenModule("patients") is Modules.Patients.PatientListControl list)
+        {
+            list.Search(text);
         }
     }
 
