@@ -258,6 +258,11 @@ public partial class DashboardModule : BaseModuleControl
         }
     }
 
+    // Chart text uses the same face as the rest of the application, smoothed and a little larger than the default.
+    private static readonly Font ChartText = new("Segoe UI", 10F);
+    private static readonly Font AxisText = new("Segoe UI", 9F);
+    private static readonly Font ValueText = new("Segoe UI Semibold", 9.5F);
+
     private static void Plot(ChartControl chart, string title, ViewType type, IEnumerable<(string Argument, int Value, Color Color)> points)
     {
         // Keep titles and axis labels; adaptive layout would hide them in a compact dashboard.
@@ -278,6 +283,7 @@ public partial class DashboardModule : BaseModuleControl
             TextColor = TextColor,
             Alignment = StringAlignment.Near,
             Indent = 8,
+            EnableAntialiasing = DefaultBoolean.True,
         });
 
         // Arguments are captions: "07.11" must not be read as a date.
@@ -294,9 +300,11 @@ public partial class DashboardModule : BaseModuleControl
             // Shares read better than raw counts; the legend sits beside the ring.
             series.LabelsVisibility = DefaultBoolean.True;
             series.Label.TextPattern = "{VP:0%}";
-            series.LegendTextPattern = "{A}  ({V})";
+            series.LegendTextPattern = "{A}   {V}";
             ((PieSeriesLabel)series.Label).Position = PieSeriesLabelPosition.Inside;
             series.Label.TextColor = Color.White;
+            series.Label.Font = ValueText;
+            series.Label.EnableAntialiasing = DefaultBoolean.True;
             series.Label.Border.Visibility = DefaultBoolean.False;
             series.Label.BackColor = Color.Transparent;
             ((DoughnutSeriesView)series.View).HoleRadiusPercent = 58;
@@ -305,6 +313,14 @@ public partial class DashboardModule : BaseModuleControl
             chart.Legend.Border.Visibility = DefaultBoolean.False;
             chart.Legend.BackColor = Color.Transparent;
             chart.Legend.TextColor = TextColor;
+            chart.Legend.Font = ChartText;
+            chart.Legend.EnableAntialiasing = DefaultBoolean.True;
+            chart.Legend.VerticalIndent = 8;
+            chart.Legend.TextOffset = 8;
+            chart.Legend.MarkerSize = new Size(12, 12);
+            // Plain colour squares instead of the default little ring segments.
+            chart.CustomDrawSeriesPoint -= DrawSquareMarker;
+            chart.CustomDrawSeriesPoint += DrawSquareMarker;
         }
         else
         {
@@ -313,7 +329,10 @@ public partial class DashboardModule : BaseModuleControl
             series.Label.Border.Visibility = DefaultBoolean.False;
             series.Label.BackColor = Color.Transparent;
             series.Label.TextColor = TextColor;
+            series.Label.Font = ValueText;
+            series.Label.EnableAntialiasing = DefaultBoolean.True;
             ((BarSeriesLabel)series.Label).Position = BarSeriesLabelPosition.Top;
+            series.Label.LineVisibility = DefaultBoolean.False;
             ((BarSeriesView)series.View).BarWidth = 0.6;
             ((BarSeriesView)series.View).FillStyle.FillMode = FillMode.Solid;
         }
@@ -333,16 +352,34 @@ public partial class DashboardModule : BaseModuleControl
             diagram.AxisX.Tickmarks.MinorVisible = false;
             diagram.AxisX.Color = Gridline;
             diagram.AxisX.Label.TextColor = MutedText;
+            diagram.AxisX.Label.Font = AxisText;
+            diagram.AxisX.Label.EnableAntialiasing = DefaultBoolean.True;
             diagram.AxisY.Color = Color.Transparent;
             diagram.AxisY.GridLines.Color = Gridline;
             diagram.AxisY.Tickmarks.Visible = false;
             diagram.AxisY.Tickmarks.MinorVisible = false;
             diagram.AxisY.Label.TextColor = MutedText;
+            diagram.AxisY.Label.Font = AxisText;
+            diagram.AxisY.Label.EnableAntialiasing = DefaultBoolean.True;
             // Counts are whole numbers: the axis must not show 0,3 or 2,7.
             var highest = series.Points.Cast<SeriesPoint>().Select(p => p.Values[0]).DefaultIfEmpty(0).Max();
             diagram.AxisY.NumericScaleOptions.AutoGrid = false;
             diagram.AxisY.NumericScaleOptions.GridSpacing = Math.Max(1, Math.Ceiling(highest / 5));
             diagram.AxisY.Label.TextPattern = "{V:0}";
         }
+    }
+
+    private static void DrawSquareMarker(object? sender, CustomDrawSeriesPointEventArgs e)
+    {
+        var size = e.LegendMarkerSize.IsEmpty ? new Size(12, 12) : e.LegendMarkerSize;
+        var marker = new Bitmap(size.Width, size.Height);
+        using (var graphics = Graphics.FromImage(marker))
+        using (var brush = new SolidBrush(e.SeriesPoint.Color))
+        {
+            graphics.FillRectangle(brush, 0, 0, size.Width, size.Height);
+        }
+
+        e.LegendMarkerImage = marker;
+        e.DisposeLegendMarkerImage = true;
     }
 }
