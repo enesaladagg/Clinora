@@ -511,7 +511,7 @@ public partial class TreatmentForm
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (HasUnsavedChanges && _canEdit
+        if (HasUnsavedChanges && _canEdit && !DiscardsChanges
             && !GridHelpers.Confirm(this, "Kaydedilmemiş değişiklikler var. Kaydetmeden kapatılsın mı?"))
         {
             e.Cancel = true;

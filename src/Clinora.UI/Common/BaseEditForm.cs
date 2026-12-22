@@ -27,6 +27,11 @@ public class BaseEditForm : XtraForm
     [Browsable(false)]
     public bool IsBusy => _operation.IsBusy;
 
+    /// <summary>Set when the session ends: the window then closes without asking about unsaved work.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool DiscardsChanges { get; set; }
+
     protected void Attach(ExceptionPresenter presenter) => _presenter = presenter;
 
     protected virtual Task LoadDataAsync(CancellationToken cancellationToken) => Task.CompletedTask;

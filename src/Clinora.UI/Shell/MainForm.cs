@@ -371,6 +371,12 @@ public partial class MainForm : RibbonForm
             // Dialogs on top have their own message loop and must end before the main window can.
             foreach (var (form, _) in hidden.Where(h => h.Form != this && !h.Form.IsDisposed).Reverse())
             {
+                if (form is BaseEditForm editor)
+                {
+                    // Nobody can answer a question on a window that is hidden behind the lock.
+                    editor.DiscardsChanges = true;
+                }
+
                 form.DialogResult = DialogResult.Cancel;
                 form.Close();
             }

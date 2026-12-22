@@ -17,7 +17,13 @@ public partial class LockForm : BaseEditForm
         txtUser.Text = session.Current?.DisplayName;
         btnSave.Click += OnUnlock;
         // Closing the window any other way must not unlock, so every other way out is signing out.
-        btnCancel.DialogResult = DialogResult.Abort;
+        btnCancel.Click += (_, _) =>
+        {
+            if (GridHelpers.Confirm(this, "Oturum kapatılsın mı? Kaydedilmemiş çalışma varsa kaybolur."))
+            {
+                DialogResult = DialogResult.Abort;
+            }
+        };
         AcceptButton = btnSave;
     }
 
