@@ -5,14 +5,14 @@ namespace Clinora.UI.Common;
 
 internal static class Prompts
 {
-    /// <summary>Asks for a mandatory justification; null when the user gives up.</summary>
-    public static string? AskReason(IWin32Window? owner, string title)
+    /// <summary>Asks for a mandatory text, usually a justification; null when the user gives up.</summary>
+    public static string? AskReason(IWin32Window? owner, string title, string prompt = "Gerekçe")
     {
         var answer = XtraInputBox.Show(new XtraInputBoxArgs
         {
             Owner = owner,
             Caption = title,
-            Prompt = "Gerekçe",
+            Prompt = prompt,
             DefaultResponse = string.Empty,
         })?.ToString();
 

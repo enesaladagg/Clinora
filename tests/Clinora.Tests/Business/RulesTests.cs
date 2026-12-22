@@ -4,6 +4,7 @@ using Clinora.Business.AI.Pipeline;
 using Clinora.Business.AI.Safety;
 using Clinora.Business.Dtos;
 using Clinora.Business.Scheduling;
+using Clinora.Business.Services;
 using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Medical;
@@ -75,6 +76,19 @@ public sealed class RulesTests
         var procedure = RiskRuleEngine.Evaluate(new RiskCheckRequest(
             Patient(pacemaker: true), [], ["TENS ve sıcak uygulama"]));
         Assert.Equal(RiskSeverity.Critical, procedure.OverallSeverity);
+
+        // Free wordings and every electrical entry of the pick list are caught as well; the rest is allowed.
+        string[] electrical =
+        [
+            "TENS uygulaması", "TENS ve sıcak uygulama", "Elektrik stimülasyonu", "İnterferansiyel akım",
+            "Kısa dalga diyatermi", "Manyetik alan tedavisi",
+        ];
+        foreach (var name in SessionProcedures.For(ExaminationSpecialty.Physiotherapy).Append("elektrik akımı"))
+        {
+            var expected = electrical.Contains(name) || name == "elektrik akımı" ? RiskSeverity.Critical : (RiskSeverity?)null;
+            Assert.Equal(expected, RiskRuleEngine.Evaluate(
+                new RiskCheckRequest(Patient(pacemaker: true), [], [name])).OverallSeverity);
+        }
 
         // Keywords start words: "TENS" is not found inside "hipertansiyon", an X-ray is no surgery.
         Assert.Null(RiskRuleEngine.Evaluate(new RiskCheckRequest(

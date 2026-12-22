@@ -27,7 +27,7 @@
     { "first": "Nitrate", "second": "Pde5Inhibitor", "severity": "Critical", "explanation": "Ağır ve ölümcül hipotansiyon gelişebilir.", "recommendation": "Birlikte kesinlikle kullanılmamalıdır." }
   ],
   "procedureRules": [
-    { "keywords": [ "TENS", "ELEKTROTERAPİ", "ELEKTRİK STİMÜLASYON" ], "requiresPacemaker": true, "severity": "Critical", "explanation": "Elektriksel akım kalp pilinin çalışmasını bozabilir.", "recommendation": "Elektroterapi uygulamayın." },
+    { "keywords": [ "TENS", "NMES", "ELEKTRİK", "ELEKTROTERAPİ", "ELEKTRO TERAPİ", "ELEKTROSTİMÜLASYON", "İNTERFERANS", "GALVANİK", "FARADİK", "DİYATERMİ", "MANYETİK ALAN" ], "requiresPacemaker": true, "severity": "Critical", "explanation": "Elektrik akımı ve manyetik alan kalp pilinin çalışmasını bozabilir.", "recommendation": "Elektroterapi, diyatermi ve manyetik alan uygulamayın." },
     { "keywords": [ "DİŞ ÇEKİM", "DİŞ ÇEKİLMESİ", "İMPLANT", "CERRAHİ", "AMELİYAT", "KÜRETAJ" ], "requiresDrugClass": "Anticoagulant", "severity": "High", "explanation": "Antikoagülan kullanan hastada cerrahi işlem kanama riski taşır.", "recommendation": "INR kontrolü yapın ve hekimiyle koordine edin." }
   ]
 }

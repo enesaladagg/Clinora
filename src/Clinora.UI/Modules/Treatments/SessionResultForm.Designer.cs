@@ -97,7 +97,7 @@ partial class SessionResultForm
         this.errorProvider.ContainerControl = this;
         this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-        this.ClientSize = new System.Drawing.Size(520, 280);
+        this.ClientSize = new System.Drawing.Size(620, 280);
         this.Controls.Add(this.layoutMain);
         this.Name = "SessionResultForm";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
