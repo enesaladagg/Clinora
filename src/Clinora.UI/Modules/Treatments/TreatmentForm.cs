@@ -4,6 +4,7 @@ using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Json;
+using Clinora.UI.Bootstrap;
 using Clinora.UI.Common;
 using DevExpress.Utils;
 using DevExpress.XtraCharts;
@@ -18,6 +19,7 @@ public partial class TreatmentForm : BaseEditForm
     private readonly ITreatmentService _treatments;
     private readonly IUserSessionContext _session;
     private readonly IDialogFactory _dialogs;
+    private readonly UserPreferences _preferences;
     private readonly BindingList<FindingRow> _findingRows = [];
     private readonly Guid _treatmentId;
     private TreatmentDetail? _detail;
@@ -32,9 +34,11 @@ public partial class TreatmentForm : BaseEditForm
         IMedicationService medications,
         IUserSessionContext session,
         IDialogFactory dialogs,
+        UserPreferences preferences,
         ExceptionPresenter presenter,
         TreatmentTarget target)
     {
+        _preferences = preferences;
         _treatments = treatments;
         _ai = ai;
         _reports = reports;

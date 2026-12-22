@@ -32,6 +32,7 @@ public static class AppHost
             .AddProvider(new FileLoggerProvider()));
         services.AddClinicBusiness(configuration);
         services.AddSingleton<ExceptionPresenter>();
+        services.AddSingleton<UserPreferences>();
         services.AddSingleton<IDialogFactory, DialogFactory>();
 
         return services.BuildServiceProvider(

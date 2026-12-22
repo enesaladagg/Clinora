@@ -64,7 +64,7 @@ public partial class TreatmentForm
     /// <summary>True when a real model, not the rule engine, would answer.</summary>
     private bool RemoteAi => _ai.PreferredProvider != AiProviderKind.Offline;
 
-    private bool AutoAiAllowed => RemoteAi && _canEdit && btnCopilot.Enabled && !IsDisposed;
+    private bool AutoAiAllowed => RemoteAi && _preferences.AutomaticAi && _canEdit && btnCopilot.Enabled && !IsDisposed;
 
     private string LiveText => $"{txtComplaint.Text.Trim()}\n{memoNotes.Text.Trim()}".Trim();
 
@@ -98,7 +98,7 @@ public partial class TreatmentForm
         await RunBackgroundAsync(async token =>
         {
             ShowStrip("Canlı öneri hazırlanıyor…", _ruleSummary);
-            var response = await _ai.ParseClinicalNoteAsync(_treatmentId, text, token);
+            var response = await _ai.SuggestFromNoteAsync(_treatmentId, text, token);
             var result = response.Result;
             if (!result.IsAssessed)
             {
@@ -144,7 +144,9 @@ public partial class TreatmentForm
         {
             ShowCopilot();
             memoAiNote.Text = _liveText;
-            PresentParse(live);
+            // From here on the suggestion is a report the doctor has seen, so it is stored like any other.
+            _ = RunAiAsync(async token =>
+                PresentParse(await _ai.KeepSuggestionAsync(_treatmentId, _liveText, live, token)));
             return;
         }
 

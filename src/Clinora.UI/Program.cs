@@ -4,6 +4,7 @@ using Clinora.UI.Common;
 using Clinora.UI.Shell;
 using DevExpress.XtraEditors;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Clinora.UI;
 
@@ -17,6 +18,25 @@ internal static class Program
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         ApplicationConfiguration.Initialize();
         UiSetup.Apply();
+        FileLoggerProvider.RemoveOld(FileLoggerProvider.Folder, DateTime.Now);
+
+        // Attached before anything else can fail, with a log of its own: the services may be what fails.
+        using var startupLog = LoggerFactory.Create(logging => logging.AddProvider(new FileLoggerProvider()));
+        var presenter = new ExceptionPresenter(startupLog.CreateLogger<ExceptionPresenter>());
+        Application.ThreadException += (_, e) => presenter.Present(e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception exception)
+            {
+                presenter.Present(exception);
+            }
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            // Nobody waited for this work, so there is no action of the user to explain; it is only logged.
+            presenter.Log(e.Exception);
+            e.SetObserved();
+        };
 
         if (!AppHost.HasLocalSettings())
         {
@@ -30,17 +50,6 @@ internal static class Program
         }
 
         using var services = AppHost.BuildServices();
-        var presenter = services.GetRequiredService<ExceptionPresenter>();
-        Application.ThreadException += (_, e) => presenter.Present(e.Exception);
-        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-        {
-            if (e.ExceptionObject is Exception exception)
-            {
-                presenter.Present(exception);
-            }
-        };
-        TaskScheduler.UnobservedTaskException += (_, e) => e.SetObserved();
-
         var dialogs = services.GetRequiredService<IDialogFactory>();
         using (var splash = dialogs.Create<SplashForm>())
         {

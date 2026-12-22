@@ -1,6 +1,8 @@
 using Clinora.Business.AI.Contracts;
+using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.Entities.Exceptions;
+using Clinora.UI.Bootstrap;
 using Clinora.UI.Common;
 using DevExpress.XtraEditors;
 
@@ -14,18 +16,25 @@ public partial class SettingsModule : BaseModuleControl
 {
     private const string PasswordRules = "Parola en az 8 karakter olmalı, en az bir harf ve bir rakam içermelidir.";
     private const string Privacy =
-        "Hastaya ait ad, kimlik numarası, telefon ve adres bilgileri yapay zekâ servislerine gönderilmez.";
+        "Hastanın kendi adı, kimlik numarası, telefonu ve adresi gönderilmeden önce gizlenir.\n" +
+        "Notta geçen başka kişilerin adları gizlenemeyebilir; bu yüzden ücretsiz servislerle yalnızca kurgusal veri kullanın.";
 
     private readonly IAccountSettingsService _settings;
     private readonly IAuthenticationService _authentication;
     private readonly IAIAnalysisService _ai;
+    private readonly IUserSessionContext _session;
+    private readonly UserPreferences _preferences;
 
     public SettingsModule(
         IAccountSettingsService settings,
         IAuthenticationService authentication,
         IAIAnalysisService ai,
+        IUserSessionContext session,
+        UserPreferences preferences,
         ExceptionPresenter presenter)
     {
+        _session = session;
+        _preferences = preferences;
         _settings = settings;
         _authentication = authentication;
         _ai = ai;
@@ -34,6 +43,8 @@ public partial class SettingsModule : BaseModuleControl
 
         labelRules.Text = PasswordRules;
         labelPrivacy.Text = Privacy;
+        checkAutomaticAi.Checked = preferences.AutomaticAi;
+        checkAutomaticAi.CheckedChanged += (_, _) => _preferences.AutomaticAi = checkAutomaticAi.Checked;
         btnSaveContact.Click += (_, _) => SaveContact();
         btnChangePassword.Click += (_, _) => ChangePassword();
     }
@@ -56,6 +67,10 @@ public partial class SettingsModule : BaseModuleControl
         txtEmail.Properties.ReadOnly = !profile.HasPerson;
         btnSaveContact.Enabled = profile.HasPerson;
 
+        // Only the treating doctor works with the assistant.
+        itemCheckAutomaticAi.Visibility = _session.Has(Permission.UseAi)
+            ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
+            : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
         txtAi.Text = _ai.PreferredProvider switch
         {
             Entities.Enums.AiProviderKind.Gemini => "Gemini AI (yedek: Groq, çevrimdışı kurallar)",

@@ -9,12 +9,15 @@ using DevExpress.XtraBars.Docking2010.Views.Tabbed;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinora.UI.Shell;
 
 public partial class MainForm : RibbonForm
 {
+    private const int DefaultIdleMinutes = 10;
+
     private static readonly Dictionary<string, string> NavigationIcons = new()
     {
         ["dashboard"] = "dashboard",
@@ -26,17 +29,24 @@ public partial class MainForm : RibbonForm
         ["doctors"] = "doctor",
         ["departments"] = "building",
         ["staff"] = "staff",
+        ["audit"] = "shield",
         ["settings"] = "settings",
     };
 
     private readonly IServiceScopeFactory _scopes;
     private readonly IUserSessionContext _session;
     private readonly IAIAnalysisService _ai;
+    private readonly IDialogFactory _dialogs;
+    private readonly IdleWatch _idle;
     private readonly Dictionary<string, (BaseDocument Document, IServiceScope Scope)> _open = [];
 
     public MainForm(
-        IServiceScopeFactory scopes, IUserSessionContext session, IAIAnalysisService ai)
+        IServiceScopeFactory scopes, IUserSessionContext session, IAIAnalysisService ai,
+        IDialogFactory dialogs, IConfiguration configuration, TimeProvider time)
     {
+        _dialogs = dialogs;
+        _idle = new IdleWatch(TimeSpan.FromMinutes(configuration.GetValue("Security:IdleLockMinutes", DefaultIdleMinutes)), time);
+        _idle.Idle += (_, _) => Lock();
         _scopes = scopes;
         _session = session;
         _ai = ai;
@@ -73,6 +83,7 @@ public partial class MainForm : RibbonForm
 
     private readonly Dictionary<string, AccordionControlElement> _navigation = [];
     private bool _collapsed;
+    private bool _locked;
 
     public bool SignOutRequested { get; private set; }
 
@@ -117,10 +128,13 @@ public partial class MainForm : RibbonForm
         {
             OpenModule("today");
         }
+
+        _idle.Start();
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
+        _idle.Dispose();
         foreach (var (_, scope) in _open.Values)
         {
             scope.Dispose();
@@ -333,6 +347,41 @@ public partial class MainForm : RibbonForm
     {
         SignOutRequested = true;
         Close();
+    }
+
+    /// <summary>Hides every open window behind a password prompt; unsaved work is kept.</summary>
+    internal void Lock()
+    {
+        if (_locked)
+        {
+            return;
+        }
+
+        _locked = true;
+        var hidden = Application.OpenForms.Cast<Form>().Where(f => f.Visible).Select(f => (Form: f, f.Opacity)).ToList();
+        hidden.ForEach(h => h.Form.Opacity = 0);
+        bool unlocked;
+        using (var form = _dialogs.Create<LockForm>())
+        {
+            unlocked = form.ShowDialog(this) == DialogResult.OK;
+        }
+
+        if (!unlocked)
+        {
+            // Dialogs on top have their own message loop and must end before the main window can.
+            foreach (var (form, _) in hidden.Where(h => h.Form != this && !h.Form.IsDisposed).Reverse())
+            {
+                form.DialogResult = DialogResult.Cancel;
+                form.Close();
+            }
+
+            BeginInvoke(SignOut);
+            return;
+        }
+
+        hidden.Where(h => !h.Form.IsDisposed).ToList().ForEach(h => h.Form.Opacity = h.Opacity);
+        _idle.Touch();
+        _locked = false;
     }
 
     private void Forget(BaseDocument document)

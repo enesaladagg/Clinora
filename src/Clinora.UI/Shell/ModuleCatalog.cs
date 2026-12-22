@@ -25,6 +25,7 @@ internal static class ModuleCatalog
         new("doctors", "Hekimler", "Kartlar ve giriş hesapları", "Yönetim", Permission.ManageOrganization, typeof(DoctorListControl)),
         new("departments", "Bölümler", "Poliklinikler ve süreler", "Yönetim", Permission.ManageOrganization, typeof(DepartmentListControl)),
         new("staff", "Personel", "Kartlar ve giriş hesapları", "Yönetim", Permission.ManageOrganization, typeof(StaffListControl)),
+        new("audit", "İşlem Geçmişi", "Kim, ne zaman, ne yaptı", "Yönetim", Permission.ViewAuditLog, typeof(AuditLogControl)),
         new("settings", "Ayarlar", "Profil ve parola", "Hesap", Permission.ManageOwnAccount, typeof(SettingsModule)),
     ];
 }

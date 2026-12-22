@@ -78,7 +78,14 @@ internal static class Captions
         AiAnalysisType.PostCare => "Bakım talimatı",
         AiAnalysisType.Summary => "Hasta özeti",
         AiProviderKind.Offline => "Çevrimdışı",
-        DayOfWeek day =>TurkishText.Culture.DateTimeFormat.GetDayName(day),
+        AuditAction.SignedIn => "Oturum açtı",
+        AuditAction.SignInFailed => "Başarısız giriş",
+        AuditAction.PasswordChanged => "Parola değiştirdi",
+        AuditAction.Viewed => "Görüntüledi",
+        AuditAction.Created => "Ekledi",
+        AuditAction.Updated => "Değiştirdi",
+        AuditAction.Deleted => "Sildi",
+        DayOfWeek day => TurkishText.Culture.DateTimeFormat.GetDayName(day),
         _ => Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty,
     };
 

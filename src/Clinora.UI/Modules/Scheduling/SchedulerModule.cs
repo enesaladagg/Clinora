@@ -273,15 +273,8 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         else
         {
             Add(e, "Muayeneyi aç",
-                _session.Current?.DoctorId == appointment.DoctorId && appointment.Status != AppointmentStatus.NoShow,
-                () =>
-                {
-                    if (!future || GridHelpers.Confirm(
-                            this, $"Bu randevu {local:dd.MM.yyyy HH:mm} tarihinde. Muayene şimdiden açılsın mı?"))
-                    {
-                        OpenConsultation(appointment.Id);
-                    }
-                });
+                _session.Current?.DoctorId == appointment.DoctorId && !future && appointment.Status != AppointmentStatus.NoShow,
+                () => OpenConsultation(appointment.Id));
         }
         Add(e, "İptal et", open || appointment.Status == AppointmentStatus.CheckedIn, () =>
         {

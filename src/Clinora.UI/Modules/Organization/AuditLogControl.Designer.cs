@@ -1,0 +1,183 @@
+namespace Clinora.UI.Modules.Organization;
+
+partial class AuditLogControl
+{
+    private System.ComponentModel.IContainer components = null;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && components != null)
+        {
+            components.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void InitializeComponent()
+    {
+        this.components = new System.ComponentModel.Container();
+        this.layoutControl = new DevExpress.XtraLayout.LayoutControl();
+        this.rootGroup = new DevExpress.XtraLayout.LayoutControlGroup();
+        this.gridControl = new DevExpress.XtraGrid.GridControl();
+        this.gridView = new DevExpress.XtraGrid.Views.Grid.GridView();
+        this.dateFrom = new DevExpress.XtraEditors.DateEdit();
+        this.itemDateFrom = new DevExpress.XtraLayout.LayoutControlItem();
+        this.dateTo = new DevExpress.XtraEditors.DateEdit();
+        this.itemDateTo = new DevExpress.XtraLayout.LayoutControlItem();
+        this.btnRefresh = new DevExpress.XtraEditors.SimpleButton();
+        this.itemBtnRefresh = new DevExpress.XtraLayout.LayoutControlItem();
+        this.itemGridControl = new DevExpress.XtraLayout.LayoutControlItem();
+        this.colgridViewAt = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colgridViewUserName = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colgridViewAction = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colgridViewSubject = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colgridViewDetail = new DevExpress.XtraGrid.Columns.GridColumn();
+        ((System.ComponentModel.ISupportInitialize)(this.layoutControl)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.gridControl)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.gridView)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.dateFrom.Properties.CalendarTimeProperties)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.dateFrom.Properties)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.dateTo.Properties.CalendarTimeProperties)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.dateTo.Properties)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.rootGroup)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemDateFrom)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemDateTo)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnRefresh)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemGridControl)).BeginInit();
+        this.layoutControl.SuspendLayout();
+        this.SuspendLayout();
+        this.dateFrom.EditValue = null;
+        this.dateFrom.Name = "dateFrom";
+        this.dateFrom.StyleController = this.layoutControl;
+        this.dateFrom.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
+        this.dateFrom.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+        this.dateFrom.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+        this.layoutControl.Controls.Add(this.dateFrom);
+        this.itemDateFrom.Control = this.dateFrom;
+        this.itemDateFrom.Name = "itemDateFrom";
+        this.itemDateFrom.Text = "Başlangıç";
+        this.itemDateFrom.OptionsTableLayoutItem.RowIndex = 0;
+        this.itemDateFrom.OptionsTableLayoutItem.ColumnIndex = 0;
+        this.dateTo.EditValue = null;
+        this.dateTo.Name = "dateTo";
+        this.dateTo.StyleController = this.layoutControl;
+        this.dateTo.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
+        this.dateTo.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+        this.dateTo.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+        this.layoutControl.Controls.Add(this.dateTo);
+        this.itemDateTo.Control = this.dateTo;
+        this.itemDateTo.Name = "itemDateTo";
+        this.itemDateTo.Text = "Bitiş";
+        this.itemDateTo.OptionsTableLayoutItem.RowIndex = 0;
+        this.itemDateTo.OptionsTableLayoutItem.ColumnIndex = 1;
+        this.btnRefresh.Name = "btnRefresh";
+        this.btnRefresh.StyleController = this.layoutControl;
+        this.btnRefresh.Text = "Yenile";
+        this.layoutControl.Controls.Add(this.btnRefresh);
+        this.itemBtnRefresh.Control = this.btnRefresh;
+        this.itemBtnRefresh.Name = "itemBtnRefresh";
+        this.itemBtnRefresh.TextVisible = false;
+        this.itemBtnRefresh.OptionsTableLayoutItem.RowIndex = 0;
+        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 2;
+        this.gridControl.MainView = this.gridView;
+        this.gridControl.Name = "gridControl";
+        this.gridControl.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { this.gridView });
+        this.gridView.GridControl = this.gridControl;
+        this.gridView.Name = "gridView";
+        this.gridView.OptionsView.ShowGroupPanel = false;
+        this.gridView.OptionsBehavior.Editable = false;
+        this.gridView.OptionsBehavior.ReadOnly = true;
+        this.colgridViewAt.Caption = "Zaman";
+        this.colgridViewAt.FieldName = "At";
+        this.colgridViewAt.Name = "colgridViewAt";
+        this.colgridViewAt.Visible = true;
+        this.colgridViewAt.VisibleIndex = 0;
+        this.colgridViewAt.Width = 150;
+        this.colgridViewUserName.Caption = "Kullanıcı";
+        this.colgridViewUserName.FieldName = "UserName";
+        this.colgridViewUserName.Name = "colgridViewUserName";
+        this.colgridViewUserName.Visible = true;
+        this.colgridViewUserName.VisibleIndex = 1;
+        this.colgridViewUserName.Width = 210;
+        this.colgridViewAction.Caption = "İşlem";
+        this.colgridViewAction.FieldName = "Action";
+        this.colgridViewAction.Name = "colgridViewAction";
+        this.colgridViewAction.Visible = true;
+        this.colgridViewAction.VisibleIndex = 2;
+        this.colgridViewAction.Width = 130;
+        this.colgridViewSubject.Caption = "Kayıt türü";
+        this.colgridViewSubject.FieldName = "Subject";
+        this.colgridViewSubject.Name = "colgridViewSubject";
+        this.colgridViewSubject.Visible = true;
+        this.colgridViewSubject.VisibleIndex = 3;
+        this.colgridViewSubject.Width = 160;
+        this.colgridViewDetail.Caption = "Ayrıntı";
+        this.colgridViewDetail.FieldName = "Detail";
+        this.colgridViewDetail.Name = "colgridViewDetail";
+        this.colgridViewDetail.Visible = true;
+        this.colgridViewDetail.VisibleIndex = 4;
+        this.colgridViewDetail.Width = 420;
+        this.gridView.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { this.colgridViewAt, this.colgridViewUserName, this.colgridViewAction, this.colgridViewSubject, this.colgridViewDetail });
+        this.layoutControl.Controls.Add(this.gridControl);
+        this.itemGridControl.Control = this.gridControl;
+        this.itemGridControl.Name = "itemGridControl";
+        this.itemGridControl.TextVisible = false;
+        this.itemGridControl.OptionsTableLayoutItem.RowIndex = 1;
+        this.itemGridControl.OptionsTableLayoutItem.ColumnIndex = 0;
+        this.itemGridControl.OptionsTableLayoutItem.ColumnSpan = 4;
+        this.rootGroup.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
+        this.rootGroup.GroupBordersVisible = false;
+        this.rootGroup.Name = "rootGroup";
+        this.rootGroup.TextVisible = false;
+        this.rootGroup.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Clear();
+        this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Clear();
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 210D });
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 190D });
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 100D });
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
+        this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 34D });
+        this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 100D });
+        this.rootGroup.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemDateFrom, this.itemDateTo, this.itemBtnRefresh, this.itemGridControl });
+        this.layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
+        this.layoutControl.Name = "layoutControl";
+        this.layoutControl.Root = this.rootGroup;
+        this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+        this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+        this.Controls.Add(this.layoutControl);
+        this.Name = "AuditLogControl";
+        this.Size = new System.Drawing.Size(1100, 640);
+        ((System.ComponentModel.ISupportInitialize)(this.layoutControl)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.gridControl)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.gridView)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.dateFrom.Properties.CalendarTimeProperties)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.dateFrom.Properties)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.dateTo.Properties.CalendarTimeProperties)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.dateTo.Properties)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.rootGroup)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemDateFrom)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemDateTo)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnRefresh)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemGridControl)).EndInit();
+        this.layoutControl.ResumeLayout(false);
+        this.ResumeLayout(false);
+    }
+
+    private DevExpress.XtraLayout.LayoutControl layoutControl;
+    private DevExpress.XtraLayout.LayoutControlGroup rootGroup;
+    private DevExpress.XtraGrid.GridControl gridControl;
+    private DevExpress.XtraGrid.Views.Grid.GridView gridView;
+    private DevExpress.XtraEditors.DateEdit dateFrom;
+    private DevExpress.XtraLayout.LayoutControlItem itemDateFrom;
+    private DevExpress.XtraEditors.DateEdit dateTo;
+    private DevExpress.XtraLayout.LayoutControlItem itemDateTo;
+    private DevExpress.XtraEditors.SimpleButton btnRefresh;
+    private DevExpress.XtraLayout.LayoutControlItem itemBtnRefresh;
+    private DevExpress.XtraLayout.LayoutControlItem itemGridControl;
+    private DevExpress.XtraGrid.Columns.GridColumn colgridViewAt;
+    private DevExpress.XtraGrid.Columns.GridColumn colgridViewUserName;
+    private DevExpress.XtraGrid.Columns.GridColumn colgridViewAction;
+    private DevExpress.XtraGrid.Columns.GridColumn colgridViewSubject;
+    private DevExpress.XtraGrid.Columns.GridColumn colgridViewDetail;
+}

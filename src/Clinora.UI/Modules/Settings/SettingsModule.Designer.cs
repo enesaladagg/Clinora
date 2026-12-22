@@ -49,6 +49,8 @@ partial class SettingsModule
         this.txtAi = new DevExpress.XtraEditors.TextEdit();
         this.itemAi = new DevExpress.XtraLayout.LayoutControlItem();
         this.labelPrivacy = new DevExpress.XtraEditors.LabelControl();
+        this.checkAutomaticAi = new DevExpress.XtraEditors.CheckEdit();
+        this.itemCheckAutomaticAi = new DevExpress.XtraLayout.LayoutControlItem();
         this.itemLabelPrivacy = new DevExpress.XtraLayout.LayoutControlItem();
         this.emptyFiller = new DevExpress.XtraLayout.EmptySpaceItem();
         ((System.ComponentModel.ISupportInitialize)(this.layoutControl)).BeginInit();
@@ -70,6 +72,8 @@ partial class SettingsModule
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnChangePassword)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemAi)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemLabelPrivacy)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.checkAutomaticAi.Properties)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemCheckAutomaticAi)).BeginInit();
         this.layoutControl.SuspendLayout();
         this.SuspendLayout();
         this.txtName.Name = "txtName";
@@ -135,6 +139,16 @@ partial class SettingsModule
         this.labelPrivacy.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
         this.labelPrivacy.Appearance.Options.UseTextOptions = true;
         this.layoutControl.Controls.Add(this.labelPrivacy);
+        this.checkAutomaticAi.Name = "checkAutomaticAi";
+        this.checkAutomaticAi.StyleController = this.layoutControl;
+        this.checkAutomaticAi.Properties.Caption = "Ben yazarken otomatik öneri hazırla (not, yapay zekâ servisine kendiliğinden gönderilir)";
+        this.layoutControl.Controls.Add(this.checkAutomaticAi);
+        this.itemCheckAutomaticAi.Control = this.checkAutomaticAi;
+        this.itemCheckAutomaticAi.Name = "itemCheckAutomaticAi";
+        this.itemCheckAutomaticAi.TextVisible = false;
+        this.itemCheckAutomaticAi.OptionsTableLayoutItem.RowIndex = 2;
+        this.itemCheckAutomaticAi.OptionsTableLayoutItem.ColumnIndex = 0;
+        this.itemCheckAutomaticAi.OptionsTableLayoutItem.ColumnSpan = 2;
         this.itemName.Control = this.txtName;
         this.itemName.Name = "itemName";
         this.itemName.Text = "Ad soyad";
@@ -254,8 +268,9 @@ partial class SettingsModule
         this.groupApp.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
         this.groupApp.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 190D });
         this.groupApp.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 32D });
-        this.groupApp.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 44D });
-        this.groupApp.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemAi, this.itemLabelPrivacy });
+        this.groupApp.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 60D });
+        this.groupApp.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 34D });
+        this.groupApp.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemAi, this.itemLabelPrivacy, this.itemCheckAutomaticAi });
         this.rootGroup.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
         this.rootGroup.GroupBordersVisible = false;
         this.rootGroup.Name = "rootGroup";
@@ -275,7 +290,7 @@ partial class SettingsModule
         this.groupApp.OptionsTableLayoutItem.ColumnIndex = 0;
         this.groupApp.OptionsTableLayoutItem.ColumnSpan = 2;
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 288D });
-        this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 136D });
+        this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 186D });
         this.emptyFiller.Name = "emptyFiller";
         this.emptyFiller.OptionsTableLayoutItem.RowIndex = 2;
         this.emptyFiller.OptionsTableLayoutItem.ColumnIndex = 0;
@@ -309,6 +324,8 @@ partial class SettingsModule
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnChangePassword)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemAi)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemLabelPrivacy)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.checkAutomaticAi.Properties)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemCheckAutomaticAi)).EndInit();
         this.layoutControl.ResumeLayout(false);
         this.ResumeLayout(false);
     }
@@ -333,6 +350,8 @@ partial class SettingsModule
     private DevExpress.XtraEditors.SimpleButton btnChangePassword;
     private DevExpress.XtraEditors.TextEdit txtAi;
     private DevExpress.XtraEditors.LabelControl labelPrivacy;
+    private DevExpress.XtraEditors.CheckEdit checkAutomaticAi;
+    private DevExpress.XtraLayout.LayoutControlItem itemCheckAutomaticAi;
     private DevExpress.XtraLayout.LayoutControlItem itemName;
     private DevExpress.XtraLayout.LayoutControlItem itemUsername;
     private DevExpress.XtraLayout.LayoutControlItem itemRole;
