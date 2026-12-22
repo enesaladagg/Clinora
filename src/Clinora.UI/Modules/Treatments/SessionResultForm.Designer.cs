@@ -39,6 +39,8 @@ partial class SessionResultForm
         ((System.ComponentModel.ISupportInitialize)(this.errorProvider)).BeginInit();
         this.layoutMain.SuspendLayout();
         this.SuspendLayout();
+        this.spinPain.Properties.IsFloatValue = false;
+        this.spinPain.Properties.MaskSettings.Set("mask", "d");
         this.spinPain.Name = "spinPain";
         this.spinPain.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.True;
         this.spinPain.StyleController = this.layoutMain;
