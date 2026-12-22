@@ -89,6 +89,23 @@ public sealed class DashboardTests : IClassFixture<BusinessFixture>
     }
 
     [Fact]
+    public async Task Therapy_plans_are_offered_only_where_they_can_be_opened()
+    {
+        var authentication = _app.Get<IAuthenticationService>();
+        var treatments = _app.Get<ITreatmentService>();
+        foreach (var (user, expected) in new[]
+                 {
+                     (SeedCredentials.PhysiotherapyUsername, true), (SeedCredentials.InternalMedicineUsername, false),
+                     (SeedCredentials.AdminUsername, false),
+                 })
+        {
+            await authentication.SignInAsync(user, PostgresFixture.DemoPassword, Ct);
+            Assert.Equal(expected, await treatments.CanCreateTherapyPlanAsync(Ct));
+            authentication.SignOut();
+        }
+    }
+
+    [Fact]
     public async Task Snapshot_summarises_the_seeded_clinic_for_permitted_roles()
     {
         var authentication = _app.Get<IAuthenticationService>();

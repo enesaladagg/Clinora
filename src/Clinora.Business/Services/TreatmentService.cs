@@ -33,6 +33,9 @@ public interface ITreatmentService
     /// <summary>The therapy plan or consultation behind a calendar entry, if any.</summary>
     Task<Guid?> FindByAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken = default);
 
+    /// <summary>False for everyone but a doctor whose department treats in sessions.</summary>
+    Task<bool> CanCreateTherapyPlanAsync(CancellationToken cancellationToken = default);
+
     Task<Guid> CreateTherapyPlanAsync(TherapyPlanModel model, CancellationToken cancellationToken = default);
 
     Task SaveClinicalDataAsync(ClinicalDataModel model, CancellationToken cancellationToken = default);
@@ -236,6 +239,18 @@ internal sealed class TreatmentService : ITreatmentService
 
         await work.CommitAsync(cancellationToken);
         return consultation.Id;
+    }
+
+    public async Task<bool> CanCreateTherapyPlanAsync(CancellationToken cancellationToken = default)
+    {
+        if (!_session.Has(Permission.EditClinical) || _session.Current?.DoctorId is not { } doctorId)
+        {
+            return false;
+        }
+
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        return await work.Repository<Doctor>().AnyAsync(
+            d => d.Id == doctorId && d.Department!.SupportsMultiSession, cancellationToken);
     }
 
     public async Task<Guid> CreateTherapyPlanAsync(
