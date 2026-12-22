@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Clinora.Business.Dtos;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.DXErrorProvider;
 using Clinora.Entities.Exceptions;
@@ -14,8 +15,10 @@ public class BaseEditForm : XtraForm
 {
     private readonly UiOperation _operation;
     private const string ProgramName = "Clinora";
+    private const int PatientStripHeight = 40;
     private readonly InlineBanner _banner = new() { Dock = DockStyle.Top, Visible = false };
     private DialogHeader? _header;
+    private LabelControl? _patient;
     private ExceptionPresenter? _presenter;
 
     public BaseEditForm()
@@ -43,6 +46,10 @@ public class BaseEditForm : XtraForm
     /// <summary>Windows with their own heading switch the common one off.</summary>
     [Browsable(false)]
     protected virtual bool HasHeader => true;
+
+    /// <summary>True for a window that must always say which patient it is about.</summary>
+    [Browsable(false)]
+    protected virtual bool NamesPatient => false;
 
     /// <summary>False for a window whose rows are laid out by hand.</summary>
     [Browsable(false)]
@@ -109,8 +116,48 @@ public class BaseEditForm : XtraForm
         Controls.Add(_header);
         // The last control in the z-order docks first, so the heading sits above the banner and the fields.
         _banner.SendToBack();
+        var added = _header.Height;
+        if (NamesPatient)
+        {
+            _patient = new LabelControl
+            {
+                Name = "labelPatient",
+                Text = " ",
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Dock = DockStyle.Top,
+                MinimumSize = new Size(0, LogicalToDeviceUnits(PatientStripHeight)),
+            };
+            Controls.Add(_patient);
+            _patient.SendToBack();
+            added += _patient.Height;
+        }
+
         _header.SendToBack();
-        Grow(_header.Height);
+        Grow(added);
+    }
+
+    /// <summary>Fills the strip under the heading; a long profile gets as many lines as it needs.</summary>
+    protected void ShowPatient(TreatmentDetail detail)
+    {
+        if (_patient is null)
+        {
+            return;
+        }
+
+        var before = _patient.Height;
+        PatientStrip.Show(_patient, detail.Profile, detail.PatientName);
+        var gap = LogicalToDeviceUnits(9);
+        _patient.Padding = new Padding(_patient.Padding.Left, gap, _patient.Padding.Right, gap);
+        Grow(_patient.Height - before);
+    }
+
+    /// <summary>Replaces the line under the title once the record is known.</summary>
+    protected void SetHint(string hint)
+    {
+        if (_header is not null)
+        {
+            _header.Hint = hint;
+        }
     }
 
     private void MoveTitle()

@@ -219,53 +219,16 @@ public partial class TreatmentForm : BaseEditForm
         ApplyPermissions(detail, owner);
     }
 
-    /// <summary>Free text shown in a label that understands markup.</summary>
-    private static string Plain(string text) => text.Replace("<", "&lt;");
-
     /// <summary>Always visible strip, so allergies are seen before anything is prescribed.</summary>
     private void ShowProfile(MedicalProfile profile)
     {
-        var parts = new List<string>();
-        if (profile.HasPacemaker)
-        {
-            parts.Add("<b>KALP PİLİ VAR</b>");
-        }
-
-        parts.Add(profile.Allergies.Count == 0
-            ? "Alerji: kayıt yok"
-            : $"<b>Alerji:</b> {string.Join(", ", profile.Allergies.Select(a => $"{Plain(a.Name)} ({Captions.Of(a.Severity)})"))}");
-        if (profile.ChronicConditions.Count > 0)
-        {
-            parts.Add($"<b>Kronik:</b> {string.Join(", ", profile.ChronicConditions.Select(Plain))}");
-        }
-
-        if (profile.CurrentMedications.Count > 0)
-        {
-            parts.Add($"<b>Kullandığı:</b> {string.Join(", ", profile.CurrentMedications.Select(Plain))}");
-        }
-
-        var dangerous = profile.HasPacemaker || profile.Allergies.Count > 0;
-        var tone = dangerous ? Tone.Danger : profile.HasWarnings ? Tone.Warning : Tone.Success;
-        labelProfile.AllowHtmlString = true;
-        labelProfile.Text = string.Join("      ", parts);
-        labelProfile.Appearance.BackColor = tone.Back;
-        labelProfile.Appearance.ForeColor = tone.Fore;
-        labelProfile.ImageOptions.SvgImage = Icons.Get(dangerous || profile.HasWarnings ? "warning" : "shield", tone.Fore);
-        labelProfile.ImageOptions.SvgImageSize = new Size(20, 20);
-        labelProfile.ImageAlignToText = ImageAlignToText.LeftCenter;
-        labelProfile.IndentBetweenImageAndText = LogicalToDeviceUnits(8);
-        labelProfile.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-        labelProfile.Appearance.Options.UseBackColor = true;
-        labelProfile.Appearance.Options.UseForeColor = true;
-        labelProfile.Appearance.Options.UseTextOptions = true;
-        labelProfile.Padding = new System.Windows.Forms.Padding(LogicalToDeviceUnits(12), 2, 8, 2);
+        PatientStrip.Show(labelProfile, profile);
 
         // Without a fixed height the layout keeps the strip one line tall and cuts long profiles off.
         var height = LogicalToDeviceUnits(40);
         itemLabelProfile.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
         itemLabelProfile.MaxSize = new Size(0, height);
         itemLabelProfile.MinSize = new Size(1, height);
-        labelProfile.ToolTip = string.Join(Environment.NewLine, parts).Replace("<b>", string.Empty).Replace("</b>", string.Empty);
     }
 
     private void ShowSteps(TreatmentDetail detail)
