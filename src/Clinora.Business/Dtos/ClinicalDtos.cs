@@ -85,7 +85,13 @@ public sealed record TreatmentDetail(
     IReadOnlyList<PrescriptionDto> Prescriptions,
     MedicalProfile Profile,
     uint Version,
-    RecordAbilities Abilities);
+    RecordAbilities Abilities,
+    DocumentFacts Document);
+
+/// <summary>What a printed document says about the patient and the doctor.</summary>
+public sealed record DocumentFacts(
+    string PatientName, string ProtocolNumber, string NationalId, DateOnly BirthDate, Gender Gender,
+    string DoctorName, string DiplomaNumber, string DepartmentName, DateTime? StartedAt, DateTime? CompletedAt);
 
 /// <summary>What the record's lifecycle state allows now; the screen enables its buttons from this.</summary>
 public sealed record RecordAbilities(

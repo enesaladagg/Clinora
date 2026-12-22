@@ -601,20 +601,14 @@ public partial class TreatmentForm : BaseEditForm
 
         var prescriptions = _detail.Prescriptions
             .SelectMany(p => p.Items)
-            .Select(i => $"- {i.MedicationName}, {i.Frequency}, {i.DurationDays} gün");
+            .Select(i => $"- {i.MedicationName}, {i.Frequency}, {i.DurationDays} gün")
+            .ToArray();
         richEpicrisis.Text = string.Join(Environment.NewLine,
         [
-            "EPİKRİZ",
-            $"Hasta: {_detail.PatientName}",
-            $"Hekim: {_detail.DoctorName}",
-            $"Tarih: {DateTime.Today:dd.MM.yyyy}",
-            string.Empty,
             $"Şikâyet: {txtComplaint.Text}",
             $"Tanı: {txtDiagnosisCode.Text} {txtDiagnosisName.Text}",
             $"Klinik not: {memoNotes.Text}",
-            string.Empty,
-            "Reçete:",
-            .. prescriptions,
+            .. prescriptions.Length == 0 ? Array.Empty<string>() : [string.Empty, "Reçete:", .. prescriptions],
         ]);
         MarkChanged();
     }
@@ -629,9 +623,8 @@ public partial class TreatmentForm : BaseEditForm
             return;
         }
 
-        ClinicalDocuments.SaveAs(
-            this, $"Recete-{prescription.PrescriptionNumber}",
-            path => ClinicalDocuments.WritePrescription(_detail, prescription, path));
+        var detail = _detail;
+        SaveDocument($"Recete-{prescription.PrescriptionNumber}", path => ClinicalDocuments.WritePrescriptionAsync(detail, prescription, path));
     }
 
     private void SaveEpicrisisPdf()
@@ -643,9 +636,34 @@ public partial class TreatmentForm : BaseEditForm
         }
 
         // What is on screen is exported, saved or not.
-        ClinicalDocuments.SaveAs(
-            this, $"Epikriz-{_detail.PatientName}-{DateTime.Today:yyyy-MM-dd}",
-            path => richEpicrisis.ExportToPdf(path));
+        var detail = _detail;
+        var text = richEpicrisis.Text.Trim();
+        // The protocol number instead of the name: a file name is seen by more people than the file.
+        SaveDocument(
+            $"Epikriz-{detail.Document.ProtocolNumber}-{DateTime.Today:yyyy-MM-dd}",
+            path => ClinicalDocuments.WriteEpicrisisAsync(detail, text, path));
+    }
+
+    private void SaveDocument(string name, Func<string, Task> write)
+    {
+        if (ClinicalDocuments.AskPath(this, name) is not { } path)
+        {
+            return;
+        }
+
+        Execute(async _ =>
+        {
+            try
+            {
+                await write(path);
+                GridExport.Announce(this, path);
+            }
+            catch (Exception exception) when (exception is System.IO.IOException or UnauthorizedAccessException)
+            {
+                // Typically the file is still open in a PDF reader.
+                Toast.Warn(this, "PDF kaydedilemedi", "Dosya açıksa kapatıp yeniden deneyin.");
+            }
+        });
     }
 
     private sealed record PrescriptionLine(string PrescriptionNumber, DateTime IssuedAt, string Medications, string? RiskReason);
