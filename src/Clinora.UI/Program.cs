@@ -13,9 +13,16 @@ internal static class Program
     // Deliberately not "async Task Main": the continuation after the first await would leave the
     // STA thread that Windows Forms requires. Startup work is awaited inside SplashForm.
     [STAThread]
-    private static void Main()
+    private static int Main(string[] args)
     {
+        var screenshots = ScreenshotRunner.RequestedFolder(args);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        if (screenshots is not null)
+        {
+            // The first call wins: the pictures get the same size on every computer.
+            Application.SetHighDpiMode(HighDpiMode.DpiUnaware);
+        }
+
         ApplicationConfiguration.Initialize();
         UiSetup.Apply();
         FileLoggerProvider.RemoveOld(FileLoggerProvider.Folder, DateTime.Now);
@@ -46,7 +53,12 @@ internal static class Program
                 "Clinora",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
-            return;
+            return 0;
+        }
+
+        if (screenshots is not null)
+        {
+            return ScreenshotRunner.Run(screenshots);
         }
 
         using var services = AppHost.BuildServices();
@@ -55,7 +67,7 @@ internal static class Program
         {
             if (splash.ShowDialog() != DialogResult.OK)
             {
-                return;
+                return 0;
             }
         }
 
@@ -65,7 +77,7 @@ internal static class Program
             {
                 if (login.ShowDialog() != DialogResult.OK)
                 {
-                    return;
+                    return 0;
                 }
             }
 
@@ -74,7 +86,7 @@ internal static class Program
             services.GetRequiredService<IAuthenticationService>().SignOut();
             if (!main.SignOutRequested)
             {
-                return;
+                return 0;
             }
         }
     }
