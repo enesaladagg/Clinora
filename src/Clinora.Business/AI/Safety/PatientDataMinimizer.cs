@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using Clinora.Entities.Common;
 
@@ -10,6 +10,8 @@ namespace Clinora.Business.AI.Safety;
 /// </summary>
 internal static partial class PatientDataMinimizer
 {
+    private const int MaxSuffix = 6;
+
     public static string Mask(string? text, params string?[] patientNameParts)
     {
         if (string.IsNullOrWhiteSpace(text))
@@ -20,49 +22,66 @@ internal static partial class PatientDataMinimizer
         var masked = Email().Replace(text, "[e-posta]");
         masked = NationalId().Replace(masked, "[kimlik]");
         masked = Phone().Replace(masked, "[telefon]");
+        masked = FixedLine().Replace(masked, "[telefon]");
 
-        var compare = TurkishText.Culture.CompareInfo;
+        // Compared without Turkish letters and case, so "AYSE" and "ayşe" are both found. Folding keeps the length.
         foreach (var part in patientNameParts
                      .Where(p => !string.IsNullOrWhiteSpace(p))
-                     .SelectMany(p => p!.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                     .Where(p => p.Length >= 2))
+                     .SelectMany(p => p!.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries))
+                     .Where(p => p.Length >= 2)
+                     .OrderByDescending(p => p.Length))
         {
-            var start = 0;
-            while (start < masked.Length)
-            {
-                var index = compare.IndexOf(
-                    masked.AsSpan(start), part, CompareOptions.IgnoreCase, out var length);
-                if (index < 0)
-                {
-                    break;
-                }
-
-                index += start;
-                // Only at the start of a word, so that Turkish suffixes are kept: "Ali'nin".
-                if (index == 0 || !char.IsLetter(masked[index - 1]))
-                {
-                    var end = index + length;
-                    if (end == masked.Length || !char.IsLetter(masked[end]))
-                    {
-                        masked = string.Concat(masked.AsSpan(0, index), "[hasta]", masked.AsSpan(end));
-                        start = index + "[hasta]".Length;
-                        continue;
-                    }
-                }
-
-                start = index + length;
-            }
+            masked = MaskName(masked, Fold(part));
         }
 
         return masked;
     }
 
+    private static string MaskName(string text, string name)
+    {
+        var folded = Fold(text);
+        var result = new StringBuilder(text.Length);
+        var from = 0;
+        while (folded.IndexOf(name, from, StringComparison.Ordinal) is var index and >= 0)
+        {
+            var end = index + name.Length;
+            var wordEnd = end;
+            while (wordEnd < text.Length && char.IsLetter(text[wordEnd]))
+            {
+                wordEnd++;
+            }
+
+            var startsWord = index == 0 || !char.IsLetter(text[index - 1]);
+            // "Ayşenin": a suffix written without an apostrophe. Only for a capitalised word and a name long
+            // enough not to be the beginning of an ordinary one.
+            var suffix = wordEnd - end;
+            var matches = startsWord
+                && (suffix == 0 || (name.Length >= 4 && suffix <= MaxSuffix && char.IsUpper(text[index])));
+            result.Append(text, from, index - from).Append(matches ? "[hasta]" : text.AsSpan(index, name.Length));
+            from = end;
+        }
+
+        return result.Append(text, from, text.Length - from).ToString();
+    }
+
+    private static string Fold(string text) => string.Create(text.Length, text, static (target, source) =>
+    {
+        for (var i = 0; i < source.Length; i++)
+        {
+            target[i] = TurkishText.FoldForSearch(source[i].ToString()) is [var letter] ? letter : source[i];
+        }
+    });
+
     [GeneratedRegex(@"[\w.+-]+@[\w-]+\.[\w.-]+")]
     private static partial Regex Email();
 
-    [GeneratedRegex(@"(?<!\d)[1-9]\d{10}(?!\d)")]
+    [GeneratedRegex(@"(?<!\d)[1-9](?:[ .-]?\d){10}(?!\d)")]
     private static partial Regex NationalId();
 
     [GeneratedRegex(@"(?<!\d)(?:\+?90[\s-]?|0)?\(?5\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)")]
     private static partial Regex Phone();
+
+    // Fixed lines need their leading zero or country code; otherwise laboratory values would match.
+    [GeneratedRegex(@"(?<!\d)(?:\+?90[\s-]?|0)\(?[2-4]\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)")]
+    private static partial Regex FixedLine();
 }
