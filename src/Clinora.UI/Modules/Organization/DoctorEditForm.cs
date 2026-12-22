@@ -48,6 +48,13 @@ public partial class DoctorEditForm : BaseEditForm
         bindingSource.DataSource = _model;
         dateBirth.EditValue = _model.BirthDate.ToDateTime(TimeOnly.MinValue);
         Text = _model.Id is null ? "Yeni Hekim" : "Hekim Kartı";
+        if (_model.Id is null)
+        {
+            // A suggested birth date or gender would be saved by mistake sooner or later.
+            dateBirth.EditValue = null;
+            lookGender.EditValue = null;
+        }
+
         foreach (var hour in _model.WorkingHours)
         {
             _hourRows.Add(new WorkingHourRow
@@ -75,6 +82,11 @@ public partial class DoctorEditForm : BaseEditForm
     {
         viewHours.Commit();
         bindingSource.EndEdit();
+        if (lookGender.EditValue is not Gender)
+        {
+            _model.Gender = (Gender)(-1);
+        }
+
         _model.BirthDate = dateBirth.EditValue is DateTime birth ? DateOnly.FromDateTime(birth) : default;
         _model.WorkingHours = _hourRows.Select(row => new WorkingHourModel
         {
@@ -89,6 +101,7 @@ public partial class DoctorEditForm : BaseEditForm
             [nameof(DoctorEditModel.LastName)] = txtLastName,
             [nameof(DoctorEditModel.NationalId)] = txtNationalId,
             [nameof(DoctorEditModel.BirthDate)] = dateBirth,
+            [nameof(DoctorEditModel.Gender)] = lookGender,
             [nameof(DoctorEditModel.Phone)] = txtPhone,
             [nameof(DoctorEditModel.Email)] = txtEmail,
             [nameof(DoctorEditModel.DepartmentId)] = lookDepartment,

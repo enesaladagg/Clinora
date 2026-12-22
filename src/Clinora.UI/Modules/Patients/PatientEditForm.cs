@@ -55,7 +55,8 @@ public partial class PatientEditForm : BaseEditForm
         }
     }
 
-    protected override string HeaderHint => "Kimlik, iletişim ve tıbbi bilgiler";
+    protected override string HeaderHint
+        => _showMedicalProfile ? "Kimlik, iletişim ve tıbbi bilgiler" : "Kimlik ve iletişim bilgileri";
 
     protected override string SavedText => "Hasta kaydedildi";
 
@@ -130,14 +131,6 @@ public partial class PatientEditForm : BaseEditForm
         Collect();
 
         errorProvider.ClearErrors();
-        if (lookGender.EditValue is null)
-        {
-            errorProvider.SetError(lookGender, "Cinsiyet seçin.");
-            ShowBanner("Cinsiyet seçin.");
-            lookGender.Select();
-            return;
-        }
-
         var fields = new Dictionary<string, Control>
         {
             [nameof(PatientEditModel.FirstName)] = txtFirstName,
@@ -154,6 +147,12 @@ public partial class PatientEditForm : BaseEditForm
 
     private void Collect()
     {
+        if (lookGender.EditValue is not Gender)
+        {
+            // An empty choice leaves the first gender in the model; a value outside the list fails the check instead.
+            _model.Gender = (Gender)(-1);
+        }
+
         _model.BirthDate = dateBirth.EditValue is DateTime birth ? DateOnly.FromDateTime(birth) : default;
 
         _model.Allergies = _allergyRows.Select(row => new AllergyModel

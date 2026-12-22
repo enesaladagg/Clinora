@@ -41,11 +41,22 @@ public partial class StaffEditForm : BaseEditForm
         dateBirth.EditValue = _model.BirthDate.ToDateTime(TimeOnly.MinValue);
         dateHire.EditValue = _model.HireDate.ToDateTime(TimeOnly.MinValue);
         Text = _model.Id is null ? "Yeni Personel" : "Personel Kartı";
+        if (_model.Id is null)
+        {
+            // A suggested birth date or gender would be saved by mistake sooner or later.
+            dateBirth.EditValue = null;
+            lookGender.EditValue = null;
+        }
     }
 
     private void OnSave(object? sender, EventArgs e)
     {
         bindingSource.EndEdit();
+        if (lookGender.EditValue is not Gender)
+        {
+            _model.Gender = (Gender)(-1);
+        }
+
         _model.BirthDate = dateBirth.EditValue is DateTime birth ? DateOnly.FromDateTime(birth) : default;
         _model.HireDate = dateHire.EditValue is DateTime hire ? DateOnly.FromDateTime(hire) : default;
 
@@ -55,6 +66,7 @@ public partial class StaffEditForm : BaseEditForm
             [nameof(StaffEditModel.LastName)] = txtLastName,
             [nameof(StaffEditModel.NationalId)] = txtNationalId,
             [nameof(StaffEditModel.BirthDate)] = dateBirth,
+            [nameof(StaffEditModel.Gender)] = lookGender,
             [nameof(StaffEditModel.Phone)] = txtPhone,
             [nameof(StaffEditModel.Email)] = txtEmail,
             [nameof(StaffEditModel.HireDate)] = dateHire,
