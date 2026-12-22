@@ -257,6 +257,9 @@ partial class SettingsModule
         this.itemLabelPrivacy.Control = this.labelPrivacy;
         this.itemLabelPrivacy.Name = "itemLabelPrivacy";
         this.itemLabelPrivacy.TextVisible = false;
+        this.itemLabelPrivacy.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+        this.itemLabelPrivacy.MinSize = new System.Drawing.Size(1, 56);
+        this.itemLabelPrivacy.MaxSize = new System.Drawing.Size(0, 56);
         this.itemLabelPrivacy.OptionsTableLayoutItem.RowIndex = 1;
         this.itemLabelPrivacy.OptionsTableLayoutItem.ColumnIndex = 0;
         this.itemLabelPrivacy.OptionsTableLayoutItem.ColumnSpan = 2;
