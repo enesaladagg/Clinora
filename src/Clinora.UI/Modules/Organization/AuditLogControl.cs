@@ -28,8 +28,9 @@ public partial class AuditLogControl : BaseModuleControl
         var rows = await _audit.ListAsync(
             DateOnly.FromDateTime(dateFrom.DateTime), DateOnly.FromDateTime(dateTo.DateTime), cancellationToken);
         gridControl.DataSource = rows.Select(r => new Line(
-            r.At, r.UserName, r.Action, AuditTexts.Subject(r.Subject), AuditTexts.Detail(r.Action, r.Detail))).ToList();
+            r.At, r.UserName, r.Action, AuditTexts.Subject(r.Subject), r.SubjectName ?? string.Empty,
+            AuditTexts.Detail(r.Action, r.Detail))).ToList();
     }
 
-    private sealed record Line(DateTime At, string UserName, AuditAction Action, string Subject, string Detail);
+    private sealed record Line(DateTime At, string UserName, AuditAction Action, string Subject, string SubjectName, string Detail);
 }

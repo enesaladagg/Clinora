@@ -4,6 +4,7 @@ using Clinora.DataAccess.UnitOfWork;
 using Clinora.Entities.Clinical;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Json;
+using Clinora.Entities.People;
 using Clinora.Entities.Scheduling;
 
 namespace Clinora.Business.Services;
@@ -65,12 +66,14 @@ internal sealed class AiReportService : IAiReportService
     private readonly IUnitOfWorkFactory _unitOfWork;
     private readonly IUserSessionContext _session;
     private readonly TimeProvider _timeProvider;
+    private readonly AuditService _audit;
 
-    public AiReportService(IUnitOfWorkFactory unitOfWork, IUserSessionContext session, TimeProvider timeProvider)
+    public AiReportService(IUnitOfWorkFactory unitOfWork, IUserSessionContext session, TimeProvider timeProvider, AuditService audit)
     {
         _unitOfWork = unitOfWork;
         _session = session;
         _timeProvider = timeProvider;
+        _audit = audit;
     }
 
     public async Task<AiPendingSummary> GetPendingAsync(CancellationToken cancellationToken = default)
@@ -137,6 +140,10 @@ internal sealed class AiReportService : IAiReportService
             .ToHashSet();
         var mayReview = _session.Has(Permission.UseAi);
         var isOwnPatient = (await OwnPatientIdsAsync(work, session.DoctorId, cancellationToken)).Contains(patientId);
+        if (reports.Count > 0)
+        {
+            await _audit.ViewedAsync(nameof(Patient), patientId, cancellationToken);
+        }
 
         return reports
             .OrderByDescending(r => r.CreatedAt)

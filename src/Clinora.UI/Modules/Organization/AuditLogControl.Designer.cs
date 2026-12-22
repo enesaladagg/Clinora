@@ -32,6 +32,7 @@ partial class AuditLogControl
         this.colgridViewUserName = new DevExpress.XtraGrid.Columns.GridColumn();
         this.colgridViewAction = new DevExpress.XtraGrid.Columns.GridColumn();
         this.colgridViewSubject = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colgridViewSubjectName = new DevExpress.XtraGrid.Columns.GridColumn();
         this.colgridViewDetail = new DevExpress.XtraGrid.Columns.GridColumn();
         ((System.ComponentModel.ISupportInitialize)(this.layoutControl)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.gridControl)).BeginInit();
@@ -112,13 +113,19 @@ partial class AuditLogControl
         this.colgridViewSubject.Visible = true;
         this.colgridViewSubject.VisibleIndex = 3;
         this.colgridViewSubject.Width = 160;
+        this.colgridViewSubjectName.Caption = "Kime ait";
+        this.colgridViewSubjectName.FieldName = "SubjectName";
+        this.colgridViewSubjectName.Name = "colgridViewSubjectName";
+        this.colgridViewSubjectName.Visible = true;
+        this.colgridViewSubjectName.VisibleIndex = 4;
+        this.colgridViewSubjectName.Width = 230;
         this.colgridViewDetail.Caption = "Ayrıntı";
         this.colgridViewDetail.FieldName = "Detail";
         this.colgridViewDetail.Name = "colgridViewDetail";
         this.colgridViewDetail.Visible = true;
-        this.colgridViewDetail.VisibleIndex = 4;
-        this.colgridViewDetail.Width = 420;
-        this.gridView.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { this.colgridViewAt, this.colgridViewUserName, this.colgridViewAction, this.colgridViewSubject, this.colgridViewDetail });
+        this.colgridViewDetail.VisibleIndex = 5;
+        this.colgridViewDetail.Width = 330;
+        this.gridView.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { this.colgridViewAt, this.colgridViewUserName, this.colgridViewAction, this.colgridViewSubject, this.colgridViewSubjectName, this.colgridViewDetail });
         this.layoutControl.Controls.Add(this.gridControl);
         this.itemGridControl.Control = this.gridControl;
         this.itemGridControl.Name = "itemGridControl";
@@ -179,5 +186,6 @@ partial class AuditLogControl
     private DevExpress.XtraGrid.Columns.GridColumn colgridViewUserName;
     private DevExpress.XtraGrid.Columns.GridColumn colgridViewAction;
     private DevExpress.XtraGrid.Columns.GridColumn colgridViewSubject;
+    private DevExpress.XtraGrid.Columns.GridColumn colgridViewSubjectName;
     private DevExpress.XtraGrid.Columns.GridColumn colgridViewDetail;
 }

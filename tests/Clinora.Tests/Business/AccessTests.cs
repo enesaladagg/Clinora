@@ -116,6 +116,7 @@ public sealed class AccessTests : IClassFixture<BusinessFixture>
         var change = Assert.Single(lines, l => l.Action == AuditAction.Updated && l.Subject == nameof(Patient));
         Assert.Contains(nameof(Patient.Address), change.Detail);
         Assert.DoesNotContain("Gizli", change.Detail);
+        Assert.StartsWith("Mehmet Kaya", change.SubjectName);
     }
 
     [Fact]
