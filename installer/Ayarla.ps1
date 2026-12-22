@@ -2,7 +2,9 @@
 # bağlantı ayarı (app\appsettings.Local.json). Parolalar yalnızca bu bilgisayarda kalır.
 param(
     # Kurulum sihirbazında girilen demo parolasını taşıyan geçici dosya; okunduktan sonra silinir.
-    [string]$DemoPasswordFile
+    [string]$DemoPasswordFile,
+    # Veritabanının portunu başka bir program almışsa sıradaki boş porta geçer; parola ve kayıtlar değişmez.
+    [switch]$YeniPort
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,6 +31,17 @@ function Get-FreePort([int]$First) {
         try { $listener.Start(); return $port } catch { } finally { $listener.Stop() }
     }
     throw "Boş port bulunamadı ($First-$($First + 19))."
+}
+
+if ($YeniPort) {
+    if (-not ((Test-Path -LiteralPath $envFile) -and (Test-Path -LiteralPath $settingsFile))) { exit 1 }
+    $port = Get-FreePort 5432
+    $text = [System.IO.File]::ReadAllText($envFile) -replace '(?m)^POSTGRES_PORT=\d+', "POSTGRES_PORT=$port"
+    [System.IO.File]::WriteAllText($envFile, $text, $utf8)
+    $settings = [System.IO.File]::ReadAllText($settingsFile) -replace 'Port=\d+', "Port=$port"
+    [System.IO.File]::WriteAllText($settingsFile, $settings, $utf8)
+    Write-Host "Port kullanımda; veritabanı $port portuna geçti."
+    exit 0
 }
 
 $demoPassword = $null

@@ -31,7 +31,14 @@ goto docker_yok
 :docker_hazir
 echo Veritabanı hazırlanıyor (ilk açılışta birkaç dakika sürebilir)...
 docker compose -f "%~dp0docker-compose.yml" up -d --wait postgres
+if not errorlevel 1 goto ac
+rem Portu baska bir program almis olabilir: bos bir porta gecip bir kez daha dener.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Ayarla.ps1" -YeniPort
 if errorlevel 1 goto hata
+docker compose -f "%~dp0docker-compose.yml" up -d --wait postgres
+if errorlevel 1 goto hata
+
+:ac
 
 echo Clinora açılıyor...
 start "" "%~dp0app\Clinora.UI.exe"

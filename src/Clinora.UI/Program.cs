@@ -21,8 +21,8 @@ internal static class Program
         if (!AppHost.HasLocalSettings())
         {
             XtraMessageBox.Show(
-                "Veritabanı bağlantı ayarı bulunamadı. Proje klasöründeki Clinora-Baslat.cmd dosyasını çalıştırın " +
-                "veya önce Kurulum.ps1 betiğini çalıştırın.",
+                "Veritabanı bağlantı ayarı bulunamadı. Uygulamayı doğrudan değil, Clinora kısayolundan açın; " +
+                "kaynak koddan çalıştırıyorsanız Clinora-Baslat.cmd dosyasını kullanın.",
                 "Clinora",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);

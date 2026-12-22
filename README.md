@@ -63,6 +63,12 @@ ya da istek sınırına takılırsa istek Groq'a geçer. Zaman sınırları
 | Yapay zeka | Google Gemini ve Groq API (HttpClient), çevrimdışı kural motoru |
 | Doğrulama ve test | FluentValidation, xUnit |
 
+## Kurulum paketi
+
+Setup ile kurulum, ekran görüntüleri ve sorun giderme: [docs/KURULUM_REHBERI.md](docs/KURULUM_REHBERI.md).
+Paket `scripts\build-installer.ps1` ile üretilir; DevExpress değerlendirme sürümünü içerdiği için depoda yoktur.
+Gantt, UML ve ER diyagramları [docs/diagrams](docs/diagrams) klasöründedir.
+
 ## Gereksinimler
 
 - Windows 10 veya 11 (64 bit)

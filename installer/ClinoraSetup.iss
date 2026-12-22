@@ -1,9 +1,12 @@
 ﻿; Clinora kurulum paketi (Inno Setup 6).
-; Derlemeden önce uygulama "yayin" klasörüne yayımlanmalıdır; Olustur.ps1 ikisini birlikte yapar.
+; Derlemeden önce uygulama "yayin" klasörüne yayımlanmalıdır; scripts\build-installer.ps1 ikisini birlikte yapar.
 ; Çıkan setup.exe DevExpress değerlendirme sürümünü içerir: yalnızca yerel kullanım içindir, dağıtılmaz.
 
 #define AppName "Clinora"
-#define AppVer "1.1"
+; Sürüm, projenin sürümünden build-installer.ps1 ile gelir.
+#ifndef AppVer
+  #define AppVer "0.0"
+#endif
 
 [Setup]
 AppId={{8E3C2A51-6F0B-4C1D-9B7E-3A2D5C1F0E42}
@@ -21,6 +24,8 @@ SetupIconFile=..\src\Clinora.UI\Assets\Clinora.ico
 UninstallDisplayIcon={app}\app\Clinora.UI.exe
 UninstallDisplayName={#AppName}
 InfoBeforeFile=Bilgi.txt
+WizardImageFile=assets\sihirbaz.png
+WizardSmallImageFile=assets\logo.png
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -31,14 +36,29 @@ CloseApplications=yes
 [Languages]
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 
+[Messages]
+turkish.FinishedHeadingLabel=Clinora kuruldu
+turkish.FinishedLabel=Clinora artık bilgisayarınızda. İlk açılışta veritabanı hazırlanır; bu birkaç dakika sürebilir. Sonraki açılışlarda Başlat menüsündeki Clinora kısayolunu kullanın.
+turkish.FinishedLabelNoIcons=Clinora artık bilgisayarınızda.
+turkish.ClickFinish=Çıkmak için Bitti düğmesine tıklayın.
+turkish.SelectDirBrowseLabel=İlerlemek için Sonraki düğmesine tıklayın. Farklı bir klasör seçmek için Göz at düğmesine tıklayın.
+turkish.ReadyLabel1=Clinora kurulmaya hazır.
+turkish.ReadyLabel2a=Kurulumu başlatmak için Kur, ayarları değiştirmek için Önceki düğmesine tıklayın.
+turkish.ReadyLabel2b=Kurulumu başlatmak için Kur düğmesine tıklayın.
+
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "yayin\*"; DestDir: "{app}\app"; Excludes: "appsettings.Local.json"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "yayin\*"; DestDir: "{app}\app"; Excludes: "appsettings.Local.json,*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Clinora-Ac.cmd"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Ayarla.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "docker-compose.yml"; DestDir: "{app}"; Flags: ignoreversion
+
+[InstallDelete]
+; Güncellemede eski sürümün kitaplıkları kalmaz; yerel ayarlar korunur.
+Type: files; Name: "{app}\app\*.dll"
+Type: files; Name: "{app}\app\*.pdb"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\Clinora-Ac.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\app\Clinora.UI.exe"; Comment: "Klinik yönetimi ve tedavi takibi"
@@ -46,6 +66,10 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Clinora-Ac.cmd"; WorkingDir: 
 
 [Run]
 Filename: "{app}\Clinora-Ac.cmd"; Description: "Clinora'yı şimdi aç"; Flags: postinstall nowait skipifsilent shellexec
+
+[UninstallDelete]
+Type: dirifempty; Name: "{app}\app"
+Type: dirifempty; Name: "{app}"
 
 [Code]
 var
@@ -158,9 +182,17 @@ begin
       'Hayır: kayıtlar korunur; Clinora yeniden kurulunca aynı kayıtlarla açılır.',
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
     begin
-      Exec(ExpandConstant('{cmd}'), '/c docker compose -f "' + Compose + '" down -v', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-      DeleteFile(ExpandConstant('{app}\.env'));
-      DeleteFile(ExpandConstant('{app}\app\appsettings.Local.json'));
+      // The passwords go only together with the database: a database whose password is lost can never be opened again.
+      if Exec(ExpandConstant('{cmd}'), '/c docker compose -f "' + Compose + '" down -v', '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+        and (ResultCode = 0) then
+      begin
+        DeleteFile(ExpandConstant('{app}\.env'));
+        DeleteFile(ExpandConstant('{app}\app\appsettings.Local.json'));
+      end
+      else
+        SuppressibleMsgBox('Veritabanı silinemedi; Docker Desktop kapalı olabilir.' + #13#10#13#10 +
+          'Kayıtlar ve parolalar korundu. Silmek için Docker Desktop''ı açıp Clinora''yı yeniden kurun ve tekrar kaldırın.',
+          mbInformation, MB_OK, IDOK);
     end
     else
       // The data volume and the local passwords stay, so a reinstall can open the same records.
