@@ -78,7 +78,14 @@ public class BaseModuleControl : XtraUserControl
     protected override void OnLoad(EventArgs e)
     {
         Icons.Decorate(this);
-        Theme.Apply(this);
+        ClinoraTheme.Apply(this);
+        BackColor = ClinoraTheme.Canvas;
+        foreach (var layout in Controls.OfType<DevExpress.XtraLayout.LayoutControl>())
+        {
+            layout.BackColor = ClinoraTheme.Canvas;
+            ClinoraTheme.Relax(layout);
+        }
+
         base.OnLoad(e);
         if (!_loaded && !DesignMode)
         {

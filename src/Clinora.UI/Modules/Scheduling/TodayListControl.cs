@@ -34,6 +34,7 @@ public partial class TodayListControl : BaseModuleControl
         _dialogs = dialogs;
         InitializeComponent();
         Attach(presenter);
+        ListToolbar.Attach(layoutControl, gridView, "Bugünkü Randevular");
         GridHelpers.TranslateCells(gridView);
         gridView.Tag = "Bugün için randevu yok.";
 
@@ -87,7 +88,7 @@ public partial class TodayListControl : BaseModuleControl
 
         var waiting = rows.Count(r => r.Appointment.Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed);
         var present = rows.Count(r => r.Appointment.Status == AppointmentStatus.CheckedIn);
-        labelSummary.Text = $"{today:dd MMMM dddd}: {rows.Count} randevu · {waiting} bekliyor · {present} içeride";
+        labelSummary.Text = $"{rows.Count} randevu   ·   {waiting} bekliyor   ·   {present} içeride";
         UpdateButtons();
     }
 

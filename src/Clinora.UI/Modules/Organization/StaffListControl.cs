@@ -19,6 +19,8 @@ public partial class StaffListControl : BaseModuleControl
         InitializeComponent();
         GridHelpers.ShowEmptyText(gridView);
         Attach(presenter);
+        ListToolbar.Attach(layoutControl, gridView, "Personel");
+        GridHelpers.ShowAsPill(colgridViewHasAccount, "Var", "Yok");
 
         btnNew.Click += (_, _) => Edit(null);
         btnEdit.Click += (_, _) => EditFocused();

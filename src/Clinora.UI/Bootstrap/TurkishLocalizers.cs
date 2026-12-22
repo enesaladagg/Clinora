@@ -27,7 +27,7 @@ internal sealed class TurkishEditorsLocalizer : Localizer
         StringId.CheckChecked => "Seçili",
         StringId.CheckUnchecked => "Seçili değil",
         StringId.CheckIndeterminate => "Belirsiz",
-        _ => base.GetLocalizedString(id),
+        _ => TurkishTexts.Of(base.GetLocalizedString(id)),
     };
 }
 
@@ -68,6 +68,36 @@ internal sealed class TurkishGridLocalizer : GridLocalizer
         GridStringId.ColumnViewExceptionMessage => "Değeri düzeltmek ister misiniz?",
         GridStringId.CustomizationCaption => "Kolon seçimi",
         GridStringId.CustomizationColumns => "Kolonlar",
-        _ => base.GetLocalizedString(id),
+        _ => TurkishTexts.Of(base.GetLocalizedString(id)),
     };
+}
+
+internal sealed class TurkishBarLocalizer : DevExpress.XtraBars.Localization.BarLocalizer
+{
+    public override string GetLocalizedString(DevExpress.XtraBars.Localization.BarString id)
+        => TurkishTexts.Of(base.GetLocalizedString(id));
+}
+
+internal sealed class TurkishDocumentLocalizer : DevExpress.XtraBars.Docking2010.DocumentManagerLocalizer
+{
+    public override string GetLocalizedString(DevExpress.XtraBars.Docking2010.DocumentManagerStringId id)
+        => TurkishTexts.Of(base.GetLocalizedString(id));
+}
+
+internal sealed class TurkishSchedulerLocalizer : DevExpress.XtraScheduler.Localization.SchedulerLocalizer
+{
+    public override string GetLocalizedString(DevExpress.XtraScheduler.Localization.SchedulerStringId id)
+        => TurkishTexts.Of(base.GetLocalizedString(id));
+}
+
+internal sealed class TurkishRichEditLocalizer : DevExpress.XtraRichEdit.Localization.XtraRichEditLocalizer
+{
+    public override string GetLocalizedString(DevExpress.XtraRichEdit.Localization.XtraRichEditStringId id)
+        => TurkishTexts.Of(base.GetLocalizedString(id));
+}
+
+internal sealed class TurkishFileDialogLocalizer : DevExpress.Dialogs.Core.Localization.DialogsLocalizer
+{
+    public override string GetLocalizedString(DevExpress.Dialogs.Core.Localization.DialogsStringId id)
+        => TurkishTexts.Of(base.GetLocalizedString(id));
 }

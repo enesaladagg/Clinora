@@ -8,13 +8,13 @@ namespace Clinora.UI.Common;
 
 internal static class GridHelpers
 {
-    /// <summary>Shows enum captions, local times and status colours in the given views.</summary>
+    /// <summary>Shows enum captions, local times and status pills in the given views.</summary>
     public static void TranslateCells(params GridView[] views)
     {
         foreach (var view in views)
         {
             view.CustomColumnDisplayText += OnDisplayText;
-            view.RowCellStyle += OnCellStyle;
+            view.CustomDrawCell += OnDrawStatus;
         }
 
         ShowEmptyText(views);
@@ -32,38 +32,81 @@ internal static class GridHelpers
         }
     }
 
-    private static readonly Color ProgressFill = Color.FromArgb(187, 222, 251);
-
-    /// <summary>Draws a percentage column as a pale bar with the dark number on it, readable at any value.</summary>
+    /// <summary>Draws a percentage column as a slim bar with the number beside it.</summary>
     public static void ShowAsProgress(params GridColumn[] columns)
     {
         foreach (var column in columns)
         {
-            ((GridView)column.View).CustomDrawCell += (_, e) =>
+            var view = (GridView)column.View;
+            view.CustomDrawCell += (_, e) =>
             {
                 if (e.Column != column || e.CellValue is not int percent)
                 {
                     return;
                 }
 
-                var bounds = e.Bounds;
-                bounds.Inflate(-2, -3);
+                var owner = view.GridControl;
+                var track = new Rectangle(
+                    e.Bounds.X + owner.LogicalToDeviceUnits(6), e.Bounds.Y + (e.Bounds.Height - owner.LogicalToDeviceUnits(6)) / 2,
+                    Math.Max(1, e.Bounds.Width - owner.LogicalToDeviceUnits(58)), owner.LogicalToDeviceUnits(6));
                 e.Cache.FillRectangle(e.Appearance.GetBackBrush(e.Cache), e.Bounds);
-                var filled = bounds with { Width = bounds.Width * Math.Clamp(percent, 0, 100) / 100 };
-                e.Cache.FillRectangle(ProgressFill, filled);
-                e.Appearance.ForeColor = StatusColors.Text;
-                e.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
-                e.Appearance.DrawString(e.Cache, $"%{percent}", bounds);
+                BadgePainter.Fill(e.Cache, track, track.Height / 2F, ClinoraTheme.Border);
+                var share = Math.Clamp(percent, 0, 100);
+                if (share > 0)
+                {
+                    var filled = track with { Width = Math.Max(track.Height, track.Width * share / 100) };
+                    BadgePainter.Fill(e.Cache, filled, track.Height / 2F, share == 100 ? ClinoraTheme.Emerald : ClinoraTheme.Primary);
+                }
+
+                var text = new Rectangle(track.Right + owner.LogicalToDeviceUnits(8), e.Bounds.Y, owner.LogicalToDeviceUnits(44), e.Bounds.Height);
+                e.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Near;
+                e.Appearance.DrawString(e.Cache, $"%{percent}", text);
                 e.Handled = true;
             };
         }
     }
+
+    /// <summary>Shows a yes/no column as a pill instead of a check box that looks editable.</summary>
+    public static void ShowAsPill(GridColumn column, string yes, string no)
+    {
+        var view = (GridView)column.View;
+        column.ColumnEdit = new RepositoryItemTextEdit();
+        column.AppearanceHeader.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Near;
+        view.CustomColumnDisplayText += (_, e) =>
+        {
+            if (e.Column == column && e.Value is bool on)
+            {
+                e.DisplayText = on ? yes : no;
+            }
+        };
+        view.CustomDrawCell += (_, e) =>
+        {
+            if (e.Column == column && e.CellValue is bool on)
+            {
+                e.Cache.FillRectangle(e.Appearance.GetBackBrush(e.Cache), e.Bounds);
+                BadgePainter.DrawPill(
+                    e.Cache, e.Bounds, on ? yes : no, on ? Tone.Success : Tone.Neutral, ClinoraTheme.MetaStrong, view.GridControl);
+                e.Handled = true;
+            }
+        };
+    }
+
+    /// <summary>Hides the middle of an identity number in lists; the full number is on the patient card.</summary>
+    public static void MaskIdentity(GridColumn column)
+        => ((GridView)column.View).CustomColumnDisplayText += (_, e) =>
+        {
+            if (e.Column == column && e.Value is string { Length: 11 } number)
+            {
+                e.DisplayText = $"{number[..3]}••••••{number[^2..]}";
+            }
+        };
 
     /// <summary>Turkish prompt of the row that adds a new record.</summary>
     public static void PromptForNewRows(params GridView[] views)
     {
         foreach (var view in views)
         {
+            view.OptionsView.NewItemRowPosition = NewItemRowPosition.Top;
             view.NewItemRowText = "Yeni kayıt eklemek için buraya tıklayın";
         }
     }
@@ -84,13 +127,16 @@ internal static class GridHelpers
             owner.FindForm(), question, "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 
-    private static void OnCellStyle(object sender, RowCellStyleEventArgs e)
+    private static void OnDrawStatus(object sender, RowCellCustomDrawEventArgs e)
     {
-        if (StatusColors.Of(e.CellValue) is { } color)
+        if (StatusTones.Of(e.CellValue) is not { } tone || sender is not GridView view)
         {
-            e.Appearance.BackColor = color;
-            e.Appearance.ForeColor = StatusColors.Text;
+            return;
         }
+
+        e.Cache.FillRectangle(e.Appearance.GetBackBrush(e.Cache), e.Bounds);
+        BadgePainter.DrawPill(e.Cache, e.Bounds, e.DisplayText, tone, ClinoraTheme.MetaStrong, view.GridControl);
+        e.Handled = true;
     }
 
     private static void OnEmptyList(object sender, CustomDrawEventArgs e)
@@ -100,9 +146,33 @@ internal static class GridHelpers
             return;
         }
 
+        var grid = view.GridControl;
+        var busy = FindModule(grid) is { IsBusy: true };
+        var size = grid.LogicalToDeviceUnits(40);
+        var top = e.Bounds.Y + Math.Max(grid.LogicalToDeviceUnits(12), (e.Bounds.Height - size * 3) / 3);
+        if (!busy && e.Bounds.Height > size * 3)
+        {
+            e.Cache.DrawSvgImage(
+                Icons.Get("inbox", Color.FromArgb(148, 163, 184)),
+                new Rectangle(e.Bounds.X + (e.Bounds.Width - size) / 2, top, size, size), null);
+            top += size + grid.LogicalToDeviceUnits(10);
+        }
+
         using var centered = new StringFormat { Alignment = StringAlignment.Center };
-        var area = new Rectangle(e.Bounds.X, e.Bounds.Y + e.Bounds.Height / 5, e.Bounds.Width, e.Bounds.Height);
-        e.Cache.DrawString(view.Tag as string ?? "Kayıt yok", e.Appearance.GetFont(), Brushes.Gray, area, centered);
+        var area = new Rectangle(e.Bounds.X, top, e.Bounds.Width, e.Bounds.Bottom - top);
+        e.Cache.DrawString(
+            busy ? "Veriler yükleniyor…" : view.Tag as string ?? "Kayıt yok",
+            ClinoraTheme.Body, e.Cache.GetSolidBrush(ClinoraTheme.Muted), area, centered);
+    }
+
+    private static BaseModuleControl? FindModule(Control? control)
+    {
+        while (control is not null and not BaseModuleControl)
+        {
+            control = control.Parent;
+        }
+
+        return control as BaseModuleControl;
     }
 
     private static void OnDisplayText(object sender, CustomColumnDisplayTextEventArgs e)

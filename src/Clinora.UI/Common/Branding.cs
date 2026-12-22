@@ -22,6 +22,9 @@ internal static class Branding
 
     public static Icon AppIcon => LazyIcon.Value;
 
+    /// <summary>The product version, e.g. "1.2".</summary>
+    public static string Version { get; } = Assembly.GetExecutingAssembly().GetName().Version?.ToString(2) ?? "1.0";
+
     /// <summary>The logo scaled to a square of the given pixel size.</summary>
     public static Bitmap CreateMark(int size)
     {

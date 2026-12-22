@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using Clinora.Business.Dtos;
 using Clinora.Entities.Common;
@@ -13,7 +11,7 @@ namespace Clinora.UI.Modules.Treatments;
 /// <summary>Printable PDF documents of a clinical record.</summary>
 internal static class ClinicalDocuments
 {
-    /// <summary>Asks for a file name, writes the document and offers to open it.</summary>
+    /// <summary>Asks for a file name, writes the document and offers to open it from the notification.</summary>
     public static void SaveAs(Control owner, string suggestedName, Action<string> write)
     {
         using var dialog = new XtraSaveFileDialog
@@ -30,20 +28,12 @@ internal static class ClinicalDocuments
         try
         {
             write(dialog.FileName);
-            if (GridHelpers.Confirm(owner, "PDF kaydedildi. Şimdi açılsın mı?"))
-            {
-                using var process = Process.Start(new ProcessStartInfo(dialog.FileName) { UseShellExecute = true });
-            }
+            GridExport.Announce(owner, dialog.FileName);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Win32Exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             // Typically the file is still open in a PDF reader.
-            XtraMessageBox.Show(
-                owner,
-                $"PDF kaydedilemedi veya açılamadı. Dosya açıksa kapatıp tekrar deneyin.{Environment.NewLine}{exception.Message}",
-                "Dosya hatası",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning);
+            Toast.Warn(owner, "PDF kaydedilemedi", "Dosya açıksa kapatıp yeniden deneyin.");
         }
     }
 

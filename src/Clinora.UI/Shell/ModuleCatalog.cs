@@ -9,22 +9,22 @@ using Clinora.UI.Modules.Treatments;
 
 namespace Clinora.UI.Shell;
 
-internal sealed record ModuleDescriptor(string Key, string Title, string Group, Permission Permission, Type ControlType);
+internal sealed record ModuleDescriptor(string Key, string Title, string Subtitle, string Group, Permission Permission, Type ControlType);
 
 /// <summary>Every module of the application; the menu shows those the user is permitted to open.</summary>
 internal static class ModuleCatalog
 {
     public static IReadOnlyList<ModuleDescriptor> All { get; } =
     [
-        new("dashboard", "Özet Paneli", "Klinik", Permission.ViewDashboard, typeof(DashboardModule)),
-        new("today", "Bugün", "Klinik", Permission.ManageAppointments, typeof(TodayListControl)),
-        new("patients", "Hastalar", "Klinik", Permission.ViewPatients, typeof(PatientListControl)),
-        new("calendar", "Randevu Takvimi", "Klinik", Permission.ManageAppointments, typeof(SchedulerModule)),
-        new("treatments", "Muayene ve Tedavi", "Klinik", Permission.ViewClinical, typeof(TreatmentListControl)),
-        new("aireports", "AI Rapor Geçmişi", "Klinik", Permission.ViewAiReports, typeof(AiReportListControl)),
-        new("doctors", "Hekimler", "Yönetim", Permission.ManageOrganization, typeof(DoctorListControl)),
-        new("departments", "Bölümler", "Yönetim", Permission.ManageOrganization, typeof(DepartmentListControl)),
-        new("staff", "Personel", "Yönetim", Permission.ManageOrganization, typeof(StaffListControl)),
-        new("settings", "Ayarlar", "Hesap", Permission.ManageOwnAccount, typeof(SettingsModule)),
+        new("dashboard", "Özet Paneli", "Randevular ve oranlar", "Klinik", Permission.ViewDashboard, typeof(DashboardModule)),
+        new("today", "Bugün", "Hasta kabul ve günlük akış", "Klinik", Permission.ManageAppointments, typeof(TodayListControl)),
+        new("patients", "Hastalar", "Hasta kayıtları ve geçmişleri", "Klinik", Permission.ViewPatients, typeof(PatientListControl)),
+        new("calendar", "Randevu Takvimi", "Klinik randevuları", "Klinik", Permission.ManageAppointments, typeof(SchedulerModule)),
+        new("treatments", "Muayene ve Tedavi", "Kayıtlar ve planlar", "Klinik", Permission.ViewClinical, typeof(TreatmentListControl)),
+        new("aireports", "AI Rapor Geçmişi", "Analizler ve onaylar", "Klinik", Permission.ViewAiReports, typeof(AiReportListControl)),
+        new("doctors", "Hekimler", "Kartlar ve giriş hesapları", "Yönetim", Permission.ManageOrganization, typeof(DoctorListControl)),
+        new("departments", "Bölümler", "Poliklinikler ve süreler", "Yönetim", Permission.ManageOrganization, typeof(DepartmentListControl)),
+        new("staff", "Personel", "Kartlar ve giriş hesapları", "Yönetim", Permission.ManageOrganization, typeof(StaffListControl)),
+        new("settings", "Ayarlar", "Profil ve parola", "Hesap", Permission.ManageOwnAccount, typeof(SettingsModule)),
     ];
 }

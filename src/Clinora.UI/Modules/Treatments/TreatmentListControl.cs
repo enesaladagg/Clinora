@@ -22,6 +22,7 @@ public partial class TreatmentListControl : BaseModuleControl
         _dialogs = dialogs;
         InitializeComponent();
         Attach(presenter);
+        ListToolbar.Attach(layoutMain, viewControl, "Muayene ve Tedavi");
         GridHelpers.TranslateCells(viewControl);
         GridHelpers.ShowAsProgress(colControlProgress);
 
@@ -40,6 +41,8 @@ public partial class TreatmentListControl : BaseModuleControl
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         var doctorId = checkMine.Checked ? _session.Current?.DoctorId : null;
+        // In the own list the doctor column would repeat one name on every row.
+        colControlDoctorName.Visible = doctorId is null;
         gridControl.DataSource = (await _treatments.ListAsync(doctorId, cancellationToken: cancellationToken)).ToList();
     }
 

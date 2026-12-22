@@ -34,6 +34,10 @@ public partial class AccountForm : BaseEditForm
         CancelButton = btnCancel;
     }
 
+    protected override string HeaderHint => "Kullanıcı adı ve ilk parola";
+
+    protected override string SavedText => "Giriş hesabı kaydedildi";
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         var account = await _accounts.GetAsync(_draft.Owner, cancellationToken);

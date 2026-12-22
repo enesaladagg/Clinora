@@ -1,26 +1,26 @@
 using System.IO;
+using Clinora.Business;
 using Clinora.Business.Services;
 using Clinora.Entities.Exceptions;
 using Clinora.UI.Common;
-using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors.Controls;
 
 namespace Clinora.UI.Shell;
 
 public partial class LoginForm : BaseEditForm
 {
-    private const string Muted = "#607D8B";
-
     // Only the user name is remembered, never the password.
     private static readonly string LastUserFile = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clinora", "son-kullanici.txt");
 
     private readonly IAuthenticationService _authentication;
     private readonly ExceptionPresenter _presenter;
+    private readonly IDatabaseStartup _startup;
+    private readonly System.Windows.Forms.Timer _health = new() { Interval = 10_000 };
     private readonly EditorButton _reveal;
     private bool _errorShown;
 
-    public LoginForm(IAuthenticationService authentication, ExceptionPresenter presenter)
+    public LoginForm(IAuthenticationService authentication, IDatabaseStartup startup, ExceptionPresenter presenter)
     {
         _authentication = authentication;
         _presenter = presenter;
@@ -28,25 +28,38 @@ public partial class LoginForm : BaseEditForm
         Attach(presenter);
         btnSignIn.Click += OnSignIn;
 
-        labelTitle.ImageOptions.Image = Branding.CreateMark(LogicalToDeviceUnits(60));
-        labelTitle.ImageOptions.Alignment = ContentAlignment.MiddleLeft;
-        labelTitle.ImageAlignToText = DevExpress.XtraEditors.ImageAlignToText.LeftCenter;
-        labelTitle.IndentBetweenImageAndText = LogicalToDeviceUnits(14);
-        labelTitle.AllowHtmlString = true;
-        labelTitle.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
-        labelTitle.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-        labelTitle.Text = $"<b>Clinora</b><br><size=-7><color={Muted}>Klinik yönetim sistemi · Oturum açın</color></size>";
+        _startup = startup;
+        ClinoraTheme.Use(labelTitle.Appearance, ClinoraTheme.PageTitle, ClinoraTheme.Ink);
+        ClinoraTheme.Use(labelSubtitle.Appearance, ClinoraTheme.Body, ClinoraTheme.Muted);
+        labelSubtitle.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
+        labelError.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+        labelError.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+        labelError.Padding = new Padding(LogicalToDeviceUnits(10), 0, LogicalToDeviceUnits(10), 0);
+        btnExit.ButtonStyle = BorderStyles.UltraFlat;
+        foreach (var item in new[] { itemTxtUsername, itemTxtPassword })
+        {
+            ClinoraTheme.Use(item.AppearanceItemCaption, ClinoraTheme.MetaStrong, ClinoraTheme.Text);
+            item.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            item.MinSize = new Size(1, LogicalToDeviceUnits(66));
+            item.MaxSize = new Size(0, LogicalToDeviceUnits(66));
+        }
+
+        foreach (var editor in new DevExpress.XtraEditors.TextEdit[] { txtUsername, txtPassword })
+        {
+            editor.Properties.Appearance.Font = new Font("Segoe UI", 10.5F);
+            editor.Properties.Appearance.Options.UseFont = true;
+        }
 
         txtUsername.Properties.NullValuePrompt = "Kullanıcı adınız";
-        txtUsername.Properties.ContextImageOptions.SvgImage = Icons.Get("user", Muted);
+        txtUsername.Properties.ContextImageOptions.SvgImage = Icons.Get("user", ClinoraTheme.Muted);
         txtUsername.Properties.ContextImageOptions.SvgImageSize = new Size(18, 18);
         txtPassword.Properties.NullValuePrompt = "Parolanız";
-        txtPassword.Properties.ContextImageOptions.SvgImage = Icons.Get("lock", Muted);
+        txtPassword.Properties.ContextImageOptions.SvgImage = Icons.Get("lock", ClinoraTheme.Muted);
         txtPassword.Properties.ContextImageOptions.SvgImageSize = new Size(18, 18);
 
         // Show or hide the typed password; it is hidden again after every attempt.
         _reveal = new EditorButton(ButtonPredefines.Glyph) { ToolTip = "Parolayı göster" };
-        _reveal.ImageOptions.SvgImage = Icons.Get("eye", Muted);
+        _reveal.ImageOptions.SvgImage = Icons.Get("eye", ClinoraTheme.Muted);
         _reveal.ImageOptions.SvgImageSize = new Size(18, 18);
         txtPassword.Properties.Buttons.Clear();
         txtPassword.Properties.Buttons.Add(_reveal);
@@ -64,12 +77,51 @@ public partial class LoginForm : BaseEditForm
         txtPassword.Leave += (_, _) => ClearHint();
         txtUsername.EditValueChanged += (_, _) => ClearError();
         txtPassword.EditValueChanged += (_, _) => ClearError();
+        _health.Tick += (_, _) => _ = CheckHealthAsync();
+        Disposed += (_, _) => _health.Dispose();
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        // The one action of this window is a step taller than buttons elsewhere.
+        var height = LogicalToDeviceUnits(42);
+        btnSignIn.MaximumSize = btnSignIn.MinimumSize = new Size(0, height);
+        itemBtnSignIn.MaxSize = new Size(0, height + LogicalToDeviceUnits(4));
+        itemBtnSignIn.MinSize = new Size(1, height + LogicalToDeviceUnits(4));
+    }
+
+    protected override bool HasHeader => false;
+
+    protected override bool RelaxRows => false;
+
+    private async Task CheckHealthAsync()
+    {
+        bool online;
+        try
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            online = await _startup.IsAvailableAsync(limit.Token);
+        }
+        catch (Exception)
+        {
+            // Whatever the reason, the honest answer on the card is "not reachable".
+            online = false;
+        }
+
+        if (!IsDisposed)
+        {
+            brandPanel.Online = online;
+        }
     }
 
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        _ = CheckHealthAsync();
+        _health.Start();
         var lastUser = ReadLastUser();
+        checkRemember.Checked = lastUser.Length > 0;
         if (lastUser.Length > 0)
         {
             txtUsername.Text = lastUser;
@@ -108,7 +160,7 @@ public partial class LoginForm : BaseEditForm
         try
         {
             await _authentication.SignInAsync(txtUsername.Text, txtPassword.Text);
-            SaveLastUser(txtUsername.Text.Trim());
+            SaveLastUser(checkRemember.Checked ? txtUsername.Text.Trim() : string.Empty);
             DialogResult = DialogResult.OK;
         }
         catch (DomainException exception)
@@ -142,15 +194,14 @@ public partial class LoginForm : BaseEditForm
     private void SetPasswordVisible(bool visible)
     {
         txtPassword.Properties.UseSystemPasswordChar = !visible;
-        _reveal.ImageOptions.SvgImage = Icons.Get(visible ? "eye-off" : "eye", Muted);
+        _reveal.ImageOptions.SvgImage = Icons.Get(visible ? "eye-off" : "eye", ClinoraTheme.Muted);
         _reveal.ToolTip = visible ? "Parolayı gizle" : "Parolayı göster";
     }
 
     private void ShowError(string message)
     {
         _errorShown = true;
-        labelError.Appearance.ForeColor = DXSkinColors.ForeColors.Critical;
-        labelError.Text = message;
+        ShowNote(message, Tone.Danger);
     }
 
     private void ClearError()
@@ -158,7 +209,7 @@ public partial class LoginForm : BaseEditForm
         if (_errorShown)
         {
             _errorShown = false;
-            labelError.Text = " ";
+            ShowNote(string.Empty, Tone.Neutral);
         }
 
         if (txtPassword.Focused)
@@ -174,16 +225,24 @@ public partial class LoginForm : BaseEditForm
             return;
         }
 
-        labelError.Appearance.ForeColor = DXSkinColors.ForeColors.Warning;
-        labelError.Text = IsKeyLocked(Keys.CapsLock) ? "Caps Lock açık." : " ";
+        ShowNote(IsKeyLocked(Keys.CapsLock) ? "Caps Lock açık." : string.Empty, Tone.Warning);
     }
 
     private void ClearHint()
     {
         if (!_errorShown)
         {
-            labelError.Text = " ";
+            ShowNote(string.Empty, Tone.Neutral);
         }
+    }
+
+    private void ShowNote(string text, Tone tone)
+    {
+        labelError.Appearance.BackColor = text.Length == 0 ? Color.Empty : tone.Back;
+        labelError.Appearance.ForeColor = tone.Fore;
+        labelError.Appearance.Options.UseBackColor = text.Length > 0;
+        labelError.Appearance.Options.UseForeColor = true;
+        labelError.Text = text;
     }
 
     private static string ReadLastUser()

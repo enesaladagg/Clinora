@@ -18,8 +18,13 @@ public static class UiSetup
         Thread.CurrentThread.CurrentUICulture = culture;
 
         WindowsFormsSettings.SetPerMonitorDpiAware();
-        WindowsFormsSettings.DefaultLookAndFeel.SetSkinStyle("WXI");
+        ClinoraTheme.Initialize();
         DevExpress.XtraEditors.Controls.Localizer.Active = new TurkishEditorsLocalizer();
         DevExpress.XtraGrid.Localization.GridLocalizer.Active = new TurkishGridLocalizer();
+        DevExpress.XtraBars.Localization.BarLocalizer.Active = new TurkishBarLocalizer();
+        DevExpress.XtraBars.Docking2010.DocumentManagerLocalizer.Active = new TurkishDocumentLocalizer();
+        DevExpress.XtraScheduler.Localization.SchedulerLocalizer.Active = new TurkishSchedulerLocalizer();
+        DevExpress.XtraRichEdit.Localization.XtraRichEditLocalizer.Active = new TurkishRichEditLocalizer();
+        DevExpress.Dialogs.Core.Localization.DialogsLocalizer.Active = new TurkishFileDialogLocalizer();
     }
 }

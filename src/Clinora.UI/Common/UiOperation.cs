@@ -57,7 +57,7 @@ internal sealed class UiOperation : IDisposable
     }
 
     /// <summary>
-    /// Dialogs are covered by an overlay. Modules in tabs only get a small panel: a closing overlay
+    /// Dialogs are covered by an overlay. Modules in tabs only get a thin line: a closing overlay
     /// takes the focus back, which pulled the user to a tab they had already left.
     /// </summary>
     private IDisposable? ShowWait()
@@ -72,12 +72,18 @@ internal sealed class UiOperation : IDisposable
             return new Overlay(SplashScreenManager.ShowOverlayForm(_owner));
         }
 
-        var panel = new ProgressPanel { Caption = "Lütfen bekleyin", Description = "Veriler yükleniyor...", TabStop = false };
-        panel.Size = _owner.LogicalToDeviceUnits(new Size(220, 64));
-        panel.Location = new Point((_owner.Width - panel.Width) / 2, (_owner.Height - panel.Height) / 2);
-        _owner.Controls.Add(panel);
-        panel.BringToFront();
-        return panel;
+        // A thin line at the top: the list below stays readable while it refreshes.
+        var line = new DevExpress.XtraEditors.MarqueeProgressBarControl { TabStop = false, AccessibleName = "Yükleniyor" };
+        line.Properties.ShowTitle = false;
+        line.Properties.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        line.Properties.StartColor = ClinoraTheme.Primary;
+        line.Properties.EndColor = ClinoraTheme.Primary;
+        line.AutoSizeInLayoutControl = false;
+        line.Properties.AutoHeight = false;
+        line.SetBounds(0, 0, _owner.Width, _owner.LogicalToDeviceUnits(3));
+        _owner.Controls.Add(line);
+        line.BringToFront();
+        return line;
     }
 
     private sealed class Overlay(IOverlaySplashScreenHandle handle) : IDisposable

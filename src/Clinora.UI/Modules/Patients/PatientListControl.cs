@@ -12,6 +12,7 @@ namespace Clinora.UI.Modules.Patients;
 /// <summary>Patient search with appointments and treatments as detail rows.</summary>
 public partial class PatientListControl : BaseModuleControl, ICreatesRecords
 {
+    private readonly System.Windows.Forms.Timer _typing = new() { Interval = 350 };
     private const string AppointmentsRelation = "Randevular";
     private const string TreatmentsRelation = "Tedaviler";
     private const int ListLimit = 500;
@@ -37,6 +38,21 @@ public partial class PatientListControl : BaseModuleControl, ICreatesRecords
         _session = session;
         InitializeComponent();
         Attach(presenter);
+        ListToolbar.Attach(layoutControl, gridView, "Hastalar", search: false);
+        GridHelpers.MaskIdentity(colgridViewNationalId);
+        colgridViewAge.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Near;
+        // The list follows the typing; Enter still searches at once.
+        _typing.Tick += (_, _) =>
+        {
+            _typing.Stop();
+            Reload();
+        };
+        searchControl.EditValueChanged += (_, _) =>
+        {
+            _typing.Stop();
+            _typing.Start();
+        };
+        Disposed += (_, _) => _typing.Dispose();
         GridHelpers.TranslateCells(gridView, viewAppointments, viewTreatments);
         GridHelpers.ShowAsProgress(colTreatmentsProgress);
 
@@ -90,6 +106,7 @@ public partial class PatientListControl : BaseModuleControl, ICreatesRecords
         if (e.KeyCode == Keys.Enter)
         {
             e.SuppressKeyPress = true;
+            _typing.Stop();
             Reload();
         }
     }
@@ -108,6 +125,7 @@ public partial class PatientListControl : BaseModuleControl, ICreatesRecords
     public void Search(string text)
     {
         searchControl.Text = text;
+        _typing.Stop();
         Reload();
     }
 

@@ -25,7 +25,7 @@ public sealed class PersistenceTests : IClassFixture<PostgresFixture>
     [Fact]
     public async Task Seed_fills_an_empty_database_exactly_once()
     {
-        await _database.Services.GetRequiredService<IDatabaseInitializer>().InitializeAsync(Ct);
+        await _database.Services.GetRequiredService<IDatabaseInitializer>().InitializeAsync(cancellationToken: Ct);
 
         await using var context = await _database.CreateContextAsync(Ct);
         Assert.Equal(5, await context.Departments.CountAsync(Ct));

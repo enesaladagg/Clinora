@@ -49,7 +49,7 @@ partial class DepartmentListControl
         this.SuspendLayout();
         this.btnNew.Name = "btnNew";
         this.btnNew.StyleController = this.layoutControl;
-        this.btnNew.Text = "Yeni";
+        this.btnNew.Text = "Yeni Bölüm";
         this.layoutControl.Controls.Add(this.btnNew);
         this.itemBtnNew.Control = this.btnNew;
         this.itemBtnNew.Name = "itemBtnNew";

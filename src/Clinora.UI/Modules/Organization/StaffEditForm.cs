@@ -23,6 +23,10 @@ public partial class StaffEditForm : BaseEditForm
         btnSave.Click += OnSave;
     }
 
+    protected override string HeaderHint => "Kimlik, iletişim ve görev bilgileri";
+
+    protected override string SavedText => "Personel kaydedildi";
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         _model = _target.Id is { } id

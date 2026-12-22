@@ -32,6 +32,10 @@ public partial class DoctorEditForm : BaseEditForm
         btnRemoveHours.Click += (_, _) => viewHours.DeleteSelectedRows();
     }
 
+    protected override string HeaderHint => "Kimlik, bölüm ve haftalık çalışma saatleri";
+
+    protected override string SavedText => "Hekim kaydedildi";
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         var departments = await _departments.ListAsync(cancellationToken);

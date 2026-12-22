@@ -16,6 +16,8 @@ public partial class DoctorListControl : BaseModuleControl
         InitializeComponent();
         GridHelpers.ShowEmptyText(gridView);
         Attach(presenter);
+        ListToolbar.Attach(layoutControl, gridView, "Hekimler");
+        GridHelpers.ShowAsPill(colgridViewHasAccount, "Var", "Yok");
 
         btnNew.Click += (_, _) => Edit(null);
         btnEdit.Click += (_, _) => EditFocused();

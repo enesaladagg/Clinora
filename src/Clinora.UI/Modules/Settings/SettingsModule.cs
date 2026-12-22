@@ -14,7 +14,7 @@ public partial class SettingsModule : BaseModuleControl
 {
     private const string PasswordRules = "Parola en az 8 karakter olmalı, en az bir harf ve bir rakam içermelidir.";
     private const string Privacy =
-        "Hastaya ait ad, kimlik numarası, telefon ve adres bilgileri yapay zeka servislerine gönderilmez.";
+        "Hastaya ait ad, kimlik numarası, telefon ve adres bilgileri yapay zekâ servislerine gönderilmez.";
 
     private readonly IAccountSettingsService _settings;
     private readonly IAuthenticationService _authentication;
@@ -94,5 +94,5 @@ public partial class SettingsModule : BaseModuleControl
 
     // Posted so that the wait panel is gone before the message opens.
     private void Tell(string message)
-        => BeginInvoke(() => XtraMessageBox.Show(FindForm(), message, "Bilgi"));
+        => BeginInvoke(() => Toast.Success(this, message));
 }

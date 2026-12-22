@@ -54,6 +54,10 @@ public partial class PrescriptionForm : BaseEditForm
         CancelButton = btnCancel;
     }
 
+    protected override string HeaderHint => "İlaç seçildiği anda alerji ve etkileşim kuralları çalışır";
+
+    protected override string SavedText => "Reçete yazıldı";
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         repoItemsMedicationId.DataSource = (await _medications.ListAsync(cancellationToken)).ToList();
@@ -208,8 +212,8 @@ public partial class PrescriptionForm : BaseEditForm
 
         // A scrolling box, so that no finding can be hidden by the size of the window.
         var warns = _rules?.Findings.Count > 0 || _aiFoundRisk;
-        memoRisk.BackColor = warns ? Color.FromArgb(255, 205, 210) : Color.Empty;
-        memoRisk.ForeColor = warns ? Color.FromArgb(33, 33, 33) : Color.Empty;
+        memoRisk.BackColor = warns ? Tone.Danger.Back : Color.Empty;
+        memoRisk.ForeColor = warns ? Tone.Danger.Fore : Color.Empty;
         memoRisk.Text = string.Join(Environment.NewLine + Environment.NewLine, parts);
     }
 
@@ -219,7 +223,7 @@ public partial class PrescriptionForm : BaseEditForm
         Render();
         if (risk.RequiresAcknowledgement)
         {
-            alertControl.Show(this, "Kontrendikasyon uyarısı", risk.Summary);
+            Toast.Warn(this, "Kontrendikasyon uyarısı", risk.Summary);
         }
     }
 

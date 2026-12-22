@@ -3,7 +3,7 @@ using System.Text;
 using DevExpress.Utils.Svg;
 using DevExpress.XtraEditors;
 
-namespace Clinora.UI.Common;
+namespace Clinora.UI.Theme;
 
 /// <summary>
 /// Line icons of the application, drawn here so that no image files are needed. Buttons get theirs
@@ -11,10 +11,10 @@ namespace Clinora.UI.Common;
 /// </summary>
 internal static class Icons
 {
-    private const string Neutral = "#37474F";
-    private const string Accent = "#0B5FB3";
-    private const string Danger = "#C62828";
-    private const string Success = "#2E7D32";
+    private static readonly Color Neutral = ClinoraTheme.Slate;
+    private static readonly Color Accent = ClinoraTheme.Primary;
+    private static readonly Color Danger = ClinoraTheme.Coral;
+    private static readonly Color Success = ClinoraTheme.Emerald;
 
     private static readonly Dictionary<string, string> Shapes = new()
     {
@@ -48,9 +48,17 @@ internal static class Icons
         ["eye"] = "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
         ["eye-off"] = "M4 4l16 16 M10 6c.6-.3 1.300-.5 2-.5 6 0 9.500 6.500 9.500 6.500s-.9 1.700-2.600 3.400 M6.500 7.700C4 9.500 2.500 12 2.500 12S6 18.500 12 18.500c1.600 0 3-.5 4.200-1.200 M9.900 9.900a3 3 0 0 0 4.200 4.200",
         ["shield"] = "M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z M12 8v5 M12 16v.500",
+        ["warning"] = "M12 4l9 16H3z M12 10v4.500 M12 17v.500",
+        ["info"] = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.500 M12 7.500v.500",
+        ["today"] = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5.500l3.500 2",
+        ["chevron"] = "M7 10l5 5 5-5",
+        ["search"] = "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16 16l4.500 4.500",
+        ["menu"] = "M4 7h16 M4 12h16 M4 17h16",
+        ["export"] = "M12 15V4 M8 8l4-4 4 4 M5 13v7h14v-7",
+        ["inbox"] = "M4 13l3-8h10l3 8v6H4z M4 13h5l1.500 2.500h3L15 13h5",
     };
 
-    private static readonly Dictionary<string, (string Shape, string Color)> Buttons = new()
+    private static readonly Dictionary<string, (string Shape, Color Color)> Buttons = new()
     {
         ["btnNew"] = ("plus", Accent),
         ["btnNewPlan"] = ("plus", Accent),
@@ -104,14 +112,16 @@ internal static class Icons
         ["btnEpicrisisPdf"] = ("pdf", Neutral),
     };
 
-    private static readonly Dictionary<(string, string), SvgImage> Cache = [];
+    private static readonly Dictionary<(string, Color), SvgImage> Cache = [];
 
-    public static SvgImage Get(string shape, string color = Accent)
+    public static SvgImage Get(string shape) => Get(shape, Accent);
+
+    public static SvgImage Get(string shape, Color color)
     {
         if (!Cache.TryGetValue((shape, color), out var image))
         {
             var svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">" +
-                $"<path d=\"{Shapes[shape]}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"1.8\" " +
+                $"<path d=\"{Shapes[shape]}\" fill=\"none\" stroke=\"{ClinoraTheme.Hex(color)}\" stroke-width=\"1.8\" " +
                 "stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(svg));
             Cache[(shape, color)] = image = SvgImage.FromStream(stream);
@@ -121,7 +131,7 @@ internal static class Icons
     }
 
     /// <summary>Draws a known button's icon in another colour, e.g. white on a filled button.</summary>
-    public static void Recolor(SimpleButton button, string color)
+    public static void Recolor(SimpleButton button, Color color)
     {
         if (Buttons.TryGetValue(button.Name, out var icon))
         {

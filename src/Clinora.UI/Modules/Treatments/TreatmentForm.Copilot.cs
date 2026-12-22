@@ -47,6 +47,8 @@ public partial class TreatmentForm
         btnAiCare.Click += (_, _) => _ = PostCareAsync();
         btnAiApply.Click += (_, _) => _ = ApplyAsync();
         memoAiResult.Properties.ReadOnly = true;
+        ClinoraTheme.Use(labelProvider.Appearance, ClinoraTheme.MetaStrong, ClinoraTheme.Primary);
+        ClinoraTheme.Use(labelDisclaimer.Appearance, ClinoraTheme.Meta, ClinoraTheme.Muted);
         SetBusy(false);
 
         // While the doctor writes, a model reads the complaint and notes and offers a structured view.
@@ -213,7 +215,7 @@ public partial class TreatmentForm
         var visibility = shown ? LayoutVisibility.Always : LayoutVisibility.Never;
         itemLabelPreview.Visibility = visibility;
         itemBtnPreviewAi.Visibility = visibility;
-        layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions[PreviewRow].Height = shown ? 42 : 0;
+        layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions[PreviewRow].Height = shown ? LogicalToDeviceUnits(42) : 1;
         if (!shown)
         {
             return;
@@ -417,7 +419,7 @@ public partial class TreatmentForm
 
     /// <summary>Marks text that came from the assistant, so the record shows where it came from.</summary>
     private static string SourceLine<T>(AiResponse<T> response)
-        => $"[Yapay zeka önerisi · {response.ProviderUsed} · {ClinicTime.ToLocal(DateTime.UtcNow):dd.MM.yyyy HH:mm} · hekim tarafından aktarıldı]";
+        => $"[{(response.IsOfflineFallback ? "Kural tabanlı öneri" : $"Yapay zekâ önerisi · {response.ProviderUsed}")} · {ClinicTime.ToLocal(DateTime.UtcNow):dd.MM.yyyy HH:mm} · hekim tarafından aktarıldı]";
 
     /// <param name="apply">Writes the suggestion into the record; null when there is only something to read.</param>
     private void Present<T>(AiResponse<T> response, string text, Action? apply)

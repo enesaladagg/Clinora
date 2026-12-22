@@ -117,7 +117,7 @@ partial class AiReportListControl
         this.colControlHighestSeverity.Visible = true;
         this.colControlHighestSeverity.VisibleIndex = 3;
         this.colControlHighestSeverity.Width = 100;
-        this.colControlLatencyMs.Caption = "Süre (ms)";
+        this.colControlLatencyMs.Caption = "Süre";
         this.colControlLatencyMs.FieldName = "LatencyMs";
         this.colControlLatencyMs.Name = "colControlLatencyMs";
         this.colControlLatencyMs.Visible = true;

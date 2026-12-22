@@ -64,7 +64,7 @@ partial class TodayListControl
         this.itemBtnOpen.Name = "itemBtnOpen";
         this.itemBtnOpen.TextVisible = false;
         this.itemBtnOpen.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemBtnOpen.OptionsTableLayoutItem.ColumnIndex = 1;
+        this.itemBtnOpen.OptionsTableLayoutItem.ColumnIndex = 2;
         this.btnRefresh.Name = "btnRefresh";
         this.btnRefresh.StyleController = this.layoutControl;
         this.btnRefresh.Text = "Yenile";
@@ -73,7 +73,7 @@ partial class TodayListControl
         this.itemBtnRefresh.Name = "itemBtnRefresh";
         this.itemBtnRefresh.TextVisible = false;
         this.itemBtnRefresh.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 2;
+        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 1;
         this.labelSummary.Name = "labelSummary";
         this.labelSummary.StyleController = this.layoutControl;
         this.layoutControl.Controls.Add(this.labelSummary);
@@ -141,9 +141,9 @@ partial class TodayListControl
         this.rootGroup.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Clear();
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Clear();
-        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 150D });
-        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 150D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 130D });
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 104D });
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 120D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 34D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 100D });

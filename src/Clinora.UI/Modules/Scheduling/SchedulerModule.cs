@@ -21,16 +21,19 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
 
     private readonly IAppointmentService _appointments;
     private readonly IDoctorService _doctors;
+    private readonly IDepartmentService _departments;
     private readonly ITreatmentService _treatments;
     private readonly IUserSessionContext _session;
     private readonly IDialogFactory _dialogs;
     private Dictionary<Guid, AppointmentDto> _loaded = [];
     private IReadOnlyList<DoctorDto> _doctorList = [];
+    private Dictionary<Guid, int> _departmentColors = [];
     private bool _ready;
 
     public SchedulerModule(
         IAppointmentService appointments,
         IDoctorService doctors,
+        IDepartmentService departments,
         ITreatmentService treatments,
         IUserSessionContext session,
         IDialogFactory dialogs,
@@ -38,12 +41,16 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
     {
         _appointments = appointments;
         _doctors = doctors;
+        _departments = departments;
         _treatments = treatments;
         _session = session;
         _dialogs = dialogs;
         InitializeComponent();
         Attach(presenter);
         ConfigureScheduler();
+        AppointmentStatus[] shown =
+            [AppointmentStatus.Scheduled, AppointmentStatus.Confirmed, AppointmentStatus.CheckedIn, AppointmentStatus.Completed, AppointmentStatus.NoShow];
+        labelHint.Show(shown.Select(s => (Captions.Of(s), StatusTones.Of(s)!.Fore)).ToList());
 
         btnNew.Click += (_, _) => CreateNew();
         btnDay.Click += (_, _) => SwitchView(SchedulerViewType.Day);
@@ -67,6 +74,8 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         dataStorage.Resources.Mappings.Id = nameof(CalendarResource.Id);
         dataStorage.Resources.Mappings.Caption = nameof(CalendarResource.Caption);
 
+        dataStorage.Resources.Mappings.Color = nameof(CalendarResource.Back);
+
         // Built-in editing paths that would bypass the business rules are switched off.
         var options = schedulerControl.OptionsCustomization;
         options.AllowAppointmentDelete = UsedAppointmentType.None;
@@ -85,6 +94,19 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
             }
         }
 
+        foreach (var view in new DayView[] { schedulerControl.DayView, schedulerControl.WorkWeekView })
+        {
+            view.ShowAllDayArea = false;
+            view.AppointmentDisplayOptions.StatusDisplayType = AppointmentStatusDisplayType.Never;
+            view.AppointmentDisplayOptions.StartTimeVisibility = AppointmentTimeVisibility.Never;
+            view.AppointmentDisplayOptions.EndTimeVisibility = AppointmentTimeVisibility.Never;
+        }
+
+        schedulerControl.DayView.ShowDayHeaders = false;
+        schedulerControl.ResourceNavigator.Visibility = ResourceNavigatorVisibility.Never;
+        schedulerControl.OptionsView.ResourceHeaders.Height = LogicalToDeviceUnits(46);
+        schedulerControl.CustomDrawAppointmentBackground += OnDrawAppointment;
+        schedulerControl.CustomDrawResourceHeader += OnDrawResource;
         schedulerControl.DayView.TopRowTime = TimeSpan.FromHours(9);
         schedulerControl.WorkWeekView.TopRowTime = TimeSpan.FromHours(9);
 
@@ -109,6 +131,7 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         if (!_ready)
         {
             _doctorList = await _doctors.ListAsync(cancellationToken);
+            _departmentColors = (await _departments.ListAsync(cancellationToken)).ToDictionary(d => d.Id, d => d.ColorArgb);
             var own = _session.Current?.DoctorId;
             foreach (var doctor in _doctorList)
             {
@@ -119,7 +142,8 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
 
             // The work week has no weekend: on a Saturday or Sunday the day itself is shown, so today's
             // appointments are not hidden behind last week.
-            SwitchView(DateTime.Today.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
+            // Side by side doctors are only readable in the day view, so the front desk starts there.
+            SwitchView(own is null || DateTime.Today.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
                 ? SchedulerViewType.Day
                 : SchedulerViewType.WorkWeek);
             schedulerControl.Start = DateTime.Today;
@@ -140,7 +164,7 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         _loaded = appointments.ToDictionary(a => a.Id);
         dataStorage.Resources.DataSource = _doctorList
             .Where(d => selected.Contains(d.Id))
-            .Select(d => new CalendarResource(d.Id, d.DisplayName))
+            .Select(d => new CalendarResource(d))
             .ToList();
         dataStorage.Appointments.DataSource = appointments
             .Where(a => a.Status != AppointmentStatus.Cancelled)
@@ -160,6 +184,9 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
     {
         schedulerControl.ActiveViewType = view;
         schedulerControl.GroupType = view == SchedulerViewType.Day ? SchedulerGroupType.Resource : SchedulerGroupType.None;
+        ClinoraTheme.Choose(
+            view switch { SchedulerViewType.Day => btnDay, SchedulerViewType.Month => btnMonth, _ => btnWeek },
+            btnDay, btnWeek, btnMonth);
         ReloadIfReady();
     }
 
@@ -309,13 +336,65 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
             return;
         }
 
-        e.ViewInfo.Appearance.BackColor = StatusColors.Of(appointment.Status) ?? e.ViewInfo.Appearance.BackColor;
+        e.ViewInfo.Appearance.BackColor = StatusTones.Of(appointment.Status)?.Back ?? e.ViewInfo.Appearance.BackColor;
     }
 
     private static DateTime ToUtc(DateTime local)
         => ClinicTime.ToUtc(DateOnly.FromDateTime(local), TimeOnly.FromDateTime(local));
 
-    private sealed record CalendarResource(Guid Id, string Caption);
+    /// <summary>A bar in the status colour on the left edge; the soft fill alone is too quiet on a busy day.</summary>
+    private void OnDrawAppointment(object sender, CustomDrawObjectEventArgs e)
+    {
+        if (e.ObjectInfo is not DevExpress.XtraScheduler.Drawing.AppointmentViewInfo info || Find(info.Appointment) is not { } appointment
+            || StatusTones.Of(appointment.Status) is not { } tone)
+        {
+            return;
+        }
+
+        var box = Rectangle.Inflate(e.Bounds, -1, -1);
+        BadgePainter.Fill(e.Cache, box, LogicalToDeviceUnits(5), tone.Back, info.Selected ? tone.Fore : null);
+        e.Cache.FillRectangle(tone.Fore, new Rectangle(box.X, box.Y + LogicalToDeviceUnits(3), LogicalToDeviceUnits(3), Math.Max(1, box.Height - LogicalToDeviceUnits(6))));
+        e.Handled = true;
+    }
+
+    /// <summary>Doctor name with the colour chosen for the department on the department card.</summary>
+    private void OnDrawResource(object sender, CustomDrawObjectEventArgs e)
+    {
+        if (e.ObjectInfo is not DevExpress.XtraScheduler.Drawing.ResourceHeader header
+            || _doctorList.FirstOrDefault(d => d.Id == header.Resource.Id as Guid?) is not { } doctor)
+        {
+            return;
+        }
+
+        e.Cache.FillRectangle(ClinoraTheme.Surface, e.Bounds);
+        var line = LogicalToDeviceUnits(3);
+        var color = Color.FromArgb(255, Color.FromArgb(_departmentColors.GetValueOrDefault(doctor.DepartmentId, ClinoraTheme.Primary.ToArgb())));
+        e.Cache.FillRectangle(color, new Rectangle(e.Bounds.X, e.Bounds.Bottom - line, e.Bounds.Width - 1, line));
+        using var format = new StringFormat(StringFormatFlags.NoWrap)
+        {
+            Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter,
+        };
+        var half = (e.Bounds.Height - line) / 2;
+        e.Cache.DrawString(ShortName(doctor.DisplayName), ClinoraTheme.MetaStrong, e.Cache.GetSolidBrush(ClinoraTheme.Ink),
+            new Rectangle(e.Bounds.X, e.Bounds.Y + LogicalToDeviceUnits(2), e.Bounds.Width, half), format);
+        e.Cache.DrawString(doctor.DepartmentName, ClinoraTheme.Meta, e.Cache.GetSolidBrush(ClinoraTheme.Muted),
+            new Rectangle(e.Bounds.X, e.Bounds.Y + half, e.Bounds.Width, half), format);
+        e.Handled = true;
+    }
+
+    /// <summary>The name without the academic title, which would push it out of a narrow column.</summary>
+    private static string ShortName(string name)
+        => string.Join(' ', name.Split(' ').Where(w => !w.EndsWith('.')));
+
+    private sealed class CalendarResource(DoctorDto doctor)
+    {
+        public Guid Id { get; } = doctor.Id;
+
+        public string Caption { get; } = doctor.DisplayName;
+
+        // Every column stays white; colour is reserved for the status of an appointment.
+        public int Back { get; } = Color.White.ToArgb();
+    }
 
     private sealed class CalendarItem(AppointmentDto source)
     {
@@ -327,8 +406,8 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
 
         public DateTime End { get; set; } = ClinicTime.ToLocal(source.EndAt);
 
-        public string Subject { get; set; } = $"{source.PatientName} ({Captions.Of(source.Status)})";
+        public string Subject { get; set; } = source.PatientName;
 
-        public string Description { get; set; } = $"{Captions.Of(source.Type)} - {source.DoctorName}";
+        public string Description { get; set; } = $"{Captions.Of(source.Status)} · {Captions.Of(source.Type)}";
     }
 }

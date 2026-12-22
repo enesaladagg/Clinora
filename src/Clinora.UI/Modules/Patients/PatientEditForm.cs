@@ -55,6 +55,10 @@ public partial class PatientEditForm : BaseEditForm
         }
     }
 
+    protected override string HeaderHint => "Kimlik, iletişim ve tıbbi bilgiler";
+
+    protected override string SavedText => "Hasta kaydedildi";
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         var catalogue = await _medications.ListAsync(cancellationToken);
@@ -69,6 +73,12 @@ public partial class PatientEditForm : BaseEditForm
             ? await _patients.GetAsync(id, cancellationToken)
             : new PatientEditModel { BirthDate = new DateOnly(1990, 1, 1) };
         Show(_model);
+        if (_target.Id is null)
+        {
+            // A suggested birth date or gender would be saved by mistake sooner or later.
+            dateBirth.EditValue = null;
+            lookGender.EditValue = null;
+        }
     }
 
     private void Show(PatientEditModel model)
@@ -118,6 +128,15 @@ public partial class PatientEditForm : BaseEditForm
         viewMedications.Commit();
         bindingSource.EndEdit();
         Collect();
+
+        errorProvider.ClearErrors();
+        if (lookGender.EditValue is null)
+        {
+            errorProvider.SetError(lookGender, "Cinsiyet seçin.");
+            ShowBanner("Cinsiyet seçin.");
+            lookGender.Select();
+            return;
+        }
 
         var fields = new Dictionary<string, Control>
         {

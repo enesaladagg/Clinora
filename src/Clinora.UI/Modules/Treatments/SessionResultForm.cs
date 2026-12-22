@@ -20,6 +20,10 @@ public partial class SessionResultForm : BaseEditForm
         CancelButton = btnCancel;
     }
 
+    protected override string HeaderHint => "Yapılan işlemi ve hastanın durumunu kaydedin";
+
+    protected override string SavedText => "Seans sonucu kaydedildi";
+
     private void OnSave(object? sender, EventArgs e)
     {
         int? pain = spinPain.EditValue is null ? null : Convert.ToInt32(spinPain.EditValue);

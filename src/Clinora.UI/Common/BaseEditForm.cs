@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.DXErrorProvider;
+using Clinora.Entities.Exceptions;
 using FluentValidation;
 
 namespace Clinora.UI.Common;
@@ -12,6 +13,9 @@ public sealed record EditTarget(Guid? Id);
 public class BaseEditForm : XtraForm
 {
     private readonly UiOperation _operation;
+    private const string ProgramName = "Clinora";
+    private readonly InlineBanner _banner = new() { Dock = DockStyle.Top, Visible = false };
+    private DialogHeader? _header;
     private ExceptionPresenter? _presenter;
 
     public BaseEditForm()
@@ -27,15 +31,117 @@ public class BaseEditForm : XtraForm
 
     protected virtual Task LoadDataAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
+    /// <summary>One line under the title that says what the dialog is for.</summary>
+    [Browsable(false)]
+    protected virtual string HeaderHint => string.Empty;
+
+    /// <summary>Windows with their own heading switch the common one off.</summary>
+    [Browsable(false)]
+    protected virtual bool HasHeader => true;
+
+    /// <summary>False for a window whose rows are laid out by hand.</summary>
+    [Browsable(false)]
+    protected virtual bool RelaxRows => true;
+
+    private static IEnumerable<Control> Descendants(Control root)
+        => root.Controls.Cast<Control>().SelectMany(c => Descendants(c).Prepend(c));
+
+    /// <summary>Confirmation shown at the corner of the main window after a successful save.</summary>
+    [Browsable(false)]
+    protected virtual string SavedText => "Değişiklikler kaydedildi";
+
     protected override void OnLoad(EventArgs e)
     {
         Icons.Decorate(this);
-        Theme.Apply(this);
+        ClinoraTheme.Apply(this);
+        var added = 0;
         foreach (var layout in Controls.OfType<DevExpress.XtraLayout.LayoutControl>())
         {
-            Theme.ArrangeDialogButtons(layout);
+            ClinoraTheme.ArrangeDialogButtons(layout);
+            added += RelaxRows ? ClinoraTheme.Relax(layout) : 0;
         }
+
+        if (RelaxRows)
+        {
+            // Layouts inside tab pages have a stretching row that absorbs the extra height.
+            foreach (var page in Descendants(this).OfType<DevExpress.XtraLayout.LayoutControl>().Where(l => l.Parent != this))
+            {
+                ClinoraTheme.Relax(page);
+            }
+        }
+
+        // Dialogs with a button bar of their own get the same order: leave first, the main action last.
+        var buttons = Descendants(this).OfType<SimpleButton>().ToList();
+        if (buttons.Find(b => b.Name == "btnSave") is { Parent: PanelControl } save
+            && buttons.Find(b => b.Name == "btnCancel") is { } cancel && cancel.Parent == save.Parent && save.Left < cancel.Left)
+        {
+            (save.Left, cancel.Left) = (cancel.Right - save.Width, save.Left);
+        }
+
+        Grow(added);
+
+        if (HasHeader && !DesignMode)
+        {
+            AddHeader();
+        }
+
         base.OnLoad(e);
+    }
+
+    private void AddHeader()
+    {
+        _header = new DialogHeader
+        {
+            Dock = DockStyle.Top,
+            Height = LogicalToDeviceUnits(DialogHeader.LogicalHeight),
+            Title = Text,
+            Hint = HeaderHint,
+        };
+        // The heading names the dialog; the caption bar only says which program it belongs to.
+        TextChanged += (_, _) => MoveTitle();
+        MoveTitle();
+        Controls.Add(_banner);
+        Controls.Add(_header);
+        // The last control in the z-order docks first, so the heading sits above the banner and the fields.
+        _banner.SendToBack();
+        _header.SendToBack();
+        Grow(_header.Height);
+    }
+
+    private void MoveTitle()
+    {
+        if (_header is not null && Text != ProgramName)
+        {
+            _header.Title = Text;
+            Text = ProgramName;
+        }
+    }
+
+    /// <summary>Makes room for a band without squeezing the fields, and keeps the window on the screen.</summary>
+    private void Grow(int height)
+    {
+        if (height == 0 || WindowState != FormWindowState.Normal)
+        {
+            return;
+        }
+
+        var area = Screen.FromControl(Owner ?? (Control)this).WorkingArea;
+        Height = Math.Min(Height + height, area.Height);
+        Top = Math.Max(area.Top, Math.Min(Top - height / 2, area.Bottom - Height));
+    }
+
+    /// <summary>Shows a problem inside the dialog, or hides the band when the text is empty.</summary>
+    protected void ShowBanner(string message)
+    {
+        var before = _banner.Visible ? _banner.Height : 0;
+        _banner.Message = message;
+        var after = message.Length == 0 ? 0 : _banner.HeightFor(ClientSize.Width);
+        _banner.Height = after;
+        _banner.Visible = after > 0;
+        if (after != before)
+        {
+            Grow(after - before);
+        }
     }
 
     protected override void OnShown(EventArgs e)
@@ -74,28 +180,48 @@ public class BaseEditForm : XtraForm
         }
 
         errors.ClearErrors();
+        ShowBanner(string.Empty);
         _ = _operation.RunAsync(
             async cancellationToken =>
             {
                 await save(cancellationToken);
                 DialogResult = DialogResult.OK;
+                Toast.Success(Owner, SavedText);
             },
             _presenter,
-            exception =>
-            {
-                if (exception is ValidationException validation)
+            exception => Report(exception, errors, fields));
+    }
+
+    /// <summary>
+    /// Marks the fields and explains the rest in the band. Only an unexpected failure opens a box.
+    /// </summary>
+    private void Report(Exception exception, DXErrorProvider errors, IReadOnlyDictionary<string, Control> fields)
+    {
+        switch (exception)
+        {
+            case ValidationException validation:
+                Control? first = null;
+                foreach (var error in validation.Errors)
                 {
-                    foreach (var error in validation.Errors)
+                    if (fields.TryGetValue(error.PropertyName, out var control))
                     {
-                        if (fields.TryGetValue(error.PropertyName, out var control))
-                        {
-                            errors.SetError(control, error.ErrorMessage);
-                        }
+                        errors.SetError(control, error.ErrorMessage);
+                        first ??= control;
                     }
                 }
 
-                _presenter.Present(exception, this);
-            });
+                ShowBanner(string.Join(Environment.NewLine, validation.Errors.Select(e => e.ErrorMessage).Distinct()));
+                first?.Select();
+                return;
+
+            case DomainException:
+                ShowBanner(exception.Message);
+                return;
+
+            default:
+                _presenter?.Present(exception, this);
+                return;
+        }
     }
 
     protected override void Dispose(bool disposing)

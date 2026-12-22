@@ -188,3 +188,11 @@ public enum TreatmentAction
     Complete,
     Cancel,
 }
+
+/// <summary>What the start of the application is currently waiting for.</summary>
+public enum StartupStage
+{
+    Connecting,
+    Migrating,
+    Seeding,
+}

@@ -28,6 +28,10 @@ public partial class SessionForm : BaseEditForm
         CancelButton = btnCancel;
     }
 
+    protected override string HeaderHint => "Seans, hekimin takvimine randevu olarak eklenir";
+
+    protected override string SavedText => "Seans planlandı";
+
     private void OnSave(object? sender, EventArgs e)
     {
         var model = new SessionScheduleModel

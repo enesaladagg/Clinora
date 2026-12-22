@@ -17,6 +17,8 @@ public partial class DepartmentListControl : BaseModuleControl
         InitializeComponent();
         GridHelpers.ShowEmptyText(gridView);
         Attach(presenter);
+        ListToolbar.Attach(layoutControl, gridView, "Bölümler");
+        GridHelpers.ShowAsPill(colgridViewSupportsMultiSession, "Seanslı", "Tek muayene");
 
         btnNew.Click += (_, _) => Edit(null);
         btnEdit.Click += (_, _) => EditFocused();
@@ -76,8 +78,12 @@ public partial class DepartmentListControl : BaseModuleControl
     {
         if (e.Column.FieldName == nameof(DepartmentDto.ColorArgb) && e.CellValue is int argb)
         {
-            e.Appearance.BackColor = Color.FromArgb(argb);
-            e.Cache.FillRectangle(e.Appearance.GetBackBrush(e.Cache), Rectangle.Inflate(e.Bounds, -4, -3));
+            var size = LogicalToDeviceUnits(20);
+            e.Cache.FillRectangle(e.Appearance.GetBackBrush(e.Cache), e.Bounds);
+            BadgePainter.Fill(
+                e.Cache,
+                new Rectangle(e.Bounds.X + LogicalToDeviceUnits(8), e.Bounds.Y + (e.Bounds.Height - size) / 2, size, size),
+                LogicalToDeviceUnits(5), Color.FromArgb(argb));
             e.Handled = true;
         }
     }

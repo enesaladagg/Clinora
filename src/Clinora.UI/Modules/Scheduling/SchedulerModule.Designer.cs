@@ -29,7 +29,7 @@ partial class SchedulerModule
         this.itemBtnMonth = new DevExpress.XtraLayout.LayoutControlItem();
         this.btnRefresh = new DevExpress.XtraEditors.SimpleButton();
         this.itemBtnRefresh = new DevExpress.XtraLayout.LayoutControlItem();
-        this.labelHint = new DevExpress.XtraEditors.LabelControl();
+        this.labelHint = new Clinora.UI.Theme.LegendBar();
         this.itemLabelHint = new DevExpress.XtraLayout.LayoutControlItem();
         this.dateNavigator = new DevExpress.XtraScheduler.DateNavigator();
         this.itemDateNavigator = new DevExpress.XtraLayout.LayoutControlItem();
@@ -77,11 +77,6 @@ partial class SchedulerModule
         this.btnRefresh.StyleController = this.layoutMain;
         this.layoutMain.Controls.Add(this.btnRefresh);
         this.labelHint.Name = "labelHint";
-        this.labelHint.Text = "Randevuyu sürükleyerek taşıyın; işlemler için sağ tıklayın.";
-        this.labelHint.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
-        this.labelHint.Appearance.Options.UseTextOptions = true;
-        this.labelHint.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-        this.labelHint.StyleController = this.layoutMain;
         this.layoutMain.Controls.Add(this.labelHint);
         this.dateNavigator.Name = "dateNavigator";
         this.dateNavigator.StyleController = this.layoutMain;
@@ -147,10 +142,10 @@ partial class SchedulerModule
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Clear();
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Clear();
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 240D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 88D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 88D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 88D });
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 100D });
-        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 100D });
-        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 100D });
-        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 110D });
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 34D });
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 190D });
@@ -198,7 +193,7 @@ partial class SchedulerModule
     private DevExpress.XtraLayout.LayoutControlItem itemBtnMonth;
     private DevExpress.XtraEditors.SimpleButton btnRefresh;
     private DevExpress.XtraLayout.LayoutControlItem itemBtnRefresh;
-    private DevExpress.XtraEditors.LabelControl labelHint;
+    private Clinora.UI.Theme.LegendBar labelHint;
     private DevExpress.XtraLayout.LayoutControlItem itemLabelHint;
     private DevExpress.XtraScheduler.DateNavigator dateNavigator;
     private DevExpress.XtraLayout.LayoutControlItem itemDateNavigator;

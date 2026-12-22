@@ -1,0 +1,36 @@
+using System.Runtime.InteropServices;
+
+namespace Clinora.UI.Shell;
+
+/// <summary>Windows 11 rounded corners and shadow for windows without a caption bar.</summary>
+internal static class WindowFrame
+{
+    private const int CornerPreference = 33;
+    private const int Round = 2;
+
+#pragma warning disable SYSLIB1054 // The generated marshalling would need unsafe code in the whole project.
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmExtendFrameIntoClientArea(nint window, ref Margins margins);
+#pragma warning restore SYSLIB1054
+
+    /// <summary>Older Windows versions ignore the request and keep square corners.</summary>
+    public static void RoundCorners(Form form)
+    {
+        var round = Round;
+        _ = DwmSetWindowAttribute(form.Handle, CornerPreference, ref round, sizeof(int));
+        var margins = new Margins { Bottom = 1 };
+        _ = DwmExtendFrameIntoClientArea(form.Handle, ref margins);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Margins
+    {
+        public int Left;
+        public int Right;
+        public int Top;
+        public int Bottom;
+    }
+}

@@ -53,6 +53,10 @@ public partial class AppointmentEditForm : BaseEditForm
         listSlots.DoubleClick += OnSlotPicked;
     }
 
+    protected override string HeaderHint => "Çakışma ve çalışma saati siz seçerken denetlenir";
+
+    protected override string SavedText => "Randevu kaydedildi";
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         await _picker.LoadAsync(cancellationToken);

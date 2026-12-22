@@ -1,5 +1,6 @@
 using Clinora.Business.Security;
 using Clinora.Business.Services;
+using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
 using Clinora.UI.Common;
 using DevExpress.XtraBars;
@@ -17,7 +18,7 @@ public partial class MainForm : RibbonForm
     private static readonly Dictionary<string, string> NavigationIcons = new()
     {
         ["dashboard"] = "dashboard",
-        ["today"] = "login",
+        ["today"] = "today",
         ["patients"] = "patients",
         ["calendar"] = "calendar",
         ["treatments"] = "clipboard",
@@ -44,24 +45,34 @@ public partial class MainForm : RibbonForm
         btnCloseAll.ImageOptions.SvgImage = Icons.Get("tabs");
         btnAccount.ImageOptions.SvgImage = Icons.Get("settings");
         btnSignOut.ImageOptions.SvgImage = Icons.Get("logout");
-        btnNewPatient.ImageOptions.SvgImage = Icons.Get("patients");
-        btnNewAppointment.ImageOptions.SvgImage = Icons.Get("calendar");
-        menuUser.ImageOptions.SvgImage = Icons.Get("user", "#FFFFFF");
-        menuUser.ItemAppearance.Normal.ForeColor = Color.White;
+        StyleShell();
         BuildNavigation();
         BuildQuickActions();
-        ShowStatus();
+        ShowUser();
 
-        btnSignOut.ItemClick += OnSignOut;
+        btnSignOut.ItemClick += (_, _) => SignOut();
+        btnLeave.Click += (_, _) => SignOut();
         btnAccount.ItemClick += (_, _) => OpenModule("settings");
-        btnNewPatient.ItemClick += (_, _) => CreateIn("patients");
-        btnNewAppointment.ItemClick += (_, _) => CreateIn("calendar");
-        repositorySearch.KeyDown += OnSearchKeyDown;
-        repositorySearch.ButtonClick += (sender, _) => SearchPatients((ButtonEdit)sender!);
+        btnUser.Click += (_, _) => popupUser.ShowPopup(btnUser.PointToScreen(new Point(0, btnUser.Height)));
+        btnQuickPatient.Click += (_, _) => CreateIn("patients");
+        btnQuickAppointment.Click += (_, _) => CreateIn("calendar");
+        btnCollapse.Click += (_, _) => Collapse(!_collapsed);
+        editSearch.KeyDown += OnSearchKeyDown;
         btnCloseAll.ItemClick += (_, _) => tabbedView.Controller.CloseAll();
-        tabbedView.DocumentClosed += (_, e) => Forget(e.Document);
-        tabbedView.DocumentActivated += (_, e) => (e.Document.Control as BaseModuleControl)?.RefreshIfStale();
+        tabbedView.DocumentClosed += (_, e) =>
+        {
+            Forget(e.Document);
+            ShowActive();
+        };
+        tabbedView.DocumentActivated += (_, e) =>
+        {
+            ShowActive();
+            (e.Document.Control as BaseModuleControl)?.RefreshIfStale();
+        };
     }
+
+    private readonly Dictionary<string, AccordionControlElement> _navigation = [];
+    private bool _collapsed;
 
     public bool SignOutRequested { get; private set; }
 
@@ -128,8 +139,10 @@ public partial class MainForm : RibbonForm
             foreach (var module in group)
             {
                 var item = new AccordionControlElement(ElementStyle.Item) { Text = module.Title, Name = module.Key };
-                item.ImageOptions.SvgImage = Icons.Get(NavigationIcons[module.Key]);
-                item.ImageOptions.SvgImageSize = new Size(18, 18);
+                item.ImageOptions.SvgImage = Icons.Get(NavigationIcons[module.Key], ClinoraTheme.Slate);
+                item.Hint = module.Title;
+                _navigation.Add(module.Key, item);
+                item.ImageOptions.SvgImageSize = new Size(20, 20);
                 item.Click += (_, _) => OpenModule(module.Key);
                 groupElement.Elements.Add(item);
             }
@@ -142,14 +155,129 @@ public partial class MainForm : RibbonForm
 
     private void BuildQuickActions()
     {
-        btnNewPatient.Visibility = VisibleIf(_session.Has(Permission.EditPatients));
-        btnNewAppointment.Visibility = VisibleIf(_session.Has(Permission.ManageAppointments));
-        groupSearch.Visible = _session.Has(Permission.ViewPatients);
-        groupQuick.Visible = _session.Has(Permission.EditPatients) || _session.Has(Permission.ManageAppointments);
+        btnQuickPatient.Visible = _session.Has(Permission.EditPatients);
+        btnQuickAppointment.Visible = _session.Has(Permission.ManageAppointments);
+        editSearch.Visible = _session.Has(Permission.ViewPatients);
     }
 
-    private static BarItemVisibility VisibleIf(bool visible)
-        => visible ? BarItemVisibility.Always : BarItemVisibility.Never;
+    /// <summary>Colours and fonts of the frame around the screens.</summary>
+    private void StyleShell()
+    {
+        foreach (var panel in new Control[] { header, sidebar, sidebarTop, sidebarBottom })
+        {
+            panel.BackColor = ClinoraTheme.Surface;
+        }
+
+        accordion.BackColor = ClinoraTheme.Surface;
+        accordion.Appearance.AccordionControl.BackColor = ClinoraTheme.Surface;
+        accordion.Appearance.AccordionControl.Options.UseBackColor = true;
+        ClinoraTheme.Use(accordion.Appearance.Group.Normal, ClinoraTheme.MetaStrong, ClinoraTheme.Muted);
+        ClinoraTheme.Use(accordion.Appearance.Item.Normal, ClinoraTheme.Body, ClinoraTheme.Text);
+        accordion.CustomDrawElement += OnDrawElement;
+        header.Paint += (_, e) => e.Graphics.FillRectangle(LinePen, 0, header.Height - 1, header.Width, 1);
+        sidebar.Paint += DrawSidebarEdge;
+        sidebarTop.Paint += DrawSidebarEdge;
+        sidebarBottom.Paint += DrawSidebarEdge;
+        accordion.Paint += DrawSidebarEdge;
+
+        labelBrand.ImageOptions.Image = Branding.CreateMark(LogicalToDeviceUnits(34));
+        labelBrand.ImageAlignToText = ImageAlignToText.LeftCenter;
+        labelBrand.IndentBetweenImageAndText = LogicalToDeviceUnits(10);
+        ClinoraTheme.Use(labelBrand.Appearance, new Font("Segoe UI Semibold", 14F), ClinoraTheme.Ink);
+        btnCollapse.ImageOptions.SvgImage = Icons.Get("menu", ClinoraTheme.Slate);
+        btnCollapse.ImageOptions.SvgImageSize = new Size(20, 20);
+        btnCollapse.AccessibleName = "Menüyü daralt veya genişlet";
+        btnLeave.ImageOptions.SvgImage = Icons.Get("logout", ClinoraTheme.Slate);
+        btnLeave.ImageOptions.SvgImageSize = new Size(20, 20);
+        btnLeave.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Near;
+        btnLeave.ImageOptions.ImageToTextIndent = 12;
+        pillAi.BehindColor = ClinoraTheme.Surface;
+
+        btnQuickPatient.ImageOptions.SvgImage = Icons.Get("plus");
+        btnQuickPatient.ImageOptions.SvgImageSize = new Size(16, 16);
+        btnQuickPatient.ImageOptions.ImageToTextAlignment = btnQuickAppointment.ImageOptions.ImageToTextAlignment = ImageAlignToText.LeftCenter;
+        btnQuickPatient.ImageOptions.ImageToTextIndent = btnQuickAppointment.ImageOptions.ImageToTextIndent = 6;
+        foreach (var flat in new[] { btnCollapse, btnLeave })
+        {
+            flat.Appearance.BackColor = ClinoraTheme.Surface;
+            flat.Appearance.Options.UseBackColor = true;
+        }
+
+        btnQuickAppointment.ImageOptions.SvgImage = Icons.Get("calendar");
+        btnQuickAppointment.ImageOptions.SvgImageSize = new Size(16, 16);
+        editSearch.Properties.ContextImageOptions.SvgImage = Icons.Get("search", ClinoraTheme.Muted);
+        editSearch.Properties.ContextImageOptions.SvgImageSize = new Size(18, 18);
+        editSearch.AccessibleName = "Hasta ara";
+    }
+
+    private static readonly SolidBrush LinePen = new(ClinoraTheme.Border);
+
+    private static void DrawSidebarEdge(object? sender, PaintEventArgs e)
+    {
+        var part = (Control)sender!;
+        e.Graphics.FillRectangle(LinePen, part.Width - 1, 0, 1, part.Height);
+    }
+
+    // The open screen carries a soft fill and an accent bar, so the menu always says where the user is.
+    private void OnDrawElement(object sender, CustomDrawElementEventArgs e)
+    {
+        if (e.Element.Style != ElementStyle.Item || e.Element != accordion.SelectedElement)
+        {
+            return;
+        }
+
+        var bounds = e.ObjectInfo.HeaderBounds;
+        bounds.Inflate(-LogicalToDeviceUnits(8), -LogicalToDeviceUnits(1));
+        BadgePainter.Fill(e.Cache, bounds, LogicalToDeviceUnits(8), ClinoraTheme.PrimaryTint);
+        var bar = new Rectangle(bounds.X, bounds.Y + bounds.Height / 4, LogicalToDeviceUnits(3), bounds.Height / 2);
+        BadgePainter.Fill(e.Cache, bar, bar.Width / 2F, ClinoraTheme.Primary);
+        e.Appearance.ForeColor = ClinoraTheme.Primary;
+        e.DrawImage();
+        e.DrawText();
+        e.Handled = true;
+    }
+
+    private void Collapse(bool collapsed)
+    {
+        _collapsed = collapsed;
+        // Collapsed, only the icons stay; their hint names the screen.
+        accordion.BeginUpdate();
+        foreach (var group in accordion.Elements)
+        {
+            group.Expanded = true;
+            group.HeaderVisible = !collapsed;
+            foreach (var item in group.Elements)
+            {
+                item.Text = collapsed ? string.Empty : item.Hint;
+            }
+        }
+
+        accordion.EndUpdate();
+        sidebar.Width = LogicalToDeviceUnits(collapsed ? 64 : 232);
+        labelBrand.Visible = pillAi.Visible = !collapsed;
+        btnCollapse.Left = collapsed ? (sidebar.Width - btnCollapse.Width) / 2 : sidebar.Width - btnCollapse.Width - LogicalToDeviceUnits(14);
+        btnLeave.Text = collapsed ? string.Empty : "Oturumu Kapat";
+        btnCollapse.ToolTip = collapsed ? "Menüyü genişlet" : "Menüyü daralt";
+    }
+
+    /// <summary>Keeps the heading and the menu in step with the active tab.</summary>
+    private void ShowActive()
+    {
+        var key = _open.FirstOrDefault(p => ReferenceEquals(p.Value.Document, tabbedView.ActiveDocument)).Key;
+        var module = ModuleCatalog.All.FirstOrDefault(m => m.Key == key);
+        foreach (var (name, element) in _navigation)
+        {
+            element.ImageOptions.SvgImage = Icons.Get(
+                NavigationIcons[name], name == key ? ClinoraTheme.Primary : ClinoraTheme.Slate);
+        }
+
+        accordion.SelectedElement = key is null ? null : _navigation[key];
+        accordion.Invalidate();
+        heading.Title = module?.Title ?? "Clinora";
+        heading.Hint = module is null
+            ? "Başlamak için soldaki menüden bir ekran seçin"
+            : $"{DateTime.Today.ToString("d MMMM dddd", TurkishText.Culture)}  ·  {module.Subtitle}";
+    }
 
     /// <summary>Opens the module and then its new-record dialog, once the tab has been drawn.</summary>
     private void CreateIn(string key)
@@ -185,25 +313,23 @@ public partial class MainForm : RibbonForm
         }
     }
 
-    private void ShowStatus()
+    private void ShowUser()
     {
-        var user = _session.Current;
-        if (user is not null)
+        if (_session.Current is { } user)
         {
-            itemUser.Caption = $"{user.DisplayName} ({Captions.Of(user.Role)})";
-            menuUser.Caption = user.DisplayName;
-            menuUser.Hint = Captions.Of(user.Role);
+            btnUser.ShowUser(user.DisplayName, Captions.Of(user.Role));
         }
 
-        itemAi.Caption = _ai.PreferredProvider switch
+        (pillAi.Caption, pillAi.Tone) = _ai.PreferredProvider switch
         {
-            AiProviderKind.Gemini => "Yapay zekâ: Gemini AI",
-            AiProviderKind.Groq => "Yapay zekâ: Groq AI",
-            _ => "Çevrimdışı Demo Motoru Aktif",
+            AiProviderKind.Gemini => ("Yapay zekâ: Gemini AI", Tone.Success),
+            AiProviderKind.Groq => ("Yapay zekâ: Groq AI", Tone.Success),
+            _ => ("Çevrimdışı Demo Motoru Aktif", Tone.Neutral),
         };
+        ShowActive();
     }
 
-    private void OnSignOut(object sender, ItemClickEventArgs e)
+    private void SignOut()
     {
         SignOutRequested = true;
         Close();

@@ -92,6 +92,7 @@ public partial class TreatmentForm : BaseEditForm
         btnPrescriptionPdf.Click += (_, _) => SavePrescriptionPdf();
         btnEpicrisisPdf.Click += (_, _) => SaveEpicrisisPdf();
 
+        richEpicrisis.Unit = DevExpress.Office.DocumentUnit.Centimeter;
         InitializeCopilot();
         TrackChanges();
         StyleClosingActions();
@@ -100,8 +101,8 @@ public partial class TreatmentForm : BaseEditForm
     /// <summary>Finishing and cancelling a record cannot be undone; they must not look alike.</summary>
     private void StyleClosingActions()
     {
-        Tint(btnComplete, Color.FromArgb(46, 125, 50));
-        Tint(btnCancelRecord, Color.FromArgb(198, 40, 40));
+        Tint(btnComplete, ClinoraTheme.Emerald);
+        Tint(btnCancelRecord, ClinoraTheme.Coral);
         // A gap, so that neither is clicked while aiming for the other.
         var padding = itemBtnCancelRecord.Padding;
         itemBtnCancelRecord.Padding = new DevExpress.XtraLayout.Utils.Padding(
@@ -160,6 +161,9 @@ public partial class TreatmentForm : BaseEditForm
         await LoadPreviewAsync(cancellationToken);
     }
 
+    // The record has its own heading with the patient, the doctor and the state.
+    protected override bool HasHeader => false;
+
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
         _detail = await _treatments.GetAsync(_treatmentId, cancellationToken);
@@ -186,7 +190,7 @@ public partial class TreatmentForm : BaseEditForm
         labelHeader.AllowHtmlString = true;
         var context = $"{detail.DoctorName}  ·  {detail.RecordType}  ·  Durum: <b>{Captions.Of(detail.Status)}</b>  ·  İlerleme: %{detail.Progress}"
             + (detail.StatusReason is null ? string.Empty : $"  ·  {detail.StatusReason.Replace("<", "&lt;")}");
-        labelHeader.Text = $"<size=+3><b>{detail.PatientName.Replace("<", "&lt;")}</b></size>     <color={Theme.Hex(Theme.Muted)}>{context}</color>";
+        labelHeader.Text = $"<size=+3><b>{detail.PatientName.Replace("<", "&lt;")}</b></size>     <color={ClinoraTheme.Hex(ClinoraTheme.Muted)}>{context}</color>";
 
         ShowProfile(detail.Profile);
         ShowSteps(detail);
@@ -211,6 +215,9 @@ public partial class TreatmentForm : BaseEditForm
         ApplyPermissions(detail, owner);
     }
 
+    /// <summary>Free text shown in a label that understands markup.</summary>
+    private static string Plain(string text) => text.Replace("<", "&lt;");
+
     /// <summary>Always visible strip, so allergies are seen before anything is prescribed.</summary>
     private void ShowProfile(MedicalProfile profile)
     {
@@ -222,29 +229,32 @@ public partial class TreatmentForm : BaseEditForm
 
         parts.Add(profile.Allergies.Count == 0
             ? "Alerji: kayıt yok"
-            : $"<b>Alerji:</b> {string.Join(", ", profile.Allergies.Select(a => $"{a.Name} ({Captions.Of(a.Severity)})"))}");
+            : $"<b>Alerji:</b> {string.Join(", ", profile.Allergies.Select(a => $"{Plain(a.Name)} ({Captions.Of(a.Severity)})"))}");
         if (profile.ChronicConditions.Count > 0)
         {
-            parts.Add($"<b>Kronik:</b> {string.Join(", ", profile.ChronicConditions)}");
+            parts.Add($"<b>Kronik:</b> {string.Join(", ", profile.ChronicConditions.Select(Plain))}");
         }
 
         if (profile.CurrentMedications.Count > 0)
         {
-            parts.Add($"<b>Kullandığı:</b> {string.Join(", ", profile.CurrentMedications)}");
+            parts.Add($"<b>Kullandığı:</b> {string.Join(", ", profile.CurrentMedications.Select(Plain))}");
         }
 
         var dangerous = profile.HasPacemaker || profile.Allergies.Count > 0;
+        var tone = dangerous ? Tone.Danger : profile.HasWarnings ? Tone.Warning : Tone.Success;
         labelProfile.AllowHtmlString = true;
         labelProfile.Text = string.Join("      ", parts);
-        labelProfile.Appearance.BackColor = dangerous
-            ? Color.FromArgb(255, 205, 210)
-            : profile.HasWarnings ? Color.FromArgb(255, 236, 179) : Color.FromArgb(232, 245, 233);
-        labelProfile.Appearance.ForeColor = Color.FromArgb(33, 33, 33);
+        labelProfile.Appearance.BackColor = tone.Back;
+        labelProfile.Appearance.ForeColor = tone.Fore;
+        labelProfile.ImageOptions.SvgImage = Icons.Get(dangerous || profile.HasWarnings ? "warning" : "shield", tone.Fore);
+        labelProfile.ImageOptions.SvgImageSize = new Size(20, 20);
+        labelProfile.ImageAlignToText = ImageAlignToText.LeftCenter;
+        labelProfile.IndentBetweenImageAndText = LogicalToDeviceUnits(8);
         labelProfile.Appearance.TextOptions.VAlignment = VertAlignment.Center;
         labelProfile.Appearance.Options.UseBackColor = true;
         labelProfile.Appearance.Options.UseForeColor = true;
         labelProfile.Appearance.Options.UseTextOptions = true;
-        labelProfile.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
+        labelProfile.Padding = new System.Windows.Forms.Padding(LogicalToDeviceUnits(12), 2, 8, 2);
 
         // Without a fixed height the layout keeps the strip one line tall and cuts long profiles off.
         var height = LogicalToDeviceUnits(40);
@@ -327,7 +337,20 @@ public partial class TreatmentForm : BaseEditForm
             series.Points.Add(new SeriesPoint($"{session.SequenceNo}. seans", session.PainScore!.Value));
         }
 
+        series.View.Color = ClinoraTheme.Primary;
         chartPain.Series.Add(series);
+        chartPain.Legend.Visibility = DefaultBoolean.False;
+        chartPain.BorderOptions.Visibility = DefaultBoolean.False;
+        if (chartPain.Diagram is XYDiagram diagram)
+        {
+            // The score always runs from 0 to 10, so a small change does not look dramatic.
+            diagram.AxisY.WholeRange.SetMinMaxValues(0, 10);
+            diagram.AxisY.VisualRange.SetMinMaxValues(0, 10);
+            diagram.AxisY.GridLines.Color = ClinoraTheme.Gridline;
+            diagram.AxisX.Label.Font = diagram.AxisY.Label.Font = ClinoraTheme.Meta;
+            diagram.AxisX.Label.TextColor = diagram.AxisY.Label.TextColor = ClinoraTheme.Muted;
+            diagram.DefaultPane.BorderVisible = false;
+        }
     }
 
     private void ApplyPermissions(TreatmentDetail detail, bool owner)
@@ -337,9 +360,13 @@ public partial class TreatmentForm : BaseEditForm
         bool Can(TreatmentAction action) => _canEdit && abilities.Actions.Contains(action);
         var inProgress = _canEdit && abilities.AllowsClinicalWork;
         btnSave.Enabled = _canEdit;
-        btnStart.Enabled = Can(TreatmentAction.Start);
-        btnSuspend.Enabled = Can(TreatmentAction.Suspend);
-        btnResume.Enabled = Can(TreatmentAction.Resume);
+        // Steps that make no sense in the current state are left out instead of greyed out.
+        ArrangeSteps(
+            (itemBtnStart, 100, Can(TreatmentAction.Start)),
+            (itemBtnSuspend, 110, Can(TreatmentAction.Suspend)),
+            (itemBtnResume, 100, Can(TreatmentAction.Resume)),
+            (itemBtnComplete, 110, true),
+            (itemBtnCancelRecord, 166, true));
         btnComplete.Enabled = Can(TreatmentAction.Complete);
         btnCancelRecord.Enabled = Can(TreatmentAction.Cancel);
         btnSchedule.Enabled = _canEdit && abilities.AllowsScheduling;
@@ -359,6 +386,29 @@ public partial class TreatmentForm : BaseEditForm
         pageFindingsLayout.OptionsView.IsReadOnly = readOnly;
         viewFindings.OptionsBehavior.Editable = _canEdit;
         richEpicrisis.ReadOnly = !_canEdit;
+    }
+
+    /// <summary>Closes the gaps of hidden steps, so the row always reads from left to right.</summary>
+    private void ArrangeSteps(params (DevExpress.XtraLayout.LayoutControlItem Item, int Width, bool Offered)[] steps)
+    {
+        var columns = layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions;
+        layoutMain.BeginUpdate();
+        // Column 0 is Save; hidden steps take the last places, in front of the stretching column.
+        var column = 1;
+        foreach (var (item, width, offered) in steps.OrderByDescending(s => s.Offered))
+        {
+            item.Visibility = offered
+                ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
+                : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            item.OptionsTableLayoutItem.ColumnIndex = column;
+            columns[column].Width = LogicalToDeviceUnits(width);
+            column++;
+        }
+
+        layoutMain.EndUpdate();
+        btnStart.Enabled = steps[0].Offered;
+        btnSuspend.Enabled = steps[1].Offered;
+        btnResume.Enabled = steps[2].Offered;
     }
 
     private ClinicalDataModel Collect(TreatmentDetail detail) => new()
@@ -506,7 +556,7 @@ public partial class TreatmentForm : BaseEditForm
             null, _detail.DoctorId, day.AddHours(9), _detail.PatientId, AppointmentType.FollowUp));
         if (form.ShowDialog(this) == DialogResult.OK)
         {
-            XtraMessageBox.Show(this, "Kontrol randevusu verildi.", "Bilgi");
+            Toast.Success(this, "Kontrol randevusu verildi");
         }
     }
 
@@ -530,7 +580,7 @@ public partial class TreatmentForm : BaseEditForm
 
         if (!int.TryParse(answer.Trim(), out var count))
         {
-            XtraMessageBox.Show(this, "Bir sayı girin.", "Seans sayısı");
+            Toast.Warn(this, "Seans sayısı değişmedi", "Yalnızca rakam girin.");
             return;
         }
 
@@ -575,7 +625,7 @@ public partial class TreatmentForm : BaseEditForm
         var prescription = _detail?.Prescriptions.FirstOrDefault(p => p.PrescriptionNumber == line?.PrescriptionNumber);
         if (_detail is null || prescription is null)
         {
-            XtraMessageBox.Show(this, "Önce listeden bir reçete seçin.", "Bilgi");
+            Toast.Info(this, "Reçete seçilmedi", "Önce listeden bir reçete seçin.");
             return;
         }
 
@@ -588,7 +638,7 @@ public partial class TreatmentForm : BaseEditForm
     {
         if (_detail is null || string.IsNullOrWhiteSpace(richEpicrisis.Text))
         {
-            XtraMessageBox.Show(this, "Epikriz boş; önce metni yazın veya taslak oluşturun.", "Bilgi");
+            Toast.Info(this, "Epikriz boş", "Önce metni yazın veya taslak oluşturun.");
             return;
         }
 

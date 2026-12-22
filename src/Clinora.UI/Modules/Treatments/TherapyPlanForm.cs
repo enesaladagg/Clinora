@@ -25,6 +25,10 @@ public partial class TherapyPlanForm : BaseEditForm
 
     public Guid? CreatedId { get; private set; }
 
+    protected override string HeaderHint => "Birden çok seansa yayılan tedaviler için";
+
+    protected override string SavedText => "Tedavi planı oluşturuldu";
+
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         await _picker.LoadAsync(cancellationToken);

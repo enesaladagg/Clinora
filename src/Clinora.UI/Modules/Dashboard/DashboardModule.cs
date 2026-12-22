@@ -1,6 +1,7 @@
 using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.Entities.Common;
+using Clinora.Entities.Enums;
 using Clinora.UI.Common;
 using Clinora.UI.Modules.Ai;
 using Clinora.UI.Shell;
@@ -22,8 +23,15 @@ public partial class DashboardModule : BaseModuleControl
 {
     private readonly IDashboardService _dashboard;
     private readonly IAiReportService _aiReports;
+    private readonly IAppointmentService _appointments;
+    private readonly Guid? _doctorId;
     private readonly bool _reviewsAi;
     private Guid? _pendingPatient;
+    private bool _opened;
+    private readonly CardFrame _dailyCard;
+    private readonly CardFrame _splitCard;
+    private readonly CardFrame _plansCard;
+    private readonly CardFrame _ratesCard;
     private readonly Meter _occupancy;
     private readonly Meter _completion;
     private readonly Meter _attendance;
@@ -31,45 +39,45 @@ public partial class DashboardModule : BaseModuleControl
     public DashboardModule(
         IDashboardService dashboard,
         IAiReportService aiReports,
+        IAppointmentService appointments,
         IUserSessionContext session,
         ExceptionPresenter presenter)
     {
         _dashboard = dashboard;
         _aiReports = aiReports;
+        _appointments = appointments;
+        _doctorId = session.Current?.DoctorId;
         _reviewsAi = session.Has(Permission.UseAi);
         InitializeComponent();
         Attach(presenter);
 
         // Calm white cards on a light canvas; colour is kept for the icon and for warnings.
-        layoutMain.BackColor = Canvas;
+        layoutMain.BackColor = ClinoraTheme.Canvas;
         // Each figure has its own hue, so the row reads as five things rather than one colour.
-        StyleCard(kpiPatients, "patients", Theme.Hex(Theme.Primary));
-        StyleCard(kpiToday, "calendar", Theme.Hex(Theme.Teal));
-        StyleCard(kpiPeriod, "dashboard", Theme.Hex(Theme.Violet));
-        StyleCard(kpiPlans, "clipboard", Theme.Hex(Theme.Amber));
-        StyleCard(kpiNoShow, "ban", Theme.Hex(Theme.Rose));
+        StyleCard(kpiPatients, "patients", ClinoraTheme.Primary);
+        StyleCard(kpiToday, "calendar", ClinoraTheme.Sky);
+        StyleCard(kpiPeriod, "dashboard", ClinoraTheme.Violet);
+        StyleCard(kpiPlans, "clipboard", ClinoraTheme.Amber);
+        StyleCard(kpiNoShow, "ban", ClinoraTheme.Coral);
 
-        _occupancy = Gauge(gaugeOccupancy, Theme.Primary);
-        _completion = Gauge(gaugeCompletion, Theme.Green);
-        _attendance = Gauge(gaugeAttendance, Theme.Teal);
-        foreach (var item in new[] { itemGaugeOccupancy, itemGaugeCompletion, itemGaugeAttendance })
+        _occupancy = Gauge(gaugeOccupancy, ClinoraTheme.Primary);
+        _completion = Gauge(gaugeCompletion, ClinoraTheme.Emerald);
+        _attendance = Gauge(gaugeAttendance, ClinoraTheme.Sky);
+        foreach (var label in new[] { labelOccupancy, labelCompletion, labelAttendance })
         {
-            item.TextLocation = Locations.Top;
-            item.AppearanceItemCaption.TextOptions.HAlignment = HorzAlignment.Center;
-            item.AppearanceItemCaption.Options.UseTextOptions = true;
-            item.AppearanceItemCaption.Font = new Font("Segoe UI", 10.5F);
-            item.AppearanceItemCaption.ForeColor = TextColor;
-            item.AppearanceItemCaption.Options.UseFont = true;
-            item.AppearanceItemCaption.Options.UseForeColor = true;
+            ClinoraTheme.Use(label.Appearance, ClinoraTheme.Meta, ClinoraTheme.Muted);
+            label.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
         }
 
-        itemGaugeOccupancy.Text = "Klinik doluluk";
-        itemGaugeCompletion.Text = "Plan tamamlanma";
-        itemGaugeAttendance.Text = "Seansa katılım";
-        grpRates.AppearanceGroup.Font = new Font("Segoe UI Semibold", 11F);
-        grpRates.AppearanceGroup.Options.UseFont = true;
-        grpRates.AppearanceGroup.BackColor = Color.White;
-        grpRates.AppearanceGroup.Options.UseBackColor = true;
+        tableRates.BackColor = ClinoraTheme.Surface;
+        _dailyCard = CardFrame.Wrap(itemChartDaily, "Günlük randevu sayısı");
+        _splitCard = CardFrame.Wrap(itemChartDepartments, "Bölümlere göre randevu");
+        _plansCard = CardFrame.Wrap(itemChartPlans, "Tedavi planı durumları");
+        _ratesCard = CardFrame.Wrap(itemRates, "Dönem oranları");
+        CardFrame.Wrap(itemGridToday, "Bugünkü randevular");
+        gridToday.LookAndFeel.UseDefaultLookAndFeel = true;
+        viewToday.BorderStyle = BorderStyles.NoBorder;
+        ShowTodayCard();
 
         // Without a fixed height the layout cuts the second line of the cards off.
         var cardHeight = LogicalToDeviceUnits(88);
@@ -88,10 +96,6 @@ public partial class DashboardModule : BaseModuleControl
         btnMonth.Click += (_, _) => ShowRange(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1),
             new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(1).AddDays(-1));
         btn30Days.Click += (_, _) => ShowRange(DateTime.Today.AddDays(-29), DateTime.Today);
-        foreach (var preset in new[] { btnWeek, btnMonth, btn30Days })
-        {
-            preset.ButtonStyle = BorderStyles.UltraFlat;
-        }
         btnAiPending.Click += (_, _) => OpenPendingReports();
         // Only someone who can approve analyses is reminded of them.
         itemBtnAiPending.Visibility = _reviewsAi
@@ -99,10 +103,36 @@ public partial class DashboardModule : BaseModuleControl
             : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
     }
 
-    private static readonly Color Canvas = Color.FromArgb(245, 247, 250);
-    private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
-    private static readonly Color MutedText = Color.FromArgb(107, 114, 128);
-    private static readonly Color Gridline = Color.FromArgb(238, 241, 245);
+    /// <summary>Today's visits beside the chart; a double click continues on the full list.</summary>
+    private void ShowTodayCard()
+    {
+        GridHelpers.TranslateCells(viewToday);
+        viewToday.Tag = "Bugün için randevu yok.";
+        viewToday.DoubleClick += (_, _) => (FindForm() as MainForm)?.OpenModule("today");
+        gridToday.ToolTipController = null;
+    }
+
+    private sealed record TodayVisit(string Time, string PatientName, AppointmentStatus Status);
+
+    private async Task LoadTodayAsync(CancellationToken cancellationToken)
+    {
+        var from = ClinicTime.ToUtc(ClinicTime.Today(TimeProvider.System), TimeOnly.MinValue);
+        var visits = await _appointments.GetCalendarAsync(
+            from, from.AddDays(1), _doctorId is { } doctor ? [doctor] : null, cancellationToken);
+        var rows = visits
+            .Where(a => a.Status != AppointmentStatus.Cancelled)
+            .OrderBy(a => a.StartAt)
+            .Select(a => new TodayVisit(ClinicTime.ToLocal(a.StartAt).ToString("HH:mm"), a.PatientName, a.Status))
+            .ToList();
+        gridToday.DataSource = rows;
+        // The next open visit is what the reader looks for first.
+        var next = rows.FindIndex(r => r.Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed or AppointmentStatus.CheckedIn);
+        if (next >= 0)
+        {
+            viewToday.FocusedRowHandle = next;
+            viewToday.TopRowIndex = next;
+        }
+    }
 
     private static int DaysSinceMonday(DateTime day) => ((int)day.DayOfWeek + 6) % 7;
 
@@ -121,6 +151,13 @@ public partial class DashboardModule : BaseModuleControl
         var to = dateTo.EditValue is DateTime end ? DateOnly.FromDateTime(end) : from;
         var snapshot = await _dashboard.GetAsync(from, to, cancellationToken);
         Show(snapshot);
+        if (dateFrom.ContainsFocus && !_opened)
+        {
+            gridToday.Select();
+        }
+
+        _opened = true;
+        await LoadTodayAsync(cancellationToken);
         if (_reviewsAi)
         {
             ShowPending(await _aiReports.GetPendingAsync(cancellationToken));
@@ -131,11 +168,15 @@ public partial class DashboardModule : BaseModuleControl
     {
         _pendingPatient = pending.PatientId;
         btnAiPending.Enabled = pending.Count > 0;
+        // A reminder only appears when there is something to do.
+        itemBtnAiPending.Visibility = pending.Count > 0
+            ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
+            : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
         btnAiPending.Text = pending.Count == 0
             ? "Onay bekleyen AI raporu yok"
             : $"{pending.Count} AI raporu onay bekliyor"
                 + (pending.HighRiskCount > 0 ? $" · {pending.HighRiskCount} yüksek riskli" : string.Empty);
-        btnAiPending.Appearance.ForeColor = pending.HighRiskCount > 0 ? Color.FromArgb(192, 57, 43) : Color.Empty;
+        btnAiPending.Appearance.ForeColor = pending.HighRiskCount > 0 ? ClinoraTheme.Coral : Color.Empty;
         btnAiPending.Appearance.Options.UseForeColor = pending.HighRiskCount > 0;
     }
 
@@ -156,56 +197,46 @@ public partial class DashboardModule : BaseModuleControl
         Fill(kpiToday, snapshot.TodayAppointments.ToString(TurkishText.Culture), mine ? "Bugünkü randevularım" : "Bugünkü randevu");
         Fill(kpiPeriod, snapshot.PeriodAppointments.ToString(TurkishText.Culture), mine ? "Dönem randevularım" : "Dönem randevusu");
         Fill(kpiPlans, snapshot.ActiveTherapyPlans.ToString(TurkishText.Culture), mine ? "Süren planlarım" : "Süren tedavi planı");
-        itemGaugeOccupancy.Text = mine ? "Takvim doluluğum" : "Klinik doluluk";
-        grpRates.Text = mine ? "Dönem oranlarım" : "Dönem oranları";
-        Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Gelmeme oranı", snapshot.NoShowPercent > 10 ? "#C62828" : null);
+        labelOccupancy.Text = mine ? "Doluluğum" : "Doluluk";
+        _ratesCard.Title = mine ? "Dönem oranlarım" : "Dönem oranları";
+        Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Gelmeme oranı", snapshot.NoShowPercent > 10);
 
         _occupancy.Show(snapshot.HasWorkingHours ? snapshot.OccupancyPercent : null);
         _completion.Show(snapshot.HasClosedPlans ? snapshot.PlanCompletionPercent : null);
         _attendance.Show(snapshot.HasSessions ? snapshot.SessionAttendancePercent : null);
 
-        Plot(chartDaily, mine ? "Günlük randevularım" : "Günlük randevu sayısı", ViewType.Bar,
-            snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count, Theme.Primary)));
+        _dailyCard.Title = mine ? "Günlük randevularım" : "Günlük randevu sayısı";
+        Plot(chartDaily, ViewType.Bar,
+            snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count, ClinoraTheme.Primary)));
         if (mine)
         {
-            Plot(chartDepartments, "Randevu türlerim", ViewType.Doughnut,
-                (snapshot.ByType ?? []).Select((t, i) => (Captions.Of(t.Type), t.Count, Theme.Categorical[i % Theme.Categorical.Length])));
+            _splitCard.Title = "Randevu türlerim";
+            Plot(chartDepartments, ViewType.Doughnut,
+                (snapshot.ByType ?? []).Select((t, i) => (Captions.Of(t.Type), t.Count, ClinoraTheme.Categorical[i % ClinoraTheme.Categorical.Length])));
         }
         else
         {
-            Plot(chartDepartments, "Bölümlere göre randevu", ViewType.Doughnut,
-                snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count, Theme.Categorical[i % Theme.Categorical.Length])));
+            _splitCard.Title = "Bölümlere göre randevu";
+            Plot(chartDepartments, ViewType.Doughnut,
+                snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count, ClinoraTheme.Categorical[i % ClinoraTheme.Categorical.Length])));
         }
 
-        Plot(chartPlans, mine ? "Tedavi planlarımın durumu" : "Tedavi planı durumları", ViewType.Bar,
-            snapshot.TherapyPlanStatuses.Select(s => (Captions.Of(s.Status), s.Count, StatusColors.Strong(s.Status))));
+        _plansCard.Title = mine ? "Tedavi planlarımın durumu" : "Tedavi planı durumları";
+        Plot(chartPlans, ViewType.Bar,
+            snapshot.TherapyPlanStatuses.Select(s => (Captions.Of(s.Status), s.Count, StatusTones.Strong(s.Status))));
     }
 
-    private void StyleCard(LabelControl card, string icon, string iconColor)
+    private static void StyleCard(KpiCard card, string icon, Color accent)
     {
-        card.AllowHtmlString = true;
-        card.AutoSizeMode = LabelAutoSizeMode.None;
-        card.BorderStyle = BorderStyles.Simple;
-        card.Appearance.BackColor = Color.White;
-        card.Appearance.ForeColor = TextColor;
-        card.Appearance.BorderColor = Color.FromArgb(227, 232, 239);
-        card.Appearance.Options.UseBackColor = true;
-        card.Appearance.Options.UseForeColor = true;
-        card.Appearance.Options.UseBorderColor = true;
-        card.Appearance.TextOptions.HAlignment = HorzAlignment.Near;
-        card.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-        card.Appearance.Options.UseTextOptions = true;
-        card.Padding = new Padding(LogicalToDeviceUnits(18), 0, LogicalToDeviceUnits(8), 0);
-        card.ImageOptions.SvgImage = Icons.Get(icon, iconColor);
-        card.ImageOptions.SvgImageSize = new Size(LogicalToDeviceUnits(30), LogicalToDeviceUnits(30));
-        card.ImageAlignToText = ImageAlignToText.LeftCenter;
-        card.IndentBetweenImageAndText = LogicalToDeviceUnits(16);
+        card.IconShape = icon;
+        card.Accent = accent;
     }
 
-    private static void Fill(LabelControl card, string value, string caption, string? valueColor = null)
+    private static void Fill(KpiCard card, string value, string caption, bool alert = false)
     {
-        var number = valueColor is null ? $"<b>{value}</b>" : $"<b><color={valueColor}>{value}</color></b>";
-        card.Text = $"<size=20>{number}</size><br><color=107,114,128>{caption}</color>";
+        card.Value = value;
+        card.Caption = caption;
+        card.Alert = alert;
     }
 
     /// <summary>A ring that fills with the rate and carries the number in its middle.</summary>
@@ -235,14 +266,14 @@ public partial class DashboardModule : BaseModuleControl
         ring.EndOffset = 0F;
         ring.RoundedCaps = true;
         ring.ShowBackground = true;
-        ring.AppearanceRangeBar.BackgroundBrush = new SolidBrushObject(Color.FromArgb(222, 228, 235));
+        ring.AppearanceRangeBar.BackgroundBrush = new SolidBrushObject(ClinoraTheme.Border);
         ring.AppearanceRangeBar.ContentBrush = new SolidBrushObject(color);
 
         var label = gauge.AddLabel();
         label.Position = center;
         label.Size = new SizeF(150F, 70F);
         label.AppearanceText.Font = new Font("Segoe UI Semibold", 30F);
-        label.AppearanceText.TextBrush = new SolidBrushObject(Color.FromArgb(33, 33, 33));
+        label.AppearanceText.TextBrush = new SolidBrushObject(ClinoraTheme.Ink);
         label.ZOrder = -100;
 
         return new Meter(scale, label);
@@ -259,47 +290,39 @@ public partial class DashboardModule : BaseModuleControl
     }
 
     // Chart text uses the same face as the rest of the application, smoothed and a little larger than the default.
-    private static readonly Font ChartText = new("Segoe UI", 10F);
-    private static readonly Font AxisText = new("Segoe UI", 9F);
-    private static readonly Font ValueText = new("Segoe UI Semibold", 9.5F);
+    private static readonly Font ChartText = ClinoraTheme.Body;
+    private static readonly Font AxisText = ClinoraTheme.Meta;
+    private static readonly Font ValueText = ClinoraTheme.MetaStrong;
 
-    private static void Plot(ChartControl chart, string title, ViewType type, IEnumerable<(string Argument, int Value, Color Color)> points)
+    private static void Plot(ChartControl chart, ViewType type, IEnumerable<(string Argument, int Value, Color Color)> points)
     {
         // Keep titles and axis labels; adaptive layout would hide them in a compact dashboard.
         chart.AutoLayout = false;
         chart.BackColor = Color.White;
         chart.BorderOptions.Visibility = DefaultBoolean.False;
-        chart.Padding.All = 8;
+        chart.Padding.All = 0;
         chart.CrosshairEnabled = DefaultBoolean.False;
         chart.ToolTipEnabled = DefaultBoolean.True;
         chart.Series.Clear();
         chart.Titles.Clear();
         chart.EmptyChartText.Text = "Bu aralıkta gösterilecek veri yok";
-        chart.EmptyChartText.TextColor = MutedText;
-        chart.Titles.Add(new ChartTitle
-        {
-            Text = title,
-            Font = new Font("Segoe UI Semibold", 11F),
-            TextColor = TextColor,
-            Alignment = StringAlignment.Near,
-            Indent = 8,
-            EnableAntialiasing = DefaultBoolean.True,
-        });
+        chart.EmptyChartText.TextColor = ClinoraTheme.Muted;
+        chart.EmptyChartText.Font = ClinoraTheme.Body;
 
         // Arguments are captions: "07.11" must not be read as a date.
-        var series = new Series(title, type) { ArgumentScaleType = ScaleType.Qualitative };
+        var series = new Series("Değer", type) { ArgumentScaleType = ScaleType.Qualitative };
         foreach (var (argument, value, color) in points)
         {
             series.Points.Add(new SeriesPoint(argument, value) { Color = color });
         }
 
         var circular = type == ViewType.Doughnut;
-        series.ToolTipPointPattern = circular ? "{A}: {V} ({VP:0%})" : "{A}: {V}";
+        series.ToolTipPointPattern = circular ? "{A}: {V} ({VP:%0})" : "{A}: {V}";
         if (circular)
         {
             // Shares read better than raw counts; the legend sits beside the ring.
             series.LabelsVisibility = DefaultBoolean.True;
-            series.Label.TextPattern = "{VP:0%}";
+            series.Label.TextPattern = "{VP:%0}";
             series.LegendTextPattern = "{A}   {V}";
             ((PieSeriesLabel)series.Label).Position = PieSeriesLabelPosition.Inside;
             series.Label.TextColor = Color.White;
@@ -312,7 +335,7 @@ public partial class DashboardModule : BaseModuleControl
             chart.Legend.AlignmentVertical = LegendAlignmentVertical.Center;
             chart.Legend.Border.Visibility = DefaultBoolean.False;
             chart.Legend.BackColor = Color.Transparent;
-            chart.Legend.TextColor = TextColor;
+            chart.Legend.TextColor = ClinoraTheme.Ink;
             chart.Legend.Font = ChartText;
             chart.Legend.EnableAntialiasing = DefaultBoolean.True;
             chart.Legend.VerticalIndent = 8;
@@ -328,7 +351,7 @@ public partial class DashboardModule : BaseModuleControl
             series.LabelsVisibility = series.Points.Count <= 8 ? DefaultBoolean.True : DefaultBoolean.False;
             series.Label.Border.Visibility = DefaultBoolean.False;
             series.Label.BackColor = Color.Transparent;
-            series.Label.TextColor = TextColor;
+            series.Label.TextColor = ClinoraTheme.Ink;
             series.Label.Font = ValueText;
             series.Label.EnableAntialiasing = DefaultBoolean.True;
             ((BarSeriesLabel)series.Label).Position = BarSeriesLabelPosition.Top;
@@ -350,23 +373,37 @@ public partial class DashboardModule : BaseModuleControl
             diagram.AxisX.GridLines.Visible = false;
             diagram.AxisX.Tickmarks.Visible = false;
             diagram.AxisX.Tickmarks.MinorVisible = false;
-            diagram.AxisX.Color = Gridline;
-            diagram.AxisX.Label.TextColor = MutedText;
+            diagram.AxisX.Color = ClinoraTheme.Gridline;
+            diagram.AxisX.Label.ResolveOverlappingOptions.AllowStagger = series.Points.Count <= 8;
+            // A few named bars must all be named; a long row of dates may skip some.
+            diagram.AxisX.Label.ResolveOverlappingOptions.AllowHide = series.Points.Count > 8;
+            diagram.AxisX.Label.ResolveOverlappingOptions.AllowRotate = false;
+            diagram.AxisX.Label.MaxWidth = chart.LogicalToDeviceUnits(78);
+            diagram.AxisX.Label.TextAlignment = StringAlignment.Center;
+            diagram.AxisX.Label.TextColor = ClinoraTheme.Muted;
             diagram.AxisX.Label.Font = AxisText;
             diagram.AxisX.Label.EnableAntialiasing = DefaultBoolean.True;
             diagram.AxisY.Color = Color.Transparent;
-            diagram.AxisY.GridLines.Color = Gridline;
+            diagram.AxisY.GridLines.Color = ClinoraTheme.Gridline;
             diagram.AxisY.Tickmarks.Visible = false;
             diagram.AxisY.Tickmarks.MinorVisible = false;
-            diagram.AxisY.Label.TextColor = MutedText;
+            diagram.AxisY.Label.TextColor = ClinoraTheme.Muted;
             diagram.AxisY.Label.Font = AxisText;
             diagram.AxisY.Label.EnableAntialiasing = DefaultBoolean.True;
             // Counts are whole numbers: the axis must not show 0,3 or 2,7.
             var highest = series.Points.Cast<SeriesPoint>().Select(p => p.Values[0]).DefaultIfEmpty(0).Max();
             diagram.AxisY.NumericScaleOptions.AutoGrid = false;
-            diagram.AxisY.NumericScaleOptions.GridSpacing = Math.Max(1, Math.Ceiling(highest / 5));
+            diagram.AxisY.NumericScaleOptions.GridSpacing = NiceStep(highest);
             diagram.AxisY.Label.TextPattern = "{V:0}";
         }
+    }
+
+    /// <summary>1, 2, 5, 10, 20 …: the steps people expect on an axis.</summary>
+    private static double NiceStep(double highest)
+    {
+        var raw = Math.Max(1, highest / 5);
+        var power = Math.Pow(10, Math.Floor(Math.Log10(raw)));
+        return new[] { 1, 2, 5, 10 }.Select(f => f * power).First(s => s >= raw);
     }
 
     private static void DrawSquareMarker(object? sender, CustomDrawSeriesPointEventArgs e)

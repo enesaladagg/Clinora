@@ -47,6 +47,10 @@ public partial class AiReportListControl : BaseModuleControl
             {
                 e.DisplayText = "Örnek veri";
             }
+            else if (e.Column == colControlLatencyMs && e.Value is int latency)
+            {
+                e.DisplayText = $"{latency / 1000.0:0.0} sn";
+            }
         };
     }
 

@@ -1,3 +1,4 @@
+using Clinora.Entities.Enums;
 using Clinora.Business.AI;
 using Clinora.Business.AI.Pipeline;
 using Clinora.Business.AI.Providers;
@@ -17,7 +18,10 @@ namespace Clinora.Business;
 /// <summary>Migrates and seeds the database; the only persistence operation the UI may start.</summary>
 public interface IDatabaseStartup
 {
-    Task InitializeAsync(CancellationToken cancellationToken = default);
+    Task InitializeAsync(IProgress<StartupStage>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>True when the database answers right now.</summary>
+    Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default);
 }
 
 public static class DependencyInjection
@@ -95,7 +99,11 @@ public static class DependencyInjection
 
     private sealed class DatabaseStartup(IDatabaseInitializer initializer) : IDatabaseStartup
     {
-        public Task InitializeAsync(CancellationToken cancellationToken = default)
-            => initializer.InitializeAsync(cancellationToken);
+        public Task InitializeAsync(
+            IProgress<StartupStage>? progress = null, CancellationToken cancellationToken = default)
+            => initializer.InitializeAsync(progress, cancellationToken);
+
+        public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default)
+            => initializer.IsAvailableAsync(cancellationToken);
     }
 }

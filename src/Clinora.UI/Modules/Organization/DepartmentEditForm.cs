@@ -22,6 +22,10 @@ public partial class DepartmentEditForm : BaseEditForm
         btnSave.Click += OnSave;
     }
 
+    protected override string HeaderHint => "Randevu süresi ve takvimde görünen renk";
+
+    protected override string SavedText => "Bölüm kaydedildi";
+
     private void OnSave(object? sender, EventArgs e)
     {
         bindingSource.EndEdit();
