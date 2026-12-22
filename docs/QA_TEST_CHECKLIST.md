@@ -1,0 +1,89 @@
+# QA Kontrol Listesi
+
+**Sürüm:** Faz 3 · **Tarih:** 22 Aralık 2026
+
+Bu liste iki bölümdür: otomatik testlerin neyi kapsadığı ve teslimden önce elle denenecek adımlar.
+Elle bölümdeki kutular boştur; denedikçe işaretleyin.
+
+## 1. Otomatik testler
+
+```powershell
+dotnet test Clinora.slnx
+```
+
+Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı açar ve sonunda siler; `clinora` veritabanına dokunmaz.
+
+| Konu | Test sınıfı | Sınanan |
+|---|---|---|
+| Yetki | `AccessTests` | 11 yetki × 3 rol tablosunun tamamı; yönetici ve hasta kabulün klinik servislerde reddi |
+| Giriş güvenliği | `AccessTests`, `ClinicalFlowTests` | Aynı ret yanıtı, 5 denemede kilit, eski parola özetinin yenilenmesi, boşta kilidin parolayla açılması |
+| İşlem geçmişi | `AccessTests` | Kim, hangi alan; tıbbi değerin yazılmaması; yalnızca yöneticinin okuması |
+| Doğrulama | `ValidationTests` | Hasta, randevu, klinik veri, reçete ve tedavi planı kuralları |
+| Maskeleme | `MaskingTests` | Ad (ekli ve Türkçe harfsiz), T.C. no, cep ve sabit telefon, e-posta; klinik değerlerin bozulmaması |
+| Yapay zekâ zinciri | `AiPipelineTests` | Yedeğe geçiş, zaman aşımı, bozuk yanıt, devre kesici |
+| Klinik akış | `ServiceTests`, `ClinicalFlowTests` | Randevudan reçeteye, seanslar, çakışma, ileri tarihli randevu kuralı |
+| Alan kuralları | `DomainRulesTests`, `TreatmentLifecycleTests`, `RulesTests` | Durum geçişleri, risk kuralları, T.C. no |
+| Özet paneli | `DashboardTests` | Oranlar, hekime göre daralma |
+| Veritabanı | `PersistenceTests`, `SeedCalendarTests` | Kısıtlar, silme, sürüm denetimi; örnek verinin farklı tarihlerde kurulması ve ikinci açılışta değişmemesi |
+| PDF | `DocumentTests` | Reçete ve epikrizin gerçek PDF olması, içeriği, uzun reçetenin sayfalara bölünmesi |
+| Pencere katmanı | `ShellTests` | Boşta süre, hata metni, günlük temizliği, tercihler, Türkçe karşılıklar |
+
+## 2. Elle denetim
+
+### 2.1 Açılış ve giriş
+
+- [ ] Docker kapalıyken açılış ekranı sorunu Türkçe anlatır ve **Tekrar Dene** çalışır.
+- [ ] Yanlış parola ile yanlış kullanıcı adı aynı iletiyi verir.
+- [ ] Caps Lock uyarısı ve parolayı göster düğmesi çalışır.
+- [ ] 10 dakika dokunulmayan oturum kilitlenir; pencereler gizlenir, parola girilince yazılmakta olan metin yerindedir.
+- [ ] Kilit ekranındaki **Oturumu Kapat** giriş ekranına döner.
+
+### 2.2 Hasta Kabul (`kabul`)
+
+- [ ] **Bugün** listesiyle açılır; menüde klinik ve yönetim ekranları yoktur.
+- [ ] Zorunlu alan boşken kayıt yapılmaz; alan işaretlenir ve pencerede açıklanır.
+- [ ] Geçersiz T.C. kimlik numarası reddedilir.
+- [ ] Hasta kartında alerji ve ilaç sekmeleri görünmez.
+- [ ] Aynı saate ikinci randevu reddedilir.
+- [ ] İleri tarihli randevuda **Hasta geldi** kapalıdır.
+- [ ] Takvimde randevu sürüklenip bırakılınca yeni saat kaydedilir.
+
+### 2.3 Hekim (`dr.aydin`, `dr.arslan`)
+
+- [ ] Ayşe Yılmaz'ın muayenesinde penisilin alerjisi üstte görünür.
+- [ ] Amoksisilin seçilince kritik uyarı çıkar; gerekçesiz reçete yazılmaz.
+- [ ] Ali Çelik'e `TENS` seansı reddedilir, `Egzersiz tedavisi` planlanır.
+- [ ] İleri tarihli randevuda **Muayeneyi aç** kapalıdır.
+- [ ] Not yazarken canlı öneri gelir; açılmadıkça AI Rapor Geçmişi'nde görünmez.
+- [ ] **Ayarlar**'da otomatik öneri kapatılınca yazarken istek gitmez; düğmeyle istenen analiz çalışır.
+- [ ] İnternet yokken yanıt çevrimdışı motordan gelir ve bu ekranda yazar.
+- [ ] Reçete ve epikriz PDF'i açılır; Türkçe harfler ve tablo doğrudur.
+- [ ] Tamamlanan kayıt değiştirilemez.
+- [ ] Kaydedilmemiş değişiklikle pencere kapatılırken soru sorulur.
+
+### 2.4 Yönetici (`admin`)
+
+- [ ] Menüde **Muayene ve Tedavi** ile **AI Rapor Geçmişi** yoktur.
+- [ ] Yeni hekim, çalışma saati ve giriş hesabı eklenir; yeni hesapla giriş yapılır.
+- [ ] Geçmişi olan hekim silinemez ve neden söylenir.
+- [ ] **İşlem Geçmişi** az önceki değişikliği gösterir; tarih aralığı ve arama çalışır.
+- [ ] Listeler PDF ve Excel olarak kaydedilir.
+
+### 2.5 Görünüm
+
+- [ ] Ekranlar %100, %125 ve %150 ölçekte kesilmeden görünür.
+- [ ] 1440×900 pencerede yatay kaydırma çıkmaz.
+- [ ] Sekme tuşu sırası mantıklıdır; Esc pencereyi kapatır, Enter ana düğmeyi çalıştırır.
+- [ ] İngilizce kalmış metin yoktur.
+
+### 2.6 Hata durumları
+
+- [ ] Uygulama açıkken veritabanı durdurulur: ileti veritabanını söyler, uygulama kapanmaz, yeniden başlatınca çalışır.
+- [ ] Beklenmeyen hatanın kodu `%LOCALAPPDATA%\Clinora\logs` altındaki dosyada bulunur.
+- [ ] İki pencerede aynı hasta değiştirilir: ikinci kayıt reddedilir ve güncel verinin yüklenmesi istenir.
+
+## 3. Bilinen sınırlar
+
+- Risk kuralları örnek düzeydedir, klinik olarak doğrulanmamıştır.
+- Notta geçen üçüncü kişilerin adları güvenle maskelenemez; yapay zekâya yalnızca kurgusal veri gönderilmelidir.
+- DevExpress değerlendirme sürümü PDF'lere kırmızı bir bildirim ekler.

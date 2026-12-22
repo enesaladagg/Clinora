@@ -52,7 +52,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 4. *İsteğe bağlı.* Menüde muayene ekranlarının **olmadığını** gösterin (rol bazlı yetki).
 
 ### B. Hekim muayenesi (`dr.aydin`)
-1. **Zorunlu.** **Hastalar** → Ayşe Yılmaz → **Muayene Aç**. Üstteki kırmızı şeritte **Penisilin alerjisini** ve altındaki ön bakışı gösterin; AI anahtarı varsa birkaç saniye içinde "AI özeti" olarak yenilenir. Değerlendirme notuna birkaç cümle yazınca "Canlı öneri" şeridi belirir. (Takvimden açmak da mümkün: randevuya sağ tık → **Muayeneyi aç**; sunumdan önce bir kez deneyin.)
+1. **Zorunlu.** **Hastalar** → Ayşe Yılmaz → **Muayene Aç**. Üstteki kırmızı şeritte **Penisilin alerjisini** ve altındaki ön bakışı gösterin; AI anahtarı varsa birkaç saniye içinde "AI özeti" olarak yenilenir. Değerlendirme notuna birkaç cümle yazınca "Canlı öneri" şeridi belirir. (Takvimden açmak da mümkün: bugünkü bir randevuya sağ tık → **Muayeneyi aç** (ileri tarihli randevuda kapalıdır); sunumdan önce bir kez deneyin.)
 2. *İsteğe bağlı.* **AI Copilot → Hasta Geçmişini Özetle:** muayeneden önce geçmiş, alerji ve bakılacaklar tek ekranda.
    Sonra nota `İki gündür boğaz ağrısı var, ateş yok. TA 120/80, nabız 84.` yazın →
    **Notu Ayrıştır** → **Sonucu Kayda Aktar**. "Ateş yok" ifadesinin şikâyete eklenmediğini ve aktarılan metnin "Yapay zeka önerisi" etiketiyle işaretlendiğini gösterin.
@@ -61,6 +61,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
    **Reçeteyi Yaz** deyince gerekçe sorulur; **vazgeçin**, `Parasetamol 500 mg` ile değiştirip yazın.
 5. *İsteğe bağlı.* **Epikriz → Taslak Oluştur** → **PDF Kaydet**, ardından **Kaydet** ve **Tamamla**. Kayıt kilitlenir.
    Reçete sekmesindeki **PDF Kaydet** de kilitli kayıtta çalışır.
+6. *İsteğe bağlı.* **AI Rapor Geçmişi:** Ayşe Yılmaz → hangi motorun yanıtladığı, yedek geçiş izi, **★ Hastam** işareti ve onay bekleyen raporlar.
 
 ### C. Seanslı tedavi (`dr.arslan`)
 1. *İsteğe bağlı.* **Muayene ve Tedavi:** Ali Çelik'in planını açın. Süreç çubuğu, seans listesi ve ağrı grafiği.
@@ -70,7 +71,7 @@ Ortak parola, kurulumda belirlediğiniz demo parolasıdır (`src/Clinora.UI/apps
 ### D. Yönetim (`admin`)
 1. *İsteğe bağlı.* **Özet Paneli:** doluluk, tamamlanma, katılım göstergeleri ve bölüm dağılımı.
 2. *İsteğe bağlı.* **Hekimler → Yeni** ile hekim ekleyin, **Giriş Hesabı** açın.
-3. *İsteğe bağlı.* **AI Rapor Geçmişi:** Ayşe Yılmaz → hangi motorun yanıtladığı ve yedek geçiş izi. Doktor hesabıyla listede **★ Hastam** işaretini ve onay bekleyen raporları (özet panelindeki düğme) gösterin.
+3. *İsteğe bağlı.* **İşlem Geçmişi:** kimin ne zaman hangi kaydı açtığı veya değiştirdiği. Alan adı yazar, değeri yazmaz. Menüde **Muayene ve Tedavi** ile **AI Rapor Geçmişi**nin olmadığını da gösterin: yönetici tıbbi kayıtları göremez.
 4. *İsteğe bağlı.* **Ayarlar** (soldaki Hesap grubu ya da başlık çubuğunda adınıza tıklayınca **Hesap Ayarları**): telefon ve e-postayı değiştirin, parola alanlarını gösterin. Ad ve rolün yalnızca yönetici tarafından değiştirildiğini söyleyin.
 
 **Hesap değiştirmek zaman alır:** dört hesap yerine yalnızca `kabul` ve `dr.aydin` ile ilerleyin; C-2 için
@@ -100,10 +101,13 @@ Visual Studio'da önceden açık bekletin, her birinde 20-30 saniye:
 | AI yanlış söylerse? | Çıktı şemaya göre doğrulanır, hekim onayı olmadan kayda yazılmaz, güvenlik kuralları ayrıca çalışır. |
 | Hasta verisi AI'a gidiyor mu? | Ad, kimlik no, telefon ve adres alanları gitmez; yaş, cinsiyet, alerji, hastalık, ilaç ve maskelenmiş not gider. Serbest nottaki üçüncü kişi adları güvenle ayıklanamaz, bu yüzden yalnızca kurgusal veri kullanıyoruz. |
 | Silinen kayıt ne olur? | Soft delete. Tıbbi kaydı olan hasta veya hekim hiç silinemez. |
-| Nasıl test ettiniz? | 91 birim ve entegrasyon testi, gerçek PostgreSQL üzerinde geçici veritabanıyla. Ekranlar ayrıca otomatik açılıp denendi. |
+| Nasıl test ettiniz? | 161 otomatik test: iş kuralları gerçek PostgreSQL üzerinde geçici veritabanıyla. Ekranlar ayrıca otomatik açılıp denendi. |
 | Neden testlerde gerçek veritabanı? | Çakışma engeli, `jsonb` ve kısıtlar PostgreSQL'e özgü; sahte veritabanı bunları sınayamaz. |
 | İki kişi aynı kaydı değiştirirse? | Her satırda sürüm (`xmin`) var; ikinci kayıt reddedilir, kullanıcı güncel veriyi görür. |
-| Parolalar nasıl saklanıyor? | PBKDF2-SHA256, 210.000 tekrar ve kişiye özel tuz; 5 hatalı denemede hesap 5 dakika kilitlenir. |
+| Kim neyi değiştirdi, görülebiliyor mu? | Evet, **İşlem Geçmişi**: girişler, hasta ve klinik kayıtların açılması, ekleme, değişiklik ve silme. Tıbbi değerler günlüğe yazılmaz. |
+| Bilgisayar başından kalkılırsa? | 10 dakika işlem yapılmazsa oturum kilitlenir; açık iş korunur, parola istenir. Süre `Security:IdleLockMinutes` ayarıdır. |
+| Kritik riskte neden seans reddedilip reçete gerekçeyle yazılıyor? | Kalp pilinde elektroterapinin güvenli bir yolu yok. İlaçta ise hekim yarar-zarar kararı verebilir; bu yüzden gerekçe zorunlu ve kayıtta kalır. |
+| Parolalar nasıl saklanıyor? | PBKDF2-SHA256, 600.000 tekrar ve kişiye özel tuz; eski özetler ilk girişte yenilenir. 5 hatalı denemede hesap 5 dakika kilitlenir ve yanıt, kullanıcı adının var olup olmadığını belli etmez. |
 | Gerçek hasta verisiyle kullanılabilir mi? | Hayır. Veriler kurgusal; kurallar klinik olarak doğrulanmadı; kişisel veri mevzuatı için ek önlem gerekir. |
 | Yapay zeka araçlarını kullandınız mı? | Evet, raporda belirtildiği gibi geliştirmede Claude Code kullanıldı. Sonuçlar testlerle ve ekranda denenerek doğrulandı. (Kendi katkınızı kendi cümlelerinizle anlatın.) |
 | Neden WinForms ve DevExpress? | Ders DevExpress arayüzünü istiyor; masaüstü klinik ekranı için hazır takvim, grid ve rapor bileşenleri sağlıyor. |

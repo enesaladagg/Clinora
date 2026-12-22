@@ -1,14 +1,14 @@
 # Final Denetim
 
-İlk denetim: 7 Aralık 2026. Son güncelleme: 13 Aralık 2026.
+İlk denetim: 7 Aralık 2026. Son güncelleme: 22 Aralık 2026.
 
 ## Doğrulananlar
 
 | Kontrol | Yöntem | Sonuç |
 |---|---|---|
 | Derleme | Temiz derleme | 0 hata, 1 uyarı (`DX1000`, DevExpress değerlendirme bildirimi) |
-| Birim ve entegrasyon testleri | Gerçek PostgreSQL üzerinde | 91/91 |
-| Ekranlar | Gerçek formları açan geçici sınama programları | 159/159 kontrol |
+| Birim ve entegrasyon testleri | İş kuralları gerçek PostgreSQL üzerinde; PDF ve kabuk ayrı projede | 161/161 |
+| Ekranlar | Gerçek formları açan geçici sınama programları | 175/175 kontrol |
 | Migration ile model uyumu | `has-pending-model-changes` | Fark yok |
 | Güvenlik açığı bulunan paket | `dotnet list package --vulnerable` | Yok |
 | Standart WinForms kontrolü | Kaynak taraması | Yok |
@@ -28,7 +28,10 @@
 
 ## Güvenlik ve veri
 
-- Parolalar PBKDF2-SHA256 ve kullanıcıya özel salt ile saklanır; 5 hatalı denemede geçici kilit.
+- Parolalar PBKDF2-SHA256 (600.000 tekrar) ve kullanıcıya özel salt ile saklanır; 5 hatalı denemede geçici kilit. Giriş reddi, kullanıcı adının var olup olmadığını belli etmez.
+- Yönetici tıbbi kayıtları ve AI raporlarını göremez; hasta kartında alerji ve ilaç bilgisi boş gelir, kaydetmek bunları değiştirmez.
+- **İşlem Geçmişi** girişleri, kayıt görüntülemeyi ve değişiklikleri tutar; değişen alanın adı yazılır, değeri yazılmaz. Günlüğü veritabanına doğrudan erişen biri değiştirebilir.
+- 10 dakika boşta kalan oturum kilitlenir.
 - Yetki her service metodunda kontrol edilir; menü gizleme güvenlik sayılmaz.
 - AI'a ad, kimlik no, telefon gönderilmez; serbest metindeki desenler maskelenir. Üçüncü kişilerin
   adları güvenilir biçimde ayıklanamaz, bu yüzden ücretsiz katmanlara yalnızca kurgusal veri gönderilmelidir.
@@ -44,5 +47,6 @@
 - Designer dosyaları Visual Studio tasarım görünümünde açılarak doğrulanmadı.
 - Diş ve eklem hareket açıklığı bulguları ekranda düzenlenemez (kayıttaki veri korunur).
 - Reçete PDF çıktısı örnektir, resmî e-reçete değildir; DevExpress trial ile üretilen PDF'lerde değerlendirme sürümü yazısı çıkar.
+- Boşta kilit yalnızca bu uygulamadaki klavye ve fare kullanımına bakar.
 - Dashboard tüm tedavi planlarını belleğe alır; büyük veri için sorgu tarafında toplulaştırma gerekir.
 - DevExpress trial süresi sınırlıdır ve uygulama dağıtılamaz.

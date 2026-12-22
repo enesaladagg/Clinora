@@ -24,6 +24,17 @@ tamamlanmasına kadar olan işlerini tek bir masaüstü uygulamasında toplar.
   Sonuç hekim aktarmadan kayda girmez.
 - **Yönetim:** hekim, bölüm, personel ve giriş hesapları; rolüne göre özet paneli (hekim yalnızca
   kendi hastalarını ve randevularını görür); herkes için **Ayarlar**.
+- **Güvenlik:** rol bazlı yetki servis katmanında, işlem geçmişi, boşta kalan oturumun kilitlenmesi.
+
+| Yetki | Yönetici | Hekim | Hasta Kabul |
+|---|:---:|:---:|:---:|
+| Hasta kaydı ve randevu | ✓ | ✓ | ✓ |
+| Alerji, hastalık, ilaç bilgisi | | ✓ | |
+| Muayene, tedavi, reçete | | ✓ | |
+| Yapay zekâ ve AI raporları | | ✓ | |
+| Özet paneli | ✓ | ✓ (kendi hastaları) | |
+| Hekim, bölüm, personel, hesaplar | ✓ | | |
+| İşlem geçmişi | ✓ | | |
 
 | Muayene ekranı | Reçete uyarısı |
 |---|---|
@@ -34,7 +45,7 @@ Ekran görüntülerindeki tüm kişi verileri kurgusaldır. Ayrıntılı tasarı
 [docs/Juri-Sunum-Rehberi.md](docs/Juri-Sunum-Rehberi.md). İlk tasarım belgesi
 [docs/Faz0-Blueprint.md](docs/Faz0-Blueprint.md) tarihsel kayıt olarak duruyor.
 
-**Test:** 91 birim ve entegrasyon testi, gerçek PostgreSQL üzerinde (`dotnet test Clinora.slnx`).
+**Test:** 161 otomatik test (`dotnet test Clinora.slnx`): iş kuralları gerçek PostgreSQL üzerinde, PDF çıktıları ve pencere katmanı ayrı projede. Elle denetim listesi: [docs/QA_TEST_CHECKLIST.md](docs/QA_TEST_CHECKLIST.md).
 
 ## DevExpress
 
@@ -99,6 +110,10 @@ ikisi de Git'e eklenmez:
 
 - `.env`: veritabanı için rastgele üretilen parola (docker compose okur).
 - `src/Clinora.UI/appsettings.Local.json`: bağlantı dizesi ve demo hesaplarının parolası.
+
+Elle kurmak isterseniz `src/Clinora.UI/appsettings.example.json` dosyasını `appsettings.Local.json` adıyla
+kopyalayıp doldurun. Her ayar environment variable ile de verilebilir (`ConnectionStrings__ClinicDb` gibi).
+Beklenmeyen hataların ayrıntısı `%LOCALAPPDATA%\Clinora\logs` klasörüne yazılır ve 30 gün tutulur.
 
 ## Veritabanı ve kayıtlar
 
