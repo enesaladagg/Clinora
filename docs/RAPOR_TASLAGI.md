@@ -125,7 +125,7 @@ Tarihler Git geçmişindeki gerçek çalışma günlerinden alınmıştır.
 | Tutarlılık | Aynı kaydı iki kişi değiştirirse ikincisi uyarılır, veri ezilmez |
 | Hata yönetimi | Beklenmeyen hata Türkçe gösterilir; ayrıntısı günlük dosyasına yazılır |
 | Kullanılabilirlik | Tek tema, Türkçe arayüz, Türkçe harften bağımsız arama |
-| Sınanabilirlik | 170 otomatik test |
+| Sınanabilirlik | 171 otomatik test |
 
 ## 2.5. UML Diyagramları
 

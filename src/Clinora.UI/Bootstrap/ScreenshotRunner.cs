@@ -329,6 +329,8 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
             Part<XtraTabControl>(form, "tabs").SelectedTabPage = Part<XtraTabPage>(form, "pageSessions");
             return Task.CompletedTask;
         });
+        // The seeded plan is fully booked; two more sessions leave room for the next one.
+        await services.GetRequiredService<ITreatmentService>().ChangeSessionCountAsync(plan.Id, plan.Sessions.Count + 2);
         await CaptureAsync(_dialogs.Create<SessionForm>(new PlanTarget(plan.Id)), "29-seans-planla");
         await CaptureAsync(_dialogs.Create<SessionResultForm>(new SessionTarget(plan.Id, plan.Sessions.First(s => s.Status == SessionStatus.Planned).Id)), "30-seans-sonucu");
     }

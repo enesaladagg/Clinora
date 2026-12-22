@@ -10,7 +10,7 @@
 ![DevExpress WinForms 26.1](https://img.shields.io/badge/DevExpress_WinForms-26.1-FF7200)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![EF Core 10](https://img.shields.io/badge/EF_Core-10-6DB33F)
-![Testler: 170](https://img.shields.io/badge/testler-170_ge%C3%A7ti-0F766E)
+![Testler: 171](https://img.shields.io/badge/testler-171_ge%C3%A7ti-0F766E)
 
 [Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Belgeler](#belgeler)
 
