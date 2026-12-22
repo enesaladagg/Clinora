@@ -20,6 +20,7 @@ erDiagram
     appointments |o--o| treatments : "karşılığıdır"
     doctors |o--o| user_accounts : "hesabı vardır"
     clinic_staff |o--o| user_accounts : "hesabı vardır"
+    user_accounts |o..o{ audit_entries : "yapan kişi (kısıtsız)"
 
     ai_analysis_reports {
         uuid id PK
@@ -193,6 +194,15 @@ erDiagram
         varchar therapy_goal
         date follow_up_date
         jsonb examination_findings
+    }
+    audit_entries {
+        uuid id PK
+        varchar action
+        varchar subject
+        uuid subject_id
+        varchar detail
+        timestamptz created_at
+        uuid created_by
     }
     user_accounts {
         uuid id PK

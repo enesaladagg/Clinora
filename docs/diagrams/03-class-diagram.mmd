@@ -104,6 +104,12 @@ classDiagram
         +RiskSeverity? HighestSeverity
         +MarkReviewed(Guid, DateTime)
     }
+    class AuditEntry {
+        +AuditAction Action
+        +string Subject
+        +Guid? SubjectId
+        +string? Detail
+    }
     class ITreatmentState {
         <<interface>>
         +Allows(TreatmentAction) bool
@@ -143,6 +149,7 @@ classDiagram
     BaseEntity <|-- Appointment
     BaseEntity <|-- ClinicalRecord
     BaseEntity <|-- Department
+    BaseEntity <|-- AuditEntry
     Person <|-- Patient
     Person <|-- Doctor
     Person <|-- ClinicStaff

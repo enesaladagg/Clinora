@@ -22,6 +22,7 @@ flowchart LR
         uc15(["Giriş hesabı aç / kapat"])
         uc16(["Çakışma ve çalışma saati denetimi"])
         uc17(["Listeyi PDF / Excel'e aktar"])
+        uc18(["İşlem geçmişini incele"])
     end
 
     gemini(["⚙️<br/>Gemini API"])
@@ -29,7 +30,7 @@ flowchart LR
 
     kabul --- uc1 & uc2 & uc3 & uc4 & uc17
     hekim --- uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc7 & uc9 & uc10 & uc11 & uc12 & uc13
-    uc1 & uc2 & uc3 & uc4 & uc12 & uc13 & uc14 & uc15 & uc17 --- yonetici
+    uc1 & uc2 & uc3 & uc4 & uc13 & uc14 & uc15 & uc17 & uc18 --- yonetici
     uc9 --- gemini & groq
 
     uc3 -. "«include»" .-> uc16
@@ -42,5 +43,5 @@ flowchart LR
     classDef uc fill:#FFFFFF,stroke:#0E6470,color:#1E293B
     class kabul,hekim,yonetici actor
     class gemini,groq outside
-    class uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8,uc9,uc10,uc11,uc12,uc13,uc14,uc15,uc16,uc17 uc
+    class uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8,uc9,uc10,uc11,uc12,uc13,uc14,uc15,uc16,uc17,uc18 uc
     style sistem fill:#F6F8FA,stroke:#CBD5E1,color:#0F172A
