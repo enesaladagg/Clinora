@@ -101,7 +101,7 @@ internal sealed class DashboardService : IDashboardService
             cancellationToken);
         var todayCount = await work.Appointments.CountAsync(
             a => a.StartAt >= todayUtc && a.StartAt < todayUtc.AddDays(1)
-                && a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow
+                && a.Status != AppointmentStatus.Cancelled
                 && (doctorId == null || a.DoctorId == doctorId),
             cancellationToken);
         var doctors = await work.Repository<Doctor>().ListWithAsync(null, cancellationToken, d => d.Department);
@@ -118,6 +118,8 @@ internal sealed class DashboardService : IDashboardService
 
         var departmentOf = doctors.ToDictionary(d => d.Id, d => d.Department?.Name ?? string.Empty);
         var held = appointments.Where(a => a.BlocksSlot).ToList();
+        // Counted like the list of the day: a patient who did not come still had an appointment.
+        var booked = appointments.Where(a => a.Status != AppointmentStatus.Cancelled).ToList();
         var bookedMinutes = held.Sum(a => (int)(a.EndAt - a.StartAt).TotalMinutes);
 
         var sessions = plans.SelectMany(p => p.Sessions)
@@ -131,7 +133,7 @@ internal sealed class DashboardService : IDashboardService
         return new DashboardSnapshot(
             TotalPatients: patientCount,
             TodayAppointments: todayCount,
-            PeriodAppointments: held.Count,
+            PeriodAppointments: booked.Count,
             ActiveTherapyPlans: plans.Count(p => p.Status == TreatmentStatus.InProgress),
             OccupancyPercent: DashboardCalculator.Percent(
                 bookedMinutes, DashboardCalculator.WorkingMinutes(hours, from, to)),
@@ -140,12 +142,12 @@ internal sealed class DashboardService : IDashboardService
             NoShowPercent: DashboardCalculator.Percent(
                 appointments.Count(a => a.Status == AppointmentStatus.NoShow),
                 appointments.Count(a => a.Status is AppointmentStatus.Completed or AppointmentStatus.NoShow)),
-            ByDepartment: held
+            ByDepartment: booked
                 .GroupBy(a => departmentOf.GetValueOrDefault(a.DoctorId, string.Empty))
                 .Select(g => new NamedCount(g.Key, g.Count()))
                 .OrderByDescending(c => c.Count)
                 .ToList(),
-            ByDay: held
+            ByDay: booked
                 .GroupBy(a => DateOnly.FromDateTime(ClinicTime.ToLocal(a.StartAt)))
                 .Select(g => new DailyCount(g.Key, g.Count()))
                 .OrderBy(c => c.Date)
@@ -160,7 +162,7 @@ internal sealed class DashboardService : IDashboardService
             HasWorkingHours: DashboardCalculator.WorkingMinutes(hours, from, to) > 0,
             HasClosedPlans: completedPlans + cancelledPlans > 0,
             HasSessions: attended + missed > 0,
-            ByType: held
+            ByType: booked
                 .GroupBy(a => a.Type)
                 .OrderBy(g => g.Key)
                 .Select(g => (g.Key, g.Count()))

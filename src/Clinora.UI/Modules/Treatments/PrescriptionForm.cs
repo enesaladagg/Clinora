@@ -215,6 +215,7 @@ public partial class PrescriptionForm : BaseEditForm
         memoRisk.BackColor = warns ? Tone.Danger.Back : Color.Empty;
         memoRisk.ForeColor = warns ? Tone.Danger.Fore : Color.Empty;
         memoRisk.Text = string.Join(Environment.NewLine + Environment.NewLine, parts);
+        memoRisk.Properties.ScrollBars = memoRisk.Lines.Length > 4 ? ScrollBars.Vertical : ScrollBars.None;
     }
 
     private void Show(RiskAssessmentResult risk)

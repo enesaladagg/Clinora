@@ -100,8 +100,12 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
             view.AppointmentDisplayOptions.StatusDisplayType = AppointmentStatusDisplayType.Never;
             view.AppointmentDisplayOptions.StartTimeVisibility = AppointmentTimeVisibility.Never;
             view.AppointmentDisplayOptions.EndTimeVisibility = AppointmentTimeVisibility.Never;
+            // Drawn at the real time: rounded to half hours, 10:30-11:15 and 11:15-12:00 would look like a double booking.
+            view.AppointmentDisplayOptions.SnapToCellsMode = AppointmentSnapToCellsMode.Never;
         }
 
+        // Rows of a quarter of an hour: the shortest visit is still tall enough for the name of the patient.
+        schedulerControl.DayView.TimeScale = TimeSpan.FromMinutes(15);
         schedulerControl.DayView.ShowDayHeaders = false;
         schedulerControl.ResourceNavigator.Visibility = ResourceNavigatorVisibility.Never;
         schedulerControl.OptionsView.ResourceHeaders.Height = LogicalToDeviceUnits(46);

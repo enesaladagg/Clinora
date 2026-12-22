@@ -199,7 +199,10 @@ public partial class AiReportListControl : BaseModuleControl
                 text.AppendLine($"- {highlight}");
             }
 
-            text.AppendLine($"Bakılacaklar: {string.Join("; ", summary.FollowUps)}");
+            if (summary.FollowUps.Count > 0)
+            {
+                text.AppendLine($"Bakılacaklar: {string.Join("; ", summary.FollowUps)}");
+            }
         }
 
         return text.ToString();

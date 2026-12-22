@@ -14,6 +14,8 @@ public partial class SessionResultForm : BaseEditForm
         _target = target;
         InitializeComponent();
         Attach(presenter);
+        // "Not asked" is not "no pain".
+        spinPain.EditValue = null;
 
         btnSave.Click += OnSave;
         btnCancel.DialogResult = DialogResult.Cancel;

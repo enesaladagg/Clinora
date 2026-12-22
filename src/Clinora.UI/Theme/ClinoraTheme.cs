@@ -3,6 +3,7 @@ using DevExpress.Skins;
 using DevExpress.Utils;
 using DevExpress.Utils.Svg;
 using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraLayout;
@@ -151,6 +152,10 @@ internal static class ClinoraTheme
                 case LayoutControl layout:
                     StyleGroups(layout);
                     Align(layout);
+                    break;
+                case PopupBaseEdit popup when popup.Properties.Buttons.All(b => b.Kind != ButtonPredefines.Combo):
+                    // Without the arrow a list or a calendar looks like a plain text box.
+                    popup.Properties.Buttons.Insert(0, new EditorButton(ButtonPredefines.Combo));
                     break;
                 case SimpleButton button when PrimaryButtons.Contains(button.Name):
                     StylePrimary(button);

@@ -342,6 +342,8 @@ public partial class TreatmentForm : BaseEditForm
         }
 
         series.View.Color = ClinoraTheme.Primary;
+        // Without markers a single score would draw nothing.
+        ((LineSeriesView)series.View).MarkerVisibility = DefaultBoolean.True;
         chartPain.Series.Add(series);
         chartPain.Legend.Visibility = DefaultBoolean.False;
         chartPain.BorderOptions.Visibility = DefaultBoolean.False;
