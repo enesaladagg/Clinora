@@ -1,30 +1,48 @@
+<div align="center">
+
 <img src="docs/logo.png" alt="Clinora logosu" width="96">
 
 # Clinora
 
-Klinik Yönetimi, Tedavi Süreci Takibi ve Yapay Zeka Destek Otomasyonu.
+**Hasta kabulünden tedavinin sonuna kadar bir polikliniğin işleri tek masaüstü uygulamasında.**
 
-Nesne Tabanlı Programlama dersi dönem projesi. Bir polikliniğin hasta kabulünden tedavinin
-tamamlanmasına kadar olan işlerini tek bir masaüstü uygulamasında toplar.
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![DevExpress WinForms 26.1](https://img.shields.io/badge/DevExpress_WinForms-26.1-FF7200)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
+![EF Core 10](https://img.shields.io/badge/EF_Core-10-6DB33F)
+![Testler: 170](https://img.shields.io/badge/testler-170_ge%C3%A7ti-0F766E)
 
-![Özet paneli](docs/ekranlar/ozet-paneli.png)
+[Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Belgeler](#belgeler)
 
-## Neler yapıyor?
+</div>
 
-- **Hasta kabul:** hasta kaydı (alerji, kronik hastalık, kullanılan ilaçlar), randevu takvimi,
-  çakışan randevunun engellenmesi, günün randevularını gösteren **Bugün** listesi. Araç
-  çubuğundaki kutudan her ekranda hasta aranır; arama Türkçe harflerden bağımsızdır ("ayse" Ayşe'yi bulur).
-- **Muayene ve tedavi:** poliklinik muayenesi, seanslı tedavi planı ve süreç çubuğu, reçete,
-  epikriz; reçete ve epikriz PDF olarak kaydedilir.
-- **Güvenlik kuralları:** alerjisi olan hastaya riskli ilaç seçilir seçilmez uyarı; kalp pili olan
-  hastaya elektroterapi gibi işlemler engellenir.
-- **Yapay zeka:** not ayrıştırma, risk kontrolü, bakım talimatı ve hasta geçmişi özeti. Muayene
-  açılınca hasta özeti arka planda hazırlanır, hekim not yazarken canlı öneri gelir. Gemini →
-  Groq → çevrimdışı kural motoru sırasıyla çalışır; ekranda yanıtı hangi motorun verdiği yazar.
-  Sonuç hekim aktarmadan kayda girmez.
-- **Yönetim:** hekim, bölüm, personel ve giriş hesapları; rolüne göre özet paneli (hekim yalnızca
-  kendi hastalarını ve randevularını görür); herkes için **Ayarlar**.
-- **Güvenlik:** rol bazlı yetki servis katmanında, işlem geçmişi, boşta kalan oturumun kilitlenmesi.
+![Özet paneli](docs/screenshots/03-dashboard.png)
+
+Fırat Üniversitesi YMH219 Nesne Tabanlı Programlama dersi dönem projesidir. Görüntülerdeki tüm kişi verileri kurgusaldır;
+uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
+
+## Öne çıkanlar
+
+- **Tek kayıt, iki tedavi biçimi.** Tek muayene ile çok seanslı tedavi aynı süreç çubuğunda ilerler.
+- **Risk, seçim anında görünür.** Penisilin alerjisi olan hastaya amoksisilin seçilince uyarı hemen çıkar; kalp pili olan
+  hastaya elektroterapi planlanamaz.
+- **Yapay zekâ önerir, hekim karar verir.** Gemini yanıt vermezse Groq, o da olmazsa çevrimdışı kural motoru devreye girer.
+  Kuralların bulduğu riski yapay zekâ silemez.
+- **Çakışan randevu iki kez engellenir.** Uygulama boş saatleri gösterir, PostgreSQL kısıtı aynı anda gelen iki kaydı da reddeder.
+- **Kim ne yaptı, bellidir.** Girişler, kayıt görüntüleme ve değişiklikler işlem geçmişinde; tıbbi değerin kendisi yazılmaz.
+- **PDF çıktıları.** Reçete, epikriz ve listeler.
+
+## Ekranlar
+
+| | |
+|---|---|
+| ![Randevu takvimi](docs/screenshots/07-randevu-takvimi.png)<br>**Randevu takvimi:** hekimler yan yana, sürükleyerek taşıma | ![Muayene](docs/screenshots/23-muayene.png)<br>**Muayene:** alerji hep üstte, süreç çubuğu altında |
+| ![Reçete uyarısı](docs/screenshots/25-recete-uyarisi.png)<br>**Reçete:** alerji uyarısı ilaç seçilir seçilmez | ![Yapay zekâ paneli](docs/screenshots/24-ai-copilot.png)<br>**Yapay zekâ paneli:** yanıtı hangi motorun verdiği yazar |
+| ![Tedavi planı](docs/screenshots/28-tedavi-plani.png)<br>**Seanslı tedavi:** seanslar ve ağrı düzeyi | ![İşlem geçmişi](docs/screenshots/13-islem-gecmisi.png)<br>**İşlem geçmişi:** yalnızca yöneticiye açık |
+
+Bütün pencereler ve açıklamaları [rapor taslağında](docs/RAPOR_TASLAGI.md#31-modüllerin-ve-tüm-formların-tasarımı).
+
+## Roller
 
 | Yetki | Yönetici | Hekim | Hasta Kabul |
 |---|:---:|:---:|:---:|
@@ -36,49 +54,36 @@ tamamlanmasına kadar olan işlerini tek bir masaüstü uygulamasında toplar.
 | Hekim, bölüm, personel, hesaplar | ✓ | | |
 | İşlem geçmişi | ✓ | | |
 
-| Muayene ekranı | Reçete uyarısı |
+Yetki menüde gizlenmekle kalmaz; servis katmanında da denetlenir.
+
+## Mimari
+
+```text
+Clinora
+├── src
+│   ├── Clinora.UI           Pencereler, tema, PDF raporları (DevExpress)
+│   ├── Clinora.Business     Servisler, yetki, doğrulama, yapay zekâ zinciri
+│   ├── Clinora.DataAccess   EF Core, migration, örnek veri
+│   └── Clinora.Entities     Alan nesneleri ve durum kuralları
+├── tests                    İş kuralları (gerçek PostgreSQL) ve PDF / pencere testleri
+├── docs                     Rapor, diyagramlar, ekran görüntüleri, rehberler
+├── installer                Kurulum paketi tanımı
+└── scripts                  Kurulum, diyagram ve ekran görüntüsü betikleri
+```
+
+Arayüz veritabanına doğrudan erişemez; bunu derleyici engeller. Tedavi durumları **State**, yapay zekâ motorları
+**Strategy** deseniyle, veri erişimi **Repository** ve **Unit of Work** ile kuruldu.
+
+## Belgeler
+
+| Belge | İçerik |
 |---|---|
-| ![Muayene ekranı](docs/ekranlar/muayene.png) | ![Reçete uyarısı](docs/ekranlar/recete-uyarisi.png) |
-
-Ekran görüntülerindeki tüm kişi verileri kurgusaldır. Ayrıntılı tasarım ve denetim için
-[docs/Final-Denetim.md](docs/Final-Denetim.md), sunum ve demo akışı için
-[docs/Juri-Sunum-Rehberi.md](docs/Juri-Sunum-Rehberi.md). İlk tasarım belgesi
-[docs/Faz0-Blueprint.md](docs/Faz0-Blueprint.md) tarihsel kayıt olarak duruyor.
-
-**Test:** 161 otomatik test (`dotnet test Clinora.slnx`): iş kuralları gerçek PostgreSQL üzerinde, PDF çıktıları ve pencere katmanı ayrı projede. Elle denetim listesi: [docs/QA_TEST_CHECKLIST.md](docs/QA_TEST_CHECKLIST.md).
-
-## DevExpress
-
-Paketler nuget.org'dan gelir; installer kurmak gerekmez. Derlemedeki `DX1000` uyarısı
-"değerlendirme sürümü" bildirimidir: trial anahtarıyla da görünür ve derlemeyi durdurmaz. Trial 30
-gündür ve yalnızca değerlendirme içindir; uygulama dağıtılamaz (<https://devexpress.com/DX1000>).
-
-## AI anahtarları (isteğe bağlı)
-
-Anahtar yoksa uygulama çevrimdışı kural motoruyla çalışır. Anahtarlar dosyaya yazılmaz;
-environment variable olarak verilir: `Ai__Gemini__ApiKey` ve `Ai__Groq__ApiKey`.
-Ücretsiz katmanlara yalnızca kurgusal demo verisi gönderilmelidir.
-
-Gemini yanıt vermeden önce düşündüğü için yavaş olabilir: 30 saniyede yanıt gelmezse, hata verirse
-ya da istek sınırına takılırsa istek Groq'a geçer. Zaman sınırları
-`src/Clinora.UI/appsettings.json` içindeki `TimeoutSeconds` değerleridir.
-
-## Kullanılan teknolojiler
-
-| Alan | Teknoloji |
-|---|---|
-| Dil ve platform | C#, .NET 10, Windows Forms |
-| Arayüz | DevExpress WinForms 26.1 (WXI teması) |
-| Veritabanı | PostgreSQL 17 (Docker), jsonb sütunları |
-| Veri erişimi | Entity Framework Core 10, Npgsql, Repository ve Unit of Work |
-| Yapay zeka | Google Gemini ve Groq API (HttpClient), çevrimdışı kural motoru |
-| Doğrulama ve test | FluentValidation, xUnit |
-
-## Kurulum paketi
-
-Setup ile kurulum, ekran görüntüleri ve sorun giderme: [docs/KURULUM_REHBERI.md](docs/KURULUM_REHBERI.md).
-Paket `scripts\build-installer.ps1` ile üretilir; DevExpress değerlendirme sürümünü içerdiği için depoda yoktur.
-Gantt, UML ve ER diyagramları [docs/diagrams](docs/diagrams) klasöründedir.
+| [Rapor taslağı](docs/RAPOR_TASLAGI.md) | Ders şablonuna göre proje raporu |
+| [Diyagramlar](docs/diagrams/img) | Gantt, UML ve ER |
+| [Kurulum rehberi](docs/KURULUM_REHBERI.md) | Setup ile resimli kurulum, sorun giderme |
+| [QA kontrol listesi](docs/QA_TEST_CHECKLIST.md) | Otomatik testlerin kapsamı ve elle denetim |
+| [Denetim](docs/Final-Denetim.md) | Doğrulananlar ve bilinen sınırlar |
+| [Sunum rehberi](docs/Juri-Sunum-Rehberi.md) | Demo akışı ve olası sorular |
 
 ## Gereksinimler
 
@@ -187,6 +192,26 @@ Tüm kişi verileri kurgusaldır.
 | Fatma Demir | Atriyal fibrilasyon, varfarin | NSAİİ reçetesi |
 | Ali Çelik | Kalp pili | TENS / elektroterapi |
 
+## Ekran görüntülerini yenileme
+
+Görüntüler çalışan uygulamadan, ayrı bir örnek veritabanıyla alınır; `clinora` veritabanına dokunulmaz:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\capture-screenshots.ps1
+```
+
+## DevExpress
+
+Paketler nuget.org'dan gelir; ayrıca kurulum gerekmez. Derlemedeki `DX1000` uyarısı değerlendirme sürümü bildirimidir ve
+derlemeyi durdurmaz. Trial 30 gündür, uygulama dağıtılamaz (<https://devexpress.com/DX1000>). Bu yüzden
+`scripts\build-installer.ps1` ile üretilen kurulum paketi depoda yoktur.
+
+## AI anahtarları (isteğe bağlı)
+
+Anahtar yoksa çevrimdışı kural motoru çalışır. Anahtarlar dosyaya değil, ortam değişkenine yazılır: `Ai__Gemini__ApiKey`
+ve `Ai__Groq__ApiKey`. Ücretsiz katmanlara yalnızca kurgusal veri gönderin. Zaman sınırları (Gemini 30, Groq 15 saniye)
+`src/Clinora.UI/appsettings.json` içindedir.
+
 ## Migration
 
 Yeni migration eklemek için:
@@ -201,3 +226,7 @@ dotnet ef migrations add <Ad> --project src/Clinora.DataAccess
 
 `InitialCreate` içindeki elle yazılmış SQL bloğu (randevu çakışma constraint'leri ve JSON index'leri)
 EF tarafından üretilmez; migration yeniden oluşturulursa elle geri eklenmelidir.
+
+---
+
+**Ders:** YMH 219 – Nesne Tabanlı Programlama  ·  **Öğrenci:** Enes ALADAĞ

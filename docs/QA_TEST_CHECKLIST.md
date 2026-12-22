@@ -1,6 +1,6 @@
 # QA Kontrol Listesi
 
-**Sürüm:** Faz 3 · **Tarih:** 22 Aralık 2026
+**Sürüm:** 1.2 · **Tarih:** 22 Aralık 2026
 
 Bu liste iki bölümdür: otomatik testlerin neyi kapsadığı ve teslimden önce elle denenecek adımlar.
 Elle bölümdeki kutular boştur; denedikçe işaretleyin.
@@ -27,6 +27,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 | Veritabanı | `PersistenceTests`, `SeedCalendarTests` | Kısıtlar, silme, sürüm denetimi; örnek verinin farklı tarihlerde kurulması ve ikinci açılışta değişmemesi |
 | PDF | `DocumentTests` | Reçete ve epikrizin gerçek PDF olması, içeriği, uzun reçetenin sayfalara bölünmesi |
 | Pencere katmanı | `ShellTests` | Boşta süre, hata metni, günlük temizliği, tercihler, Türkçe karşılıklar |
+| Ekran görüntüsü modu | `ScreenshotTests` | Normal açılışta devreye girmemesi; yalnızca örnek veritabanını kabul etmesi |
 
 ## 2. Elle denetim
 
@@ -36,11 +37,12 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] Yanlış parola ile yanlış kullanıcı adı aynı iletiyi verir.
 - [ ] Caps Lock uyarısı ve parolayı göster düğmesi çalışır.
 - [ ] 10 dakika dokunulmayan oturum kilitlenir; pencereler gizlenir, parola girilince yazılmakta olan metin yerindedir.
-- [ ] Kilit ekranındaki **Oturumu Kapat** giriş ekranına döner.
+- [ ] Kilit ekranındaki **Oturumu Kapat** onay ister; kaydedilmemiş muayene açıkken de giriş ekranına döner.
 
 ### 2.2 Hasta Kabul (`kabul`)
 
 - [ ] **Bugün** listesiyle açılır; menüde klinik ve yönetim ekranları yoktur.
+- [ ] Cinsiyet seçilmeden hasta, hekim veya personel kaydedilmez.
 - [ ] Zorunlu alan boşken kayıt yapılmaz; alan işaretlenir ve pencerede açıklanır.
 - [ ] Geçersiz T.C. kimlik numarası reddedilir.
 - [ ] Hasta kartında alerji ve ilaç sekmeleri görünmez.
@@ -66,7 +68,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] Menüde **Muayene ve Tedavi** ile **AI Rapor Geçmişi** yoktur.
 - [ ] Yeni hekim, çalışma saati ve giriş hesabı eklenir; yeni hesapla giriş yapılır.
 - [ ] Geçmişi olan hekim silinemez ve neden söylenir.
-- [ ] **İşlem Geçmişi** az önceki değişikliği gösterir; tarih aralığı ve arama çalışır.
+- [ ] **İşlem Geçmişi** az önceki değişikliği ve kime ait olduğunu gösterir; tarih aralığı ve arama çalışır.
 - [ ] Listeler PDF ve Excel olarak kaydedilir.
 
 ### 2.5 Görünüm

@@ -101,7 +101,7 @@ Visual Studio'da önceden açık bekletin, her birinde 20-30 saniye:
 | AI yanlış söylerse? | Çıktı şemaya göre doğrulanır, hekim onayı olmadan kayda yazılmaz, güvenlik kuralları ayrıca çalışır. |
 | Hasta verisi AI'a gidiyor mu? | Ad, kimlik no, telefon ve adres alanları gitmez; yaş, cinsiyet, alerji, hastalık, ilaç ve maskelenmiş not gider. Serbest nottaki üçüncü kişi adları güvenle ayıklanamaz, bu yüzden yalnızca kurgusal veri kullanıyoruz. |
 | Silinen kayıt ne olur? | Soft delete. Tıbbi kaydı olan hasta veya hekim hiç silinemez. |
-| Nasıl test ettiniz? | 161 otomatik test: iş kuralları gerçek PostgreSQL üzerinde geçici veritabanıyla. Ekranlar ayrıca otomatik açılıp denendi. |
+| Nasıl test ettiniz? | 170 otomatik test: iş kuralları gerçek PostgreSQL üzerinde geçici veritabanıyla. Ekranlar ayrıca otomatik açılıp denendi. |
 | Neden testlerde gerçek veritabanı? | Çakışma engeli, `jsonb` ve kısıtlar PostgreSQL'e özgü; sahte veritabanı bunları sınayamaz. |
 | İki kişi aynı kaydı değiştirirse? | Her satırda sürüm (`xmin`) var; ikinci kayıt reddedilir, kullanıcı güncel veriyi görür. |
 | Kim neyi değiştirdi, görülebiliyor mu? | Evet, **İşlem Geçmişi**: girişler, hasta ve klinik kayıtların açılması, ekleme, değişiklik ve silme. Tıbbi değerler günlüğe yazılmaz. |

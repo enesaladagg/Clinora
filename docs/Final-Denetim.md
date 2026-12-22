@@ -7,8 +7,8 @@
 | Kontrol | Yöntem | Sonuç |
 |---|---|---|
 | Derleme | Temiz derleme | 0 hata, 1 uyarı (`DX1000`, DevExpress değerlendirme bildirimi) |
-| Birim ve entegrasyon testleri | İş kuralları gerçek PostgreSQL üzerinde; PDF ve kabuk ayrı projede | 161/161 |
-| Ekranlar | Gerçek formları açan geçici sınama programları | 175/175 kontrol |
+| Birim ve entegrasyon testleri | İş kuralları gerçek PostgreSQL üzerinde; PDF ve kabuk ayrı projede | 170/170 |
+| Ekranlar | Gerçek formları açan geçici sınama programları | 177/177 kontrol |
 | Migration ile model uyumu | `has-pending-model-changes` | Fark yok |
 | Güvenlik açığı bulunan paket | `dotnet list package --vulnerable` | Yok |
 | Standart WinForms kontrolü | Kaynak taraması | Yok |
