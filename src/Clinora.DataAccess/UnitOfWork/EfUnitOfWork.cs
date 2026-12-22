@@ -65,16 +65,6 @@ internal sealed class EfUnitOfWork : IUnitOfWork
         _ => null,
     };
 
-    public async Task ExecuteInTransactionAsync(
-        Func<CancellationToken, Task> operation, CancellationToken cancellationToken = default)
-    {
-        // Disposing an uncommitted transaction rolls it back.
-        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
-        await operation(cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-    }
-
     public ValueTask DisposeAsync() => _context.DisposeAsync();
 }
 

@@ -196,3 +196,15 @@ public enum StartupStage
     Migrating,
     Seeding,
 }
+
+/// <summary>What the activity log records.</summary>
+public enum AuditAction
+{
+    SignedIn,
+    SignInFailed,
+    PasswordChanged,
+    Viewed,
+    Created,
+    Updated,
+    Deleted,
+}

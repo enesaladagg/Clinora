@@ -32,7 +32,7 @@ internal static class SummaryComposer
             .Select(g => $"Tekrarlayan tanı: {g.Key} ({g.Count()} kez)"));
 
         var followUps = history
-            .Where(v => v.Status is "Devam ediyor" or "Askıda")
+            .Where(v => v.IsOpen)
             .Select(v => $"Açık kayıt: {v.DepartmentName} {v.RecordType}{Suffix(v.Progress ?? v.Diagnosis)}")
             .ToList();
         if (history.FirstOrDefault(v => v.Medications.Count > 0) is { } last)

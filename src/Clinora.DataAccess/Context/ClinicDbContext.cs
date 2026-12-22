@@ -4,6 +4,7 @@ using Clinora.Entities.Medical;
 using Clinora.Entities.Organization;
 using Clinora.Entities.People;
 using Clinora.Entities.Scheduling;
+using Clinora.Entities.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -54,6 +55,8 @@ public sealed class ClinicDbContext : DbContext
 
     public DbSet<AiAnalysisReport> AiAnalysisReports => Set<AiAnalysisReport>();
 
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         StoreAsText<Gender>(configurationBuilder);
@@ -74,6 +77,7 @@ public sealed class ClinicDbContext : DbContext
         StoreAsText<RiskCategory>(configurationBuilder);
         StoreAsText<FindingSource>(configurationBuilder);
         StoreAsText<TestCategory>(configurationBuilder);
+        StoreAsText<AuditAction>(configurationBuilder);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

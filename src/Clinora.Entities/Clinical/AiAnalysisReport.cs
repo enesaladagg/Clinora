@@ -29,9 +29,6 @@ public sealed class AiAnalysisReport : BaseEntity
 
     public string ModelId { get; private set; } = string.Empty;
 
-    /// <summary>True for the demo data's examples, which no engine produced.</summary>
-    public bool IsSample => ModelId == SampleModelId;
-
     public int LatencyMs { get; private set; }
 
     /// <summary>Which providers were skipped and why.</summary>

@@ -64,6 +64,8 @@ public static class DependencyInjection
     private static void AddServices(IServiceCollection services)
     {
         services.AddTransient<AppointmentConflictDetector>();
+        services.AddTransient<AuditService>();
+        services.AddTransient<IAuditService>(p => p.GetRequiredService<AuditService>());
         services.AddTransient<IAuthenticationService, AuthenticationService>();
         services.AddTransient<IDepartmentService, DepartmentService>();
         services.AddTransient<IDoctorService, DoctorService>();

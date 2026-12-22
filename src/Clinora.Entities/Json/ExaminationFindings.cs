@@ -59,8 +59,6 @@ public sealed class CardiologyFindings
     public string? EcgRhythm { get; set; }
 
     public int? EjectionFraction { get; set; }
-
-    public string? MurmurDescription { get; set; }
 }
 
 public sealed class DentalFindings

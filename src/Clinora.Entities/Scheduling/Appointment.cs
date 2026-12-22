@@ -92,11 +92,21 @@ public sealed class Appointment : BaseEntity
     {
         if (!AllowedTransitions[Status].Contains(next))
         {
-            throw new InvalidStateTransitionException($"Randevu durumu {Status} iken {next} durumuna geçilemez.");
+            throw new InvalidStateTransitionException($"Durumu \"{Name(Status)}\" olan randevu \"{Name(next)}\" yapılamaz.");
         }
 
         Status = next;
     }
+
+    private static string Name(AppointmentStatus status) => status switch
+    {
+        AppointmentStatus.Scheduled => "Planlandı",
+        AppointmentStatus.Confirmed => "Onaylandı",
+        AppointmentStatus.CheckedIn => "Geldi",
+        AppointmentStatus.Completed => "Tamamlandı",
+        AppointmentStatus.Cancelled => "İptal",
+        _ => "Gelmedi",
+    };
 
     private void SetInterval(DateTime startAtUtc, DateTime endAtUtc)
     {

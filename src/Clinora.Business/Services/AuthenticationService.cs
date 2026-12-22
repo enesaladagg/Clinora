@@ -1,6 +1,7 @@
 using Clinora.Business.Common;
 using Clinora.Business.Security;
 using Clinora.DataAccess.UnitOfWork;
+using Clinora.Entities.Enums;
 using Clinora.Entities.Exceptions;
 using Clinora.Entities.People;
 using Clinora.Entities.Security;
@@ -15,12 +16,19 @@ public interface IAuthenticationService
     Task ChangePasswordAsync(
         string currentPassword, string newPassword, CancellationToken cancellationToken = default);
 
+    /// <summary>Asks the signed-in user to prove who they are again, for the idle lock.</summary>
+    Task ConfirmPasswordAsync(string password, CancellationToken cancellationToken = default);
+
     void SignOut();
 }
 
 internal sealed class AuthenticationService : IAuthenticationService
 {
-    private const string Rejected = "Kullanıcı adı veya parola hatalı.";
+    // The same answer for an unknown name, a wrong password and a locked account: anything more
+    // specific would tell a stranger which user names exist.
+    private const string Rejected =
+        "Kullanıcı adı veya parola hatalı. Art arda 5 hatalı denemeden sonra hesap 5 dakika kilitlenir.";
+    private const string LockedOut = "Çok sayıda hatalı deneme yapıldı. 5 dakika sonra tekrar deneyin.";
 
     // Verified for unknown users so that response time does not reveal which usernames exist.
     private static readonly Lazy<string> DecoyHash = new(() => PasswordHasher.Hash(Guid.NewGuid().ToString()));
@@ -51,26 +59,34 @@ internal sealed class AuthenticationService : IAuthenticationService
         var account = await work.Repository<UserAccount>().FindWithAsync(
             u => u.Username == normalized, cancellationToken, u => u.Doctor, u => u.Staff);
 
-        if (account is null)
-        {
-            PasswordHasher.Verify(password, DecoyHash.Value);
-            throw new DomainException(Rejected);
-        }
-
         var now = _timeProvider.GetUtcNow().UtcDateTime;
-        if (account.IsLocked(now))
+        var usable = account is not null && !account.IsLocked(now);
+        // Hashing is slow on purpose; it must not freeze the window. It also runs when the answer is already no.
+        var correct = await Task.Run(
+            () => PasswordHasher.Verify(password, usable ? account!.PasswordHash : DecoyHash.Value), cancellationToken);
+        if (account is null || !usable || !correct)
         {
-            throw new DomainException("Çok sayıda hatalı deneme yapıldı. Birkaç dakika sonra tekrar deneyin.");
-        }
+            if (usable)
+            {
+                account!.RegisterFailedLogin(now);
+            }
 
-        if (!PasswordHasher.Verify(password, account.PasswordHash))
-        {
-            account.RegisterFailedLogin(now);
+            // The typed name is not logged for unknown users: people sometimes type their password there.
+            work.Repository<AuditEntry>().Add(new AuditEntry(
+                AuditAction.SignInFailed, nameof(UserAccount), account?.Id,
+                account is null ? "Bilinmeyen kullanıcı adı" : usable ? "Hatalı parola" : "Hesap kilitli"));
             await work.CommitAsync(cancellationToken);
             throw new DomainException(Rejected);
         }
 
         account.RegisterSuccessfulLogin();
+        if (PasswordHasher.NeedsRehash(account.PasswordHash))
+        {
+            account.PasswordHash = await Task.Run(() => PasswordHasher.Hash(password), cancellationToken);
+        }
+
+        work.Repository<AuditEntry>().Add(
+            new AuditEntry(AuditAction.SignedIn, nameof(UserAccount), account.Id) { CreatedBy = account.Id });
         await work.CommitAsync(cancellationToken);
 
         var displayName = account.Doctor?.DisplayName ?? account.Staff?.FullName ?? account.Username;
@@ -78,6 +94,35 @@ internal sealed class AuthenticationService : IAuthenticationService
             account.Id, account.Username, displayName, account.Role, account.DoctorId, account.StaffId);
         _session.SignIn(session);
         return session;
+    }
+
+    public async Task ConfirmPasswordAsync(string password, CancellationToken cancellationToken = default)
+    {
+        var session = _session.Current ?? throw new AccessDeniedException();
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var account = await work.Repository<UserAccount>().RequireAsync(session.UserId, cancellationToken);
+        await CheckAsync(work, account, password, cancellationToken);
+        account.RegisterSuccessfulLogin();
+        await work.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>Refuses a wrong password and counts it, so an unattended screen allows no endless guessing.</summary>
+    private async Task CheckAsync(
+        IUnitOfWork work, UserAccount account, string password, CancellationToken cancellationToken)
+    {
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        if (account.IsLocked(now))
+        {
+            throw new DomainException(LockedOut);
+        }
+
+        if (string.IsNullOrEmpty(password)
+            || !await Task.Run(() => PasswordHasher.Verify(password, account.PasswordHash), cancellationToken))
+        {
+            account.RegisterFailedLogin(now);
+            await work.CommitAsync(cancellationToken);
+            throw new DomainException("Mevcut parola hatalı.");
+        }
     }
 
     public async Task ChangePasswordAsync(
@@ -101,22 +146,10 @@ internal sealed class AuthenticationService : IAuthenticationService
 
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var account = await work.Repository<UserAccount>().RequireAsync(session.UserId, cancellationToken);
+        await CheckAsync(work, account, currentPassword, cancellationToken);
 
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
-        if (account.IsLocked(now))
-        {
-            throw new DomainException("Çok sayıda hatalı deneme yapıldı. Birkaç dakika sonra tekrar deneyin.");
-        }
-
-        if (!PasswordHasher.Verify(currentPassword, account.PasswordHash))
-        {
-            // An unattended screen must not allow unlimited guessing.
-            account.RegisterFailedLogin(now);
-            await work.CommitAsync(cancellationToken);
-            throw new DomainException("Mevcut parola hatalı.");
-        }
-
-        account.PasswordHash = PasswordHasher.Hash(newPassword);
+        account.PasswordHash = await Task.Run(() => PasswordHasher.Hash(newPassword), cancellationToken);
+        work.Repository<AuditEntry>().Add(new AuditEntry(AuditAction.PasswordChanged, nameof(UserAccount), account.Id));
         account.RegisterSuccessfulLogin();
         await work.CommitAsync(cancellationToken);
     }

@@ -19,6 +19,7 @@ public enum Permission
     ViewAiReports,
     ViewDashboard,
     ManageOwnAccount,
+    ViewAuditLog,
 }
 
 /// <summary>The signed-in user and what that user may do.</summary>
@@ -36,11 +37,11 @@ internal sealed class UserSessionContext : IUserSessionContext
 {
     private static readonly Dictionary<UserRole, HashSet<Permission>> RolePermissions = new()
     {
+        // Runs the clinic, but does not treat patients: medical records are not the administrator's business.
         [UserRole.Admin] =
         [
             Permission.ManageOrganization, Permission.ViewPatients, Permission.EditPatients,
-            Permission.ManageAppointments, Permission.ViewClinical, Permission.ViewAiReports,
-            Permission.ViewDashboard, Permission.ManageOwnAccount,
+            Permission.ManageAppointments, Permission.ViewDashboard, Permission.ManageOwnAccount, Permission.ViewAuditLog,
         ],
         [UserRole.Doctor] =
         [

@@ -83,9 +83,11 @@ internal sealed class AiReportService : IAiReportService
             .ToHashSet();
 
         // A report of a record belongs to its doctor; one without a record to the patient's doctors.
+        // A summary only repeats the record and is prepared on its own, so it asks for no decision.
         // The demo data's example reports are not answers anyone has to approve.
         var pending = (await work.Repository<AiAnalysisReport>().ListAsync(
-                r => r.ReviewedAt == null && r.ModelId != AiAnalysisReport.SampleModelId, cancellationToken))
+                r => r.ReviewedAt == null && r.ModelId != AiAnalysisReport.SampleModelId
+                    && r.AnalysisType != AiAnalysisType.Summary, cancellationToken))
             .Where(r => r.TreatmentId is { } record ? records.Contains(record) : patients.Contains(r.PatientId))
             .OrderByDescending(r => r.HighestSeverity)
             .ThenByDescending(r => r.CreatedAt)
@@ -134,6 +136,7 @@ internal sealed class AiReportService : IAiReportService
             .Select(r => r.Id)
             .ToHashSet();
         var mayReview = _session.Has(Permission.UseAi);
+        var isOwnPatient = (await OwnPatientIdsAsync(work, session.DoctorId, cancellationToken)).Contains(patientId);
 
         return reports
             .OrderByDescending(r => r.CreatedAt)
@@ -142,7 +145,7 @@ internal sealed class AiReportService : IAiReportService
                 r.HighestSeverity, r.ReviewedAt, r.AnamnesisPayload, r.RiskPayload, r.PostCarePayload,
                 r.SummaryPayload,
                 mayReview && r.ReviewedAt is null
-                    && (r.TreatmentId is not { } record || ownRecords.Contains(record))))
+                    && (r.TreatmentId is { } record ? ownRecords.Contains(record) : isOwnPatient)))
             .ToList();
     }
 
@@ -156,6 +159,10 @@ internal sealed class AiReportService : IAiReportService
         {
             var record = await work.ClinicalRecords.RequireAsync(treatmentId, cancellationToken);
             TreatmentService.EnsureOwner(session, record.DoctorId);
+        }
+        else if (!(await OwnPatientIdsAsync(work, session.DoctorId, cancellationToken)).Contains(report.PatientId))
+        {
+            throw new AccessDeniedException();
         }
 
         report.MarkReviewed(session.UserId, _timeProvider.GetUtcNow().UtcDateTime);

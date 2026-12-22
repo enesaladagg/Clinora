@@ -35,6 +35,7 @@ public sealed record PostCareRequest(
 /// <summary>One earlier record. Clinical notes and the doctor's name are deliberately left out.</summary>
 public sealed record PastVisit(
     DateOnly Date,
+    bool IsOpen,
     string DepartmentName,
     string RecordType,
     string Status,

@@ -31,6 +31,16 @@ public interface IAIAnalysisService
     Task<AiResponse<AnamnesisResult>> ParseClinicalNoteAsync(
         Guid treatmentId, string rawNote, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The same for a note that is still being typed. Nothing is stored: a half sentence is not a report
+    /// somebody has to approve. <see cref="KeepSuggestionAsync"/> stores it once the doctor opens it.
+    /// </summary>
+    Task<AiResponse<AnamnesisResult>> SuggestFromNoteAsync(
+        Guid treatmentId, string rawNote, CancellationToken cancellationToken = default);
+
+    Task<AiResponse<AnamnesisResult>> KeepSuggestionAsync(
+        Guid treatmentId, string rawNote, AiResponse<AnamnesisResult> suggestion, CancellationToken cancellationToken = default);
+
     Task<AiResponse<RiskAssessmentResult>> AssessRiskAsync(
         Guid treatmentId,
         IReadOnlyCollection<Guid> medicationIds,
@@ -86,6 +96,33 @@ internal sealed class AiAnalysisService : IAIAnalysisService
     public async Task<AiResponse<AnamnesisResult>> ParseClinicalNoteAsync(
         Guid treatmentId, string rawNote, CancellationToken cancellationToken = default)
     {
+        var (subject, request) = await PrepareNoteAsync(treatmentId, rawNote, cancellationToken);
+        var response = await AskAsync(request, cancellationToken);
+        return await StoreNoteAsync(response, subject, request, cancellationToken);
+    }
+
+    public async Task<AiResponse<AnamnesisResult>> SuggestFromNoteAsync(
+        Guid treatmentId, string rawNote, CancellationToken cancellationToken = default)
+    {
+        var (_, request) = await PrepareNoteAsync(treatmentId, rawNote, cancellationToken);
+        return await AskAsync(request, cancellationToken);
+    }
+
+    public async Task<AiResponse<AnamnesisResult>> KeepSuggestionAsync(
+        Guid treatmentId, string rawNote, AiResponse<AnamnesisResult> suggestion, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(suggestion);
+        var (subject, request) = await PrepareNoteAsync(treatmentId, rawNote, cancellationToken);
+        return await StoreNoteAsync(suggestion, subject, request, cancellationToken);
+    }
+
+    // No database session is held open while waiting for a provider.
+    private Task<AiResponse<AnamnesisResult>> AskAsync(ClinicalNoteRequest request, CancellationToken cancellationToken)
+        => _chain.ExecuteAsync((provider, token) => provider.ParseNoteAsync(request, token), cancellationToken);
+
+    private async Task<(Subject Subject, ClinicalNoteRequest Request)> PrepareNoteAsync(
+        Guid treatmentId, string rawNote, CancellationToken cancellationToken)
+    {
         if (string.IsNullOrWhiteSpace(rawNote))
         {
             throw new DomainException("Ayrıştırılacak klinik notu yazın.");
@@ -99,10 +136,12 @@ internal sealed class AiAnalysisService : IAIAnalysisService
         var subject = await LoadAsync(treatmentId, cancellationToken);
         var request = new ClinicalNoteRequest(subject.Patient, subject.DepartmentName, subject.Mask(rawNote));
 
-        // No database session is held open while waiting for a provider.
-        var response = await _chain.ExecuteAsync(
-            (provider, token) => provider.ParseNoteAsync(request, token), cancellationToken);
+        return (subject, request);
+    }
 
+    private async Task<AiResponse<AnamnesisResult>> StoreNoteAsync(
+        AiResponse<AnamnesisResult> response, Subject subject, ClinicalNoteRequest request, CancellationToken cancellationToken)
+    {
         var result = response.Result;
         return await StoreAsync(response, subject, request, source => AiAnalysisReport.ForAnamnesis(
             source,
@@ -310,6 +349,7 @@ internal sealed class AiAnalysisService : IAIAnalysisService
             .Take(MaxHistory)
             .Select(r => new PastVisit(
                 DateOnly.FromDateTime(ClinicTime.ToLocal(r.StartedAt ?? r.CreatedAt)),
+                r.Status is TreatmentStatus.InProgress or TreatmentStatus.Suspended,
                 r.Department!.Name,
                 r.RecordTypeName,
                 Describe(r.Status),

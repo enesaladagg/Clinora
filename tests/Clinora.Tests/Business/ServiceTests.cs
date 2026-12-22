@@ -4,6 +4,7 @@ using Clinora.Business.Dtos;
 using Clinora.Business.Scheduling;
 using Clinora.Business.Security;
 using Clinora.Business.Services;
+using Clinora.DataAccess.Context;
 using Clinora.DataAccess.Seed;
 using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
@@ -12,6 +13,7 @@ using Clinora.Entities.Json;
 using Clinora.Entities.Medical;
 using Clinora.Tests.Persistence;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +24,20 @@ public sealed class BusinessFixture : IAsyncLifetime
 {
     private readonly PostgresFixture _database = new();
     private ServiceProvider? _services;
+
+    /// <summary>Moves a booking to the small hours of today, when no seeded appointment can be in the way.</summary>
+    public async Task<DateTime> MoveToTodayAsync(Guid appointmentId, int hour, CancellationToken cancellationToken)
+    {
+        var start = ClinicTime.ToUtc(ClinicTime.Today(TimeProvider.System), new TimeOnly(hour, 0));
+        await using var context = await _database.CreateContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlAsync(
+            $"UPDATE appointments SET start_at = {start}, end_at = {start.AddMinutes(20)} WHERE id = {appointmentId}",
+            cancellationToken);
+        return start;
+    }
+
+    public Task<ClinicDbContext> CreateContextAsync(CancellationToken cancellationToken)
+        => _database.CreateContextAsync(cancellationToken);
 
     public T Get<T>()
         where T : notnull
@@ -195,6 +211,10 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
             doctor.DoctorId.Value, DateOnly.FromDateTime(ClinicTime.ToLocal(start)), Ct);
         Assert.DoesNotContain(slots, s => s.StartAt == start);
 
+        // Opening the record marks the arrival, which is refused before the day of the appointment.
+        var early = await Assert.ThrowsAsync<DomainException>(() => treatments.OpenConsultationAsync(appointmentId, Ct));
+        Assert.Contains("İleri tarihli", early.Message);
+        await _app.MoveToTodayAsync(appointmentId, 1, Ct);
         var id = await treatments.OpenConsultationAsync(appointmentId, Ct);
         Assert.Equal(id, await treatments.OpenConsultationAsync(appointmentId, Ct));
         await Assert.ThrowsAsync<DomainException>(() => treatments.CompleteAsync(id, Ct));
@@ -267,7 +287,7 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         Assert.False((await reports.ListAsync(model.PatientId, Ct)).Single(r => r.Id == locked.Id).CanReview);
 
         await SignInAsync(SeedCredentials.AdminUsername);
-        Assert.DoesNotContain(await reports.ListPatientsAsync(Ct), p => p.IsMine);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => reports.ListPatientsAsync(Ct));
     }
 
     [Fact]
@@ -556,6 +576,7 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
                 StartAt = visit,
                 EndAt = visit.AddMinutes(45),
             }, Ct);
+        visit = await _app.MoveToTodayAsync(visitId, 2, Ct);
         var consultationId = await treatments.OpenConsultationAsync(visitId, Ct);
         await Assert.ThrowsAsync<DomainException>(() => appointments.CancelAsync(visitId, "x", Ct));
         await treatments.CancelAsync(consultationId, "Yanlış kayıt", Ct);

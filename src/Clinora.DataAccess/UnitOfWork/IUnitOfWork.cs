@@ -17,10 +17,6 @@ public interface IUnitOfWork : IAsyncDisposable
 
     /// <summary>Persists all pending changes atomically.</summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>Runs a multi-step operation in one transaction and saves before committing.</summary>
-    Task ExecuteInTransactionAsync(
-        Func<CancellationToken, Task> operation, CancellationToken cancellationToken = default);
 }
 
 public interface IUnitOfWorkFactory

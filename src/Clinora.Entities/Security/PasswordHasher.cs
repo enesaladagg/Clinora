@@ -7,7 +7,8 @@ namespace Clinora.Entities.Security;
 public static class PasswordHasher
 {
     private const string Prefix = "PBKDF2-SHA256";
-    private const int Iterations = 210_000;
+    // OWASP recommendation for PBKDF2 with SHA-256. Stored hashes carry their own count, so raising it is safe.
+    private const int Iterations = 600_000;
     private const int SaltSize = 16;
     private const int KeySize = 32;
 
@@ -21,6 +22,12 @@ public static class PasswordHasher
             CultureInfo.InvariantCulture,
             $"{Prefix}${Iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(key)}");
     }
+
+    /// <summary>True for a hash made with fewer rounds than today; it is renewed at the next sign-in.</summary>
+    public static bool NeedsRehash(string storedHash)
+        => storedHash.Split('$') is not [Prefix, var rounds, _, _]
+            || !int.TryParse(rounds, NumberStyles.None, CultureInfo.InvariantCulture, out var iterations)
+            || iterations < Iterations;
 
     public static bool Verify(string password, string storedHash)
     {

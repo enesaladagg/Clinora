@@ -1,5 +1,8 @@
 using Clinora.Entities.Common;
+using Clinora.Entities.Enums;
+using Clinora.Entities.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Clinora.DataAccess.Interceptors;
@@ -39,8 +42,10 @@ public sealed class AuditAndSoftDeleteInterceptor : SaveChangesInterceptor
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var userId = _currentUser.UserId;
 
+        var log = new List<AuditEntry>();
         foreach (var entry in context.ChangeTracker.Entries<BaseEntity>().ToList())
         {
+            Record(entry, userId, log);
             switch (entry.State)
             {
                 case EntityState.Added:
@@ -67,5 +72,39 @@ public sealed class AuditAndSoftDeleteInterceptor : SaveChangesInterceptor
                     break;
             }
         }
+
+        foreach (var line in log)
+        {
+            line.CreatedAt = now;
+            line.CreatedBy = userId;
+            context.Add(line);
+        }
+    }
+
+    /// <summary>Work without a signed-in user, such as seeding, is not an action of anybody.</summary>
+    private static void Record(EntityEntry<BaseEntity> entry, Guid? userId, List<AuditEntry> log)
+    {
+        if (userId is null || entry.Entity is AuditEntry)
+        {
+            return;
+        }
+
+        AuditAction? action = entry.State switch
+        {
+            EntityState.Added => AuditAction.Created,
+            EntityState.Modified => AuditAction.Updated,
+            EntityState.Deleted => AuditAction.Deleted,
+            _ => null,
+        };
+        if (action is not { } happened)
+        {
+            return;
+        }
+
+        // Field names only; the values may be medical data.
+        var fields = happened == AuditAction.Updated
+            ? string.Join(", ", entry.Properties.Where(p => p.IsModified).Select(p => p.Metadata.Name))
+            : null;
+        log.Add(new AuditEntry(happened, entry.Metadata.ClrType.Name, entry.Entity.Id, fields));
     }
 }

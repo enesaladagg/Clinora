@@ -33,6 +33,7 @@ internal sealed class PatientService : IPatientService
 {
     private const int MaxPageSize = 500;
 
+    private readonly AuditService _audit;
     private readonly IUnitOfWorkFactory _unitOfWork;
     private readonly IUserSessionContext _session;
     private readonly IValidator<PatientEditModel> _validator;
@@ -40,10 +41,12 @@ internal sealed class PatientService : IPatientService
 
     public PatientService(
         IUnitOfWorkFactory unitOfWork,
+        AuditService audit,
         IUserSessionContext session,
         IValidator<PatientEditModel> validator,
         TimeProvider timeProvider)
     {
+        _audit = audit;
         _unitOfWork = unitOfWork;
         _session = session;
         _validator = validator;
@@ -114,6 +117,8 @@ internal sealed class PatientService : IPatientService
             model.HasPacemaker = false;
         }
 
+        await _audit.ViewedAsync(nameof(Patient), patient.Id, cancellationToken);
+
         return model;
     }
 
@@ -147,8 +152,8 @@ internal sealed class PatientService : IPatientService
         patient.EmergencyContactName = PersonMapping.Blank(model.EmergencyContactName);
         patient.EmergencyContactPhone = PersonMapping.Blank(model.EmergencyContactPhone);
 
-        // Without clinical permission the stored medical profile is left exactly as it is.
-        if (_session.Has(Permission.ViewClinical))
+        // Only who may treat patients may change what the risk rules rely on.
+        if (_session.Has(Permission.EditClinical))
         {
             patient.HasPacemaker = model.HasPacemaker;
             SyncAllergies(work, patient, model.Allergies);

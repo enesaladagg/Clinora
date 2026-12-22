@@ -168,6 +168,14 @@ internal sealed class AppointmentService : IAppointmentService
         return appointment.Id;
     }
 
+    internal static void EnsureNotInFuture(Appointment appointment, TimeProvider timeProvider)
+    {
+        if (DateOnly.FromDateTime(ClinicTime.ToLocal(appointment.StartAt)) > ClinicTime.Today(timeProvider))
+        {
+            throw new DomainException("İleri tarihli bir randevu için hasta gelmiş sayılamaz; randevu gününü bekleyin veya randevuyu bugüne alın.");
+        }
+    }
+
     public Task ConfirmAsync(Guid id, CancellationToken cancellationToken = default)
         => ChangeAsync(id, a => a.Confirm(), closesAppointment: false, cancellationToken);
 
@@ -176,11 +184,7 @@ internal sealed class AppointmentService : IAppointmentService
             id,
             a =>
             {
-                if (DateOnly.FromDateTime(ClinicTime.ToLocal(a.StartAt)) > ClinicTime.Today(_timeProvider))
-                {
-                    throw new DomainException("İleri tarihli bir randevu için hasta geldi olarak işaretlenemez.");
-                }
-
+                EnsureNotInFuture(a, _timeProvider);
                 a.CheckIn();
             },
             closesAppointment: false,

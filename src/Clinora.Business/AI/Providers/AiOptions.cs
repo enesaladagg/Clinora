@@ -1,7 +1,7 @@
 namespace Clinora.Business.AI.Providers;
 
 /// <summary>
-/// Configuration section "Ai". Keys come from user secrets or environment variables
+/// Configuration section "Ai". Keys come from environment variables or the untracked local file
 /// (Ai__Gemini__ApiKey, Ai__Groq__ApiKey), never from a committed file.
 /// </summary>
 public sealed class AiOptions

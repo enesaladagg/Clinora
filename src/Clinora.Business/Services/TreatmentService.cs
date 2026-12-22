@@ -76,10 +76,12 @@ internal sealed class TreatmentService : ITreatmentService
     private readonly IValidator<SessionScheduleModel> _sessionValidator;
     private readonly AppointmentConflictDetector _conflicts;
     private readonly TimeProvider _timeProvider;
+    private readonly AuditService _audit;
     private readonly PatientContextFactory _contexts;
 
     public TreatmentService(
         IUnitOfWorkFactory unitOfWork,
+        AuditService audit,
         IUserSessionContext session,
         IValidator<ClinicalDataModel> clinicalValidator,
         IValidator<TherapyPlanModel> planValidator,
@@ -88,6 +90,7 @@ internal sealed class TreatmentService : ITreatmentService
         PatientContextFactory contexts,
         TimeProvider timeProvider)
     {
+        _audit = audit;
         _contexts = contexts;
         _unitOfWork = unitOfWork;
         _session = session;
@@ -135,7 +138,9 @@ internal sealed class TreatmentService : ITreatmentService
             patient.ChronicConditions.Select(c => c.Name).ToList(),
             context.CurrentMedications.Select(m => m.Name).Distinct().ToList(),
             patient.HasPacemaker);
-        return Map(record, profile);
+        var detail = Map(record, profile);
+        await _audit.ViewedAsync(nameof(ClinicalRecord), record.Id, cancellationToken);
+        return detail;
     }
 
     public async Task<Guid> OpenWalkInConsultationAsync(
@@ -209,6 +214,8 @@ internal sealed class TreatmentService : ITreatmentService
 
         if (appointment.CanReschedule)
         {
+            // Opening the record also marks the arrival, so it follows the same rule as the front desk.
+            AppointmentService.EnsureNotInFuture(appointment, _timeProvider);
             appointment.CheckIn();
         }
         else if (appointment.Status != AppointmentStatus.CheckedIn)
