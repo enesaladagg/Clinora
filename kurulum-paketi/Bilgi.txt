@@ -1,0 +1,26 @@
+﻿Clinora · Klinik yönetimi ve yapay zekâ destekli tedavi takibi
+
+Nesne Tabanlı Programlama dersi dönem projesidir.
+
+Kurmadan önce
+- Windows 10 veya 11 (64 bit) gerekir.
+- Veritabanı Docker içinde çalışır: Docker Desktop kurulu olmalıdır
+  (https://www.docker.com/products/docker-desktop/). .NET kurmanız gerekmez.
+- İlk açılışta veritabanı hazırlanır; bu birkaç dakika sürebilir. Docker, PostgreSQL
+  imajını daha önce indirmediyse internet bağlantısı gerekir.
+
+Kurulumda ne olur
+- Uygulama yalnızca sizin kullanıcı hesabınıza kurulur; yönetici izni istenmez.
+- Başlat menüsüne ve isterseniz masaüstüne Clinora kısayolu eklenir.
+- Demo hesaplarının (admin, kabul, kabul2, dr.aydin, dr.sahin, dr.arslan) parolasını
+  sihirbazda siz belirlersiniz. Veritabanı parolası rastgele üretilir ve bu bilgisayarda kalır.
+
+Yapay zekâ
+- Gemini ve Groq anahtarları isteğe bağlıdır; Ai__Gemini__ApiKey ve Ai__Groq__ApiKey
+  ortam değişkenleriyle verilir. Anahtar yoksa çevrimdışı kural motoru çalışır.
+- Yapay zekâ servislerine yalnızca kurgusal hasta verisi gönderin.
+
+Önemli
+- Uygulamadaki tüm kişi verileri kurgusaldır. Gerçek hasta bilgisi girmeyin.
+- DevExpress değerlendirme sürümüyle geliştirilmiştir. Bu kurulum paketi yalnızca
+  değerlendirme ve sunum içindir; dağıtılamaz.

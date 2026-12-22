@@ -1,0 +1,27 @@
+# Veritabanı, kurulum paketiyle kurulan Clinora için. Geliştirme deposundaki kapsayıcıdan
+# ayrı adlar kullanır; aynı bilgisayarda ikisi birbirine karışmaz.
+name: clinora-app
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: clinora-app-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clinora}
+      POSTGRES_USER: ${POSTGRES_USER:-clinora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env dosyasi yok; Clinora kisayolunu yeniden calistirin}
+      TZ: UTC
+    ports:
+      # Yalnızca bu bilgisayardan erişilir.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - clinora-app-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  clinora-app-pgdata:
