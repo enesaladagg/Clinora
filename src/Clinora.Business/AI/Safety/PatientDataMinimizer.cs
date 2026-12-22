@@ -75,7 +75,8 @@ internal static partial class PatientDataMinimizer
     [GeneratedRegex(@"[\w.+-]+@[\w-]+\.[\w.-]+")]
     private static partial Regex Email();
 
-    [GeneratedRegex(@"(?<!\d)[1-9](?:[ .-]?\d){10}(?!\d)")]
+    // Not where a date begins: "15.12.2026 500 mg" has eleven digits too.
+    [GeneratedRegex(@"(?<!\d|\d\.)(?!\d{1,2}[.-]\d{1,2}[.-]\d{4})[1-9](?:[ .-]?\d){10}(?!\d)")]
     private static partial Regex NationalId();
 
     [GeneratedRegex(@"(?<!\d)(?:\+?90[\s-]?|0)?\(?5\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)")]

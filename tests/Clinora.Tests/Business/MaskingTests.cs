@@ -36,6 +36,8 @@ public sealed class MaskingTests
     [InlineData("Tansiyon 120/80, nabız 72, SpO2 98")]
     [InlineData("Hemoglobin 11.2, lökosit 7800, trombosit 245000")]
     [InlineData("Randevu 14.12.2026 09:30")]
+    [InlineData("22.12.2026 120/80 mmHg")]
+    [InlineData("15.12.2026 500 mg Amoksisilin")]
     [InlineData("yılmaz bir öksürük değil, ayşekadın fasulye yemiş")]
     public void Clinical_values_and_ordinary_words_survive(string text)
     {
