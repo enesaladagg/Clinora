@@ -83,7 +83,6 @@ Arayüz veritabanına doğrudan erişemez; bunu derleyici engeller. Tedavi durum
 | [Kurulum rehberi](docs/KURULUM_REHBERI.md) | Setup ile resimli kurulum, sorun giderme |
 | [QA kontrol listesi](docs/QA_TEST_CHECKLIST.md) | Otomatik testlerin kapsamı ve elle denetim |
 | [Denetim](docs/Final-Denetim.md) | Doğrulananlar ve bilinen sınırlar |
-| [Sunum rehberi](docs/Juri-Sunum-Rehberi.md) | Demo akışı ve olası sorular |
 
 ## Gereksinimler
 
