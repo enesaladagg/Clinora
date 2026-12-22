@@ -1,7 +1,10 @@
 using System.Globalization;
+using Clinora.DataAccess;
+using Clinora.DataAccess.Context;
 using Clinora.Entities.Clinical;
 using Clinora.Entities.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinora.Tests.Persistence;
 
@@ -32,6 +35,24 @@ public sealed class SeedCalendarTests
             .ToListAsync(cancellationToken);
         Assert.Equal(12, statuses.Count);
         Assert.Equal(5, statuses.Distinct().Count());
+
+        // An open examination belongs to a patient who has arrived; a cancelled one has no prescription.
+        var visits = await context.Treatments.OfType<OutpatientConsultation>()
+            .Select(v => new { v.Status, Appointment = v.Appointment!.Status, Prescriptions = v.Prescriptions.Count })
+            .ToListAsync(cancellationToken);
+        Assert.Equal(3, visits.Count(v => v.Status == TreatmentStatus.InProgress));
+        Assert.All(visits.Where(v => v.Status == TreatmentStatus.InProgress), v => Assert.Equal(AppointmentStatus.CheckedIn, v.Appointment));
+        Assert.Contains(visits, v => v.Status == TreatmentStatus.Cancelled);
+        Assert.All(visits.Where(v => v.Status == TreatmentStatus.Cancelled), v => Assert.Equal(0, v.Prescriptions));
+        Assert.False(await context.Appointments.AnyAsync(
+            a => a.EndAt <= utc && a.Status == AppointmentStatus.CheckedIn
+                && !context.Treatments.Any(t => t.AppointmentId == a.Id), cancellationToken));
+        Assert.True(await context.Prescriptions.AnyAsync(p => p.Items.Count > 1, cancellationToken));
+
+        // Running the start-up again changes nothing.
+        var before = await context.Appointments.CountAsync(cancellationToken) + await context.Patients.CountAsync(cancellationToken);
+        await database.Services.GetRequiredService<IDatabaseInitializer>().InitializeAsync(cancellationToken: cancellationToken);
+        Assert.Equal(before, await context.Appointments.CountAsync(cancellationToken) + await context.Patients.CountAsync(cancellationToken));
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider

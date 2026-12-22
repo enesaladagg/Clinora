@@ -18,6 +18,8 @@ internal sealed class SeedActivityGenerator
     private const int FutureDays = 14;
     private const int MaxConsultations = 60;
     private const int OpenConsultations = 3;
+    private const int CancelledEvery = 15;
+    private const string LeftEarly = "Hasta muayene tamamlanmadan ayrıldı.";
 
     private readonly ClinicDbContext _context;
     private readonly IReadOnlyList<Department> _departments;
@@ -239,7 +241,6 @@ internal sealed class SeedActivityGenerator
             if (roll < 0.82)
             {
                 appointment.CheckIn();
-                appointment.Complete();
                 _consultationCandidates.Add(appointment);
             }
             else if (roll < 0.92)
@@ -254,6 +255,7 @@ internal sealed class SeedActivityGenerator
         else if (start <= _now)
         {
             appointment.CheckIn();
+            _consultationCandidates.Add(appointment);
         }
         else if (roll < 0.35)
         {
@@ -267,6 +269,13 @@ internal sealed class SeedActivityGenerator
         _context.Add(appointment);
     }
 
+    private enum Outcome
+    {
+        Completed,
+        Open,
+        Cancelled,
+    }
+
     private void CreateConsultations()
     {
         var recent = _consultationCandidates
@@ -274,13 +283,39 @@ internal sealed class SeedActivityGenerator
             .Take(MaxConsultations)
             .ToList();
 
+        var open = 0;
         for (var index = 0; index < recent.Count; index++)
         {
-            CreateConsultation(recent[index], leaveOpen: index < OpenConsultations);
+            var appointment = recent[index];
+            if (open < OpenConsultations)
+            {
+                // The patient is in the room: the appointment is not closed either.
+                CreateConsultation(appointment, Outcome.Open);
+                open++;
+            }
+            else if (appointment.EndAt > _now)
+            {
+                // Has arrived and is waiting for the doctor.
+            }
+            else if (index % CancelledEvery == CancelledEvery - 1)
+            {
+                CreateConsultation(appointment, Outcome.Cancelled);
+                appointment.Cancel(LeftEarly);
+            }
+            else
+            {
+                CreateConsultation(appointment, Outcome.Completed);
+            }
+        }
+
+        foreach (var visited in _consultationCandidates.Where(a => a.Status == AppointmentStatus.CheckedIn && a.EndAt <= _now)
+                     .Except(recent.Take(OpenConsultations)))
+        {
+            visited.Complete();
         }
     }
 
-    private void CreateConsultation(Appointment appointment, bool leaveOpen)
+    private void CreateConsultation(Appointment appointment, Outcome outcome)
     {
         var doctor = _doctors.Single(d => d.Id == appointment.DoctorId);
         var patient = _patients.Single(p => p.Id == appointment.PatientId);
@@ -306,16 +341,23 @@ internal sealed class SeedActivityGenerator
         // Prescriptions are seeded only for patients without a risk profile, so the history stays safe.
         var hasRiskProfile = patient.Allergies.Count > 0 || patient.ChronicConditions.Count > 0
             || patient.Medications.Count > 0 || patient.HasPacemaker;
-        if (@case.Drug is not null && !hasRiskProfile)
+        if (@case.Drugs.Count > 0 && !hasRiskProfile && outcome == Outcome.Completed)
         {
             var prescription = consultation.IssuePrescription(appointment.EndAt);
             prescription.CreatedAt = appointment.EndAt;
-            prescription.AddItem(
-                _medications.Single(m => m.TradeName == @case.Drug).Id,
-                "1 doz", @case.Frequency!, 7);
+            foreach (var drug in @case.Drugs)
+            {
+                prescription.AddItem(
+                    _medications.Single(m => m.TradeName == drug.Name).Id,
+                    drug.Dose, drug.Frequency, drug.Days, drug.Instructions);
+            }
         }
 
-        if (!leaveOpen)
+        if (outcome == Outcome.Cancelled)
+        {
+            consultation.Cancel(LeftEarly);
+        }
+        else if (outcome == Outcome.Completed)
         {
             if (_random.NextDouble() < 0.25)
             {
@@ -380,6 +422,15 @@ internal sealed class SeedActivityGenerator
                 [
                     new FollowUpStepPayload { DayOffset = 10, Action = "Kontrol muayenesi" },
                 ],
+            }));
+
+        _context.Add(AiAnalysisReport.ForSummary(
+            Source(_patients[0], "hasta özeti"),
+            new PatientSummaryPayload
+            {
+                Overview = "Penisilin alerjisi kayıtlı hasta; ilaç seçiminde alerji öncelikli değerlendirilmelidir.",
+                Highlights = ["Alerji: Penisilin"],
+                FollowUps = ["Alerji öyküsü hastaya sorularak doğrulanmalı."],
             }));
     }
 

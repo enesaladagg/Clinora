@@ -6,47 +6,62 @@ namespace Clinora.DataAccess.Seed;
 /// <summary>Turkish case texts used to generate consultations.</summary>
 internal static class SeedClinicalContent
 {
+    internal sealed record Drug(string Name, string Dose, string Frequency, int Days, string? Instructions = null);
+
     internal sealed record Case(
-        string Complaint, string Notes, string Icd10, string Diagnosis, string? Drug, string? Frequency);
+        string Complaint, string Notes, string Icd10, string Diagnosis, params IReadOnlyList<Drug> Drugs);
 
     public static IReadOnlyList<Case> CasesFor(string departmentCode) => departmentCode switch
     {
         SeedCatalog.InternalMedicine =>
         [
             new("Boğaz ağrısı ve halsizlik", "İki gündür boğaz ağrısı, ateş 37,8. Farenks hiperemik.",
-                "J02.9", "Akut farenjit", "Parasetamol 500 mg", "Günde 3 kez"),
+                "J02.9", "Akut farenjit",
+                new Drug("Parasetamol 500 mg", "1 tablet", "Günde 3 kez", 5, "Günde 4 tabletten fazla kullanmayın.")),
             new("Mide yanması", "Yemek sonrası artan epigastrik yanma. Alarm bulgusu yok.",
-                "K21.9", "Gastroözofageal reflü", "Pantoprazol 40 mg", "Sabah aç karnına"),
+                "K21.9", "Gastroözofageal reflü",
+                new Drug("Pantoprazol 40 mg", "1 tablet", "Günde 1 kez sabah", 28, "Kahvaltıdan yarım saat önce.")),
             new("Yorgunluk", "Bir aydır süren halsizlik, solukluk. Tetkik planlandı.",
-                "D50.9", "Demir eksikliği anemisi", "Demir sülfat 80 mg", "Günde 1 kez"),
+                "D50.9", "Demir eksikliği anemisi",
+                new Drug("Demir sülfat 80 mg", "1 tablet", "Günde 1 kez", 60, "Çay ve kahve ile birlikte almayın.")),
         ],
         SeedCatalog.Cardiology =>
         [
             new("Çarpıntı", "Efor ile ilişkisiz çarpıntı atakları. Göğüs ağrısı yok.",
-                "R00.2", "Palpitasyon", null, null),
+                "R00.2", "Palpitasyon"),
             new("Tansiyon yüksekliği", "Evde ölçümlerde 150/95 civarı değerler. Baş ağrısı var.",
-                "I10", "Esansiyel hipertansiyon", "Amlodipin 5 mg", "Sabah 1 tablet"),
+                "I10", "Esansiyel hipertansiyon",
+                new Drug("Amlodipin 5 mg", "1 tablet", "Günde 1 kez sabah", 30, "Her gün aynı saatte alın.")),
         ],
         SeedCatalog.Physiotherapy =>
         [
             new("Bel ağrısı", "Üç haftadır mekanik tipte bel ağrısı. Nörolojik defisit yok.",
-                "M54.5", "Bel ağrısı", "Parasetamol 500 mg", "Günde 3 kez"),
+                "M54.5", "Bel ağrısı",
+                new Drug("Parasetamol 500 mg", "1 tablet", "Günde 3 kez", 5, "Günde 4 tabletten fazla kullanmayın."),
+                new Drug("Tiyokolşikosid 8 mg", "1 tablet", "Günde 2 kez", 5, "Araç kullanırken dikkatli olun.")),
             new("Boyun ağrısı", "Uzun süre bilgisayar kullanımı sonrası boyun ve omuz ağrısı.",
-                "M54.2", "Servikalji", "Tiyokolşikosid 8 mg", "Günde 2 kez"),
+                "M54.2", "Servikalji",
+                new Drug("Tiyokolşikosid 8 mg", "1 tablet", "Günde 2 kez", 5, "Araç kullanırken dikkatli olun."),
+                new Drug("Parasetamol 500 mg", "1 tablet", "Gerektiğinde", 5, "Günde 4 tabletten fazla kullanmayın.")),
         ],
         SeedCatalog.Dental =>
         [
             new("Diş ağrısı", "Sağ alt azı dişinde sıcak-soğuk hassasiyeti.",
-                "K02.1", "Dentin çürüğü", "Parasetamol 500 mg", "Gerektiğinde"),
+                "K02.1", "Dentin çürüğü",
+                new Drug("Parasetamol 500 mg", "1 tablet", "Gerektiğinde", 5, "Günde 4 tabletten fazla kullanmayın.")),
             new("Diş eti kanaması", "Fırçalama sırasında kanama, plak birikimi.",
-                "K05.1", "Kronik gingivitis", "Klorheksidin %0,12", "Günde 2 kez gargara"),
+                "K05.1", "Kronik gingivitis",
+                new Drug("Klorheksidin %0,12", "15 ml", "Günde 2 kez", 14, "Yutmayın; sonrasında yarım saat bir şey yemeyin.")),
         ],
         _ =>
         [
             new("Diz ağrısı", "Merdiven inerken artan sağ diz ağrısı. Efüzyon yok.",
-                "M17.1", "Primer gonartroz", "Parasetamol 500 mg", "Günde 3 kez"),
+                "M17.1", "Primer gonartroz",
+                new Drug("Parasetamol 500 mg", "1 tablet", "Günde 3 kez", 5, "Günde 4 tabletten fazla kullanmayın.")),
             new("Ayak bileği burkulması", "Dün spor sırasında inversiyon yaralanması, hafif ödem.",
-                "S93.4", "Ayak bileği burkulması", "İbuprofen 400 mg", "Günde 2 kez tok karnına"),
+                "S93.4", "Ayak bileği burkulması",
+                new Drug("İbuprofen 400 mg", "1 tablet", "Günde 2 kez", 5, "Tok karnına alın."),
+                new Drug("Parasetamol 500 mg", "1 tablet", "Gerektiğinde", 5, "Günde 4 tabletten fazla kullanmayın.")),
         ],
     };
 
