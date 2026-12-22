@@ -15,5 +15,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Clinora.Tests/Clinora.Tests.csproj" />
+    <Project Path="tests/Clinora.UI.Tests/Clinora.UI.Tests.csproj" />
   </Folder>
 </Solution>
