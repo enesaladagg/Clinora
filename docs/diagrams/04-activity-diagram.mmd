@@ -1,0 +1,55 @@
+flowchart LR
+    subgraph A["1 · Hasta kabul"]
+        direction TB
+        start((" ")) --> a1["Hasta bulunur<br/>veya kaydedilir"]
+        a1 --> a2["Hekim, gün ve<br/>saat seçilir"]
+        a2 --> d1{"Çakışma yok,<br/>çalışma saati<br/>uygun mu?"}
+        d1 -- "Hayır" --> a3["Boş saatler<br/>gösterilir"]
+        a3 --> a2
+        d1 -- "Evet" --> a4["Randevu:<br/>Planlandı"]
+        a4 --> d2{"Hasta<br/>geldi mi?"}
+        d2 -- "Gelmedi / iptal" --> a5["Randevu kapanır"]
+        a5 --> stop1(((" ")))
+        d2 -- "Evet" --> a7["Randevu: Geldi"]
+    end
+
+    subgraph B["2 · Muayene ve reçete"]
+        direction TB
+        a8["Hekim muayeneyi açar<br/>Kayıt: Devam ediyor"] --> a9["Alerji uyarısı ve<br/>hasta özeti gösterilir"]
+        a9 --> a10["Şikâyet, bulgu ve<br/>tanı yazılır"]
+        a10 --> d3{"Yapay zekâ<br/>istensin mi?"}
+        d3 -- "Evet" --> a11["Öneri alınır,<br/>hekim onaylar"]
+        a11 --> d4{"Reçete<br/>gerekli mi?"}
+        d3 -- "Hayır" --> d4
+        d4 -- "Evet" --> a12["İlaç seçilir,<br/>risk kuralları çalışır"]
+        a12 --> d5{"Yüksek veya<br/>kritik risk?"}
+        d5 -- "Evet" --> a13["İlaç değiştirilir veya<br/>gerekçe yazılır"]
+        a13 --> a14["Reçete kaydedilir,<br/>PDF alınır"]
+        d5 -- "Hayır" --> a14
+        a14 --> b9["Muayene işlemleri biter"]
+        d4 -- "Hayır" --> b9
+    end
+
+    subgraph C["3 · Tedavi ve kapanış"]
+        direction TB
+        d6{"Seanslı tedavi<br/>gerekli mi?"} -- "Evet" --> a15["Tedavi planı açılır,<br/>seanslar takvime eklenir"]
+        a15 --> d7{"Bütün seanslar<br/>bitti mi?"}
+        d7 -- "Hayır" --> a16["Seans yapılır,<br/>ağrı skoru kaydedilir"]
+        a16 --> d7
+        d7 -- "Evet" --> a17["Epikriz yazılır"]
+        d6 -- "Hayır" --> a17
+        a17 --> a18["Kayıt tamamlanır"]
+        a18 --> stop2(((" ")))
+    end
+
+    A ==> B ==> C
+
+    classDef step fill:#FFFFFF,stroke:#0E6470,color:#1E293B
+    classDef choice fill:#E6F2F3,stroke:#0E6470,color:#0F172A
+    classDef edge fill:#0E6470,stroke:#0E6470,color:#FFFFFF
+    class a1,a2,a3,a4,a5,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,b9 step
+    class d1,d2,d3,d4,d5,d6,d7 choice
+    class start,stop1,stop2 edge
+    style A fill:#F6F8FA,stroke:#CBD5E1,color:#0F172A
+    style B fill:#F6F8FA,stroke:#CBD5E1,color:#0F172A
+    style C fill:#F6F8FA,stroke:#CBD5E1,color:#0F172A

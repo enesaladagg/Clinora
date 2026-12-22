@@ -1,0 +1,46 @@
+flowchart LR
+    kabul(["👤<br/>Hasta Kabul"])
+    hekim(["👤<br/>Hekim"])
+    yonetici(["👤<br/>Yönetici"])
+
+    subgraph sistem["Clinora"]
+        direction TB
+        uc1(["Oturum aç / parola değiştir"])
+        uc2(["Hasta kaydet ve ara"])
+        uc3(["Randevu ver, taşı, iptal et"])
+        uc4(["Hasta geldi / gelmedi işaretle"])
+        uc5(["Muayene aç ve kaydet"])
+        uc6(["Seanslı tedavi planı yönet"])
+        uc7(["Reçete yaz"])
+        uc8(["Alerji ve etkileşim kontrolü"])
+        uc9(["Yapay zekâdan öneri al"])
+        uc10(["AI raporunu onayla"])
+        uc11(["Reçete / epikriz PDF'i al"])
+        uc12(["Klinik kayıtları görüntüle"])
+        uc13(["Özet panelini izle"])
+        uc14(["Hekim, bölüm, personel yönet"])
+        uc15(["Giriş hesabı aç / kapat"])
+        uc16(["Çakışma ve çalışma saati denetimi"])
+        uc17(["Listeyi PDF / Excel'e aktar"])
+    end
+
+    gemini(["⚙️<br/>Gemini API"])
+    groq(["⚙️<br/>Groq API"])
+
+    kabul --- uc1 & uc2 & uc3 & uc4 & uc17
+    hekim --- uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc7 & uc9 & uc10 & uc11 & uc12 & uc13
+    uc1 & uc2 & uc3 & uc4 & uc12 & uc13 & uc14 & uc15 & uc17 --- yonetici
+    uc9 --- gemini & groq
+
+    uc3 -. "«include»" .-> uc16
+    uc7 -. "«include»" .-> uc8
+    uc10 -. "«extend»" .-> uc9
+    uc11 -. "«extend»" .-> uc7
+
+    classDef actor fill:#E6F2F3,stroke:#0E6470,color:#0F172A
+    classDef outside fill:#ECF0F5,stroke:#64748B,color:#0F172A
+    classDef uc fill:#FFFFFF,stroke:#0E6470,color:#1E293B
+    class kabul,hekim,yonetici actor
+    class gemini,groq outside
+    class uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8,uc9,uc10,uc11,uc12,uc13,uc14,uc15,uc16,uc17 uc
+    style sistem fill:#F6F8FA,stroke:#CBD5E1,color:#0F172A

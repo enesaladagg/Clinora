@@ -1,0 +1,30 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Segoe UI, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#E6F2F3",
+    "primaryBorderColor": "#0E6470",
+    "primaryTextColor": "#0F172A",
+    "lineColor": "#64748B",
+    "secondaryColor": "#F6F8FA",
+    "tertiaryColor": "#FFFFFF",
+    "noteBkgColor": "#FEF0CD",
+    "noteBorderColor": "#B45309",
+    "actorBkg": "#E6F2F3",
+    "actorBorder": "#0E6470",
+    "doneTaskBkgColor": "#0E6470",
+    "doneTaskBorderColor": "#0B525C",
+    "activeTaskBkgColor": "#B45309",
+    "activeTaskBorderColor": "#8A4208",
+    "taskTextColor": "#FFFFFF",
+    "taskTextDarkColor": "#FFFFFF",
+    "taskTextLightColor": "#FFFFFF",
+    "taskTextOutsideColor": "#1E293B",
+    "sectionBkgColor": "#F6F8FA",
+    "altSectionBkgColor": "#FFFFFF",
+    "gridColor": "#CBD5E1"
+  },
+  "er": { "layoutDirection": "LR" },
+  "gantt": { "barHeight": 26, "fontSize": 14, "sectionFontSize": 15, "leftPadding": 150 }
+}

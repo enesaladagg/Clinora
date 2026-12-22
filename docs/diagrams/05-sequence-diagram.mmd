@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    actor H as Hekim
+    participant F as TreatmentForm
+    participant S as AiAnalysisService
+    participant R as RiskRuleEngine
+    participant C as AiFallbackChain
+    participant G as Gemini
+    participant Q as Groq
+    participant O as Çevrimdışı kurallar
+    participant D as PostgreSQL
+
+    H->>F: Risk Kontrolü
+    F->>S: AssessRiskAsync(kayıt, ilaçlar)
+    S->>S: Yetki ve sahiplik denetimi
+    S->>D: Alerji, hastalık ve ilaçları oku
+    D-->>S: Hasta bağlamı
+    S->>R: Evaluate(bağlam, ilaçlar)
+    R-->>S: Kural bulguları
+    Note over S,C: Ad, T.C. no ve telefon gönderilmeden önce maskelenir
+    S->>C: ExecuteAsync(AssessRisk)
+    C->>G: İstek (en çok 30 sn)
+    alt Gemini yanıt verdi
+        G-->>C: JSON yanıt
+    else Zaman aşımı, 429 veya 5xx
+        C->>Q: Aynı istek (en çok 15 sn)
+        alt Groq yanıt verdi
+            Q-->>C: JSON yanıt
+        else Groq da yanıt vermedi
+            C->>O: Yerel kurallar
+            O-->>C: Kural tabanlı yanıt
+        end
+    end
+    C-->>S: AiResponse (motor, süre, yedekleme izi)
+    S->>S: RiskMerger: yapay zekâ kural bulgusunu silemez
+    S->>D: AiAnalysisReport kaydet
+    S-->>F: Birleşik sonuç
+    F-->>H: Bulgular ve yanıtlayan motor
+    H->>F: Okudum, Onayla
+    F->>D: Hekim onayı (AiReportService)

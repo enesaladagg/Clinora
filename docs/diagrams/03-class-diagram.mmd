@@ -1,0 +1,173 @@
+classDiagram
+    direction TB
+
+    class BaseEntity {
+        <<abstract>>
+        +Guid Id
+        +DateTime CreatedAt
+        +Guid? CreatedBy
+        +bool IsDeleted
+        +uint Version
+    }
+    class Person {
+        <<abstract>>
+        +string FirstName
+        +string LastName
+        +string NationalId
+        +DateOnly BirthDate
+        +string RoleTitle
+        +string DisplayName
+        +GetAge(DateOnly) int
+    }
+    class Patient {
+        +string ProtocolNumber
+        +bool HasPacemaker
+        +AddAllergy()
+    }
+    class Doctor {
+        +string Title
+        +string DiplomaNumber
+        +Guid DepartmentId
+    }
+    class ClinicStaff {
+        +StaffPosition Position
+        +DateOnly HireDate
+    }
+    class Department {
+        +string Code
+        +string Name
+        +bool SupportsMultiSession
+    }
+    class Appointment {
+        +DateTime StartAt
+        +DateTime EndAt
+        +AppointmentStatus Status
+        +Confirm()
+        +CheckIn()
+        +Complete()
+        +MarkNoShow()
+        +Cancel(string)
+        +Reschedule(DateTime, DateTime)
+    }
+    class ClinicalRecord {
+        <<abstract>>
+        +TreatmentStatus Status
+        +string DiagnosisCode
+        +ITreatmentState State
+        +Start(DateTime)
+        +Suspend(string)
+        +Resume()
+        +Complete(DateTime)
+        +Cancel(string)
+        +IssuePrescription() Prescription
+        +GetProgressPercentage()* int
+        +GetProcessSteps()* IReadOnlyList
+        #EnsureCanComplete()*
+    }
+    class OutpatientConsultation {
+        +DateOnly? FollowUpDate
+        +GetProgressPercentage() int
+        #EnsureCanComplete()
+    }
+    class MultiSessionTherapyPlan {
+        +int PlannedSessionCount
+        +string TherapyGoal
+        +ScheduleSession() TreatmentSession
+        +CompleteSession(Guid)
+        +GetProgressPercentage() int
+        #EnsureCanComplete()
+    }
+    class TreatmentSession {
+        +int SequenceNo
+        +SessionStatus Status
+        +int? PainScore
+    }
+    class Prescription {
+        +string PrescriptionNumber
+        +DateTime IssuedAt
+        +AddItem() PrescriptionItem
+        +AcknowledgeRisk(Guid, string)
+    }
+    class PrescriptionItem {
+        +string Dose
+        +string Frequency
+        +int DurationDays
+    }
+    class Medication {
+        +string TradeName
+        +string ActiveIngredient
+        +DrugClass DrugClass
+    }
+    class AiAnalysisReport {
+        +AiAnalysisType AnalysisType
+        +AiProviderKind Provider
+        +RiskSeverity? HighestSeverity
+        +MarkReviewed(Guid, DateTime)
+    }
+    class ITreatmentState {
+        <<interface>>
+        +Allows(TreatmentAction) bool
+        +Start() TreatmentStatus
+        +Suspend() TreatmentStatus
+        +Resume() TreatmentStatus
+        +Complete() TreatmentStatus
+        +Cancel() TreatmentStatus
+    }
+    class TreatmentStateBase {
+        <<abstract>>
+        #IReadOnlyDictionary Transitions
+    }
+    class PlannedState
+    class InProgressState
+    class SuspendedState
+    class CompletedState
+    class CancelledState
+    class IClinicalAiProvider {
+        <<interface>>
+        +AiProviderKind Kind
+        +bool IsConfigured
+        +ParseNoteAsync()
+        +AssessRiskAsync()
+    }
+    class RemoteClinicalProvider {
+        <<abstract>>
+    }
+    class GeminiClinicalProvider
+    class GroqClinicalProvider
+    class OfflineClinicalFallbackProvider
+    class AiFallbackChain {
+        +ExecuteAsync() AiResponse
+    }
+
+    BaseEntity <|-- Person
+    BaseEntity <|-- Appointment
+    BaseEntity <|-- ClinicalRecord
+    BaseEntity <|-- Department
+    Person <|-- Patient
+    Person <|-- Doctor
+    Person <|-- ClinicStaff
+    ClinicalRecord <|-- OutpatientConsultation
+    ClinicalRecord <|-- MultiSessionTherapyPlan
+    ITreatmentState <|.. TreatmentStateBase
+    TreatmentStateBase <|-- PlannedState
+    TreatmentStateBase <|-- InProgressState
+    TreatmentStateBase <|-- SuspendedState
+    TreatmentStateBase <|-- CompletedState
+    TreatmentStateBase <|-- CancelledState
+    IClinicalAiProvider <|.. RemoteClinicalProvider
+    RemoteClinicalProvider <|-- GeminiClinicalProvider
+    RemoteClinicalProvider <|-- GroqClinicalProvider
+    IClinicalAiProvider <|.. OfflineClinicalFallbackProvider
+
+    Department "1" --> "*" Doctor
+    Patient "1" --> "*" Appointment
+    Doctor "1" --> "*" Appointment
+    Patient "1" --> "*" ClinicalRecord
+    Appointment "0..1" --> "0..1" ClinicalRecord
+    ClinicalRecord ..> ITreatmentState : durumu sorar
+    MultiSessionTherapyPlan "1" *-- "*" TreatmentSession
+    ClinicalRecord "1" *-- "*" Prescription
+    Prescription "1" *-- "1..*" PrescriptionItem
+    PrescriptionItem "*" --> "1" Medication
+    ClinicalRecord "0..1" --> "*" AiAnalysisReport
+    AiFallbackChain o-- "3" IClinicalAiProvider : sırayla dener

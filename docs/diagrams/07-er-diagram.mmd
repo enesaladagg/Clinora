@@ -1,0 +1,206 @@
+erDiagram
+    patients ||--o{ ai_analysis_reports : "sahiptir"
+    treatments |o--o{ ai_analysis_reports : "içerir"
+    patients ||--o{ appointments : "sahiptir"
+    doctors ||--o{ appointments : "kabul eder"
+    doctors ||--o{ doctor_working_hours : "çalışır"
+    departments ||--o{ doctors : "görevlendirir"
+    patients ||--o{ patient_allergies : "sahiptir"
+    patients ||--o{ patient_chronic_conditions : "sahiptir"
+    patients ||--o{ patient_medications : "sahiptir"
+    medications |o--o{ patient_medications : "yer alır"
+    prescriptions ||--o{ prescription_items : "içerir"
+    medications ||--o{ prescription_items : "yer alır"
+    treatments ||--o{ prescriptions : "içerir"
+    treatments ||--o{ treatment_sessions : "içerir"
+    appointments |o--o| treatment_sessions : "karşılığıdır"
+    patients ||--o{ treatments : "sahiptir"
+    doctors ||--o{ treatments : "yürütür"
+    departments ||--o{ treatments : "bağlıdır"
+    appointments |o--o| treatments : "karşılığıdır"
+    doctors |o--o| user_accounts : "hesabı vardır"
+    clinic_staff |o--o| user_accounts : "hesabı vardır"
+
+    ai_analysis_reports {
+        uuid id PK
+        uuid patient_id FK
+        uuid treatment_id FK
+        varchar analysis_type
+        varchar provider
+        varchar model_id
+        int latency_ms
+        varchar fallback_trail
+        char input_hash
+        varchar highest_severity
+        uuid reviewed_by
+        timestamptz reviewed_at
+        jsonb anamnesis_payload
+        jsonb post_care_payload
+        jsonb risk_payload
+        jsonb summary_payload
+    }
+    appointments {
+        uuid id PK
+        uuid patient_id FK
+        uuid doctor_id FK
+        timestamptz start_at
+        timestamptz end_at
+        varchar status
+        varchar type
+        varchar reason
+        varchar cancellation_reason
+    }
+    clinic_staff {
+        uuid id PK
+        varchar position
+        date hire_date
+        varchar first_name
+        varchar last_name
+        varchar search_name
+        char national_id
+        date birth_date
+        varchar gender
+        varchar phone
+        varchar email
+    }
+    departments {
+        uuid id PK
+        varchar code
+        varchar name
+        bool supports_multi_session
+        int default_appointment_minutes
+        int color_argb
+    }
+    doctor_working_hours {
+        uuid id PK
+        uuid doctor_id FK
+        smallint day_of_week
+        time start_time
+        time end_time
+    }
+    doctors {
+        uuid id PK
+        uuid department_id FK
+        varchar title
+        varchar diploma_number
+        varchar first_name
+        varchar last_name
+        varchar search_name
+        char national_id
+        date birth_date
+        varchar gender
+        varchar phone
+        varchar email
+    }
+    medications {
+        uuid id PK
+        varchar trade_name
+        varchar active_ingredient
+        varchar atc_code
+        varchar drug_class
+        varchar form
+    }
+    patient_allergies {
+        uuid id PK
+        uuid patient_id FK
+        varchar allergen_code
+        varchar allergen_name
+        varchar reaction
+        varchar severity
+    }
+    patient_chronic_conditions {
+        uuid id PK
+        uuid patient_id FK
+        varchar icd10_code
+        varchar name
+        date diagnosed_on
+    }
+    patient_medications {
+        uuid id PK
+        uuid patient_id FK
+        uuid medication_id FK
+        varchar free_text_name
+        varchar dosage
+        date start_date
+        date end_date
+    }
+    patients {
+        uuid id PK
+        varchar protocol_number
+        varchar blood_type
+        bool has_pacemaker
+        varchar address
+        varchar emergency_contact_name
+        varchar emergency_contact_phone
+        varchar first_name
+        varchar last_name
+        varchar search_name
+        char national_id
+        date birth_date
+        varchar gender
+        varchar phone
+        varchar email
+    }
+    prescription_items {
+        uuid id PK
+        uuid prescription_id FK
+        uuid medication_id FK
+        varchar dose
+        varchar frequency
+        int duration_days
+        varchar instructions
+    }
+    prescriptions {
+        uuid id PK
+        uuid treatment_id FK
+        varchar prescription_number
+        timestamptz issued_at
+        varchar notes
+        uuid risk_acknowledged_by
+        varchar risk_acknowledgement_reason
+    }
+    treatment_sessions {
+        uuid id PK
+        uuid treatment_id FK
+        uuid appointment_id FK
+        int sequence_no
+        varchar status
+        varchar status_reason
+        timestamptz planned_at
+        timestamptz performed_at
+        varchar procedure_name
+        int pain_score
+        text notes
+        varchar risk_acknowledgement_reason
+    }
+    treatments {
+        uuid id PK
+        uuid patient_id FK
+        uuid doctor_id FK
+        uuid department_id FK
+        uuid appointment_id FK
+        varchar status
+        varchar status_reason
+        timestamptz started_at
+        timestamptz completed_at
+        varchar chief_complaint
+        text clinical_notes
+        varchar diagnosis_code
+        varchar diagnosis_name
+        text epicrisis_rtf
+        varchar record_type
+        int planned_session_count
+        varchar therapy_goal
+        date follow_up_date
+        jsonb examination_findings
+    }
+    user_accounts {
+        uuid id PK
+        varchar username
+        varchar password_hash
+        varchar role
+        uuid doctor_id FK
+        uuid staff_id FK
+        int failed_login_count
+        timestamptz locked_until
+    }

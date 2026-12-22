@@ -1,0 +1,30 @@
+flowchart LR
+    hekim(["👤 Hekim"])
+    form["<b>:PrescriptionForm</b>"]
+    muayene["<b>:TreatmentForm</b>"]
+    belge["<b>:ClinicalDocuments</b>"]
+    servis["<b>:PrescriptionService</b>"]
+    oturum["<b>:UserSessionContext</b>"]
+    kural["<b>:RiskRuleEngine</b>"]
+    kayit["<b>:ClinicalRecord</b>"]
+    recete["<b>:Prescription</b>"]
+    uow["<b>:EfUnitOfWork</b>"]
+    rapor["<b>:PrescriptionReport</b>"]
+
+    hekim -- "1: ilaç seç<br/>6: gerekçe yaz" --> form
+    form -- "2: CheckAsync(ilaçlar)<br/>7: IssueAsync(istek)" --> servis
+    servis -- "3: Demand(EditClinical)<br/>8: Demand(EditClinical)" --> oturum
+    servis -- "4: Evaluate(bağlam)<br/>9: Evaluate(bağlam)" --> kural
+    servis -- "5: bulgular ve en yüksek risk" --> form
+    servis -- "10: IssuePrescription()" --> kayit
+    kayit -- "11: oluştur" --> recete
+    servis -- "12: AcknowledgeRisk(), AddItem()" --> recete
+    servis -- "13: CommitAsync()" --> uow
+    hekim -- "14: Reçete PDF" --> muayene
+    muayene -- "15: WritePrescriptionAsync()" --> belge
+    belge -- "16: ExportToPdf(yol)" --> rapor
+
+    classDef obj fill:#FFFFFF,stroke:#0E6470,color:#1E293B
+    classDef actor fill:#E6F2F3,stroke:#0E6470,color:#0F172A
+    class form,muayene,belge,servis,oturum,kural,kayit,recete,uow,rapor obj
+    class hekim actor
