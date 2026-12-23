@@ -32,9 +32,15 @@ internal static class ClinicalDocuments
     public static Task WriteLaboratoryAsync(LabReportDto report, string path)
         => WriteAsync(() => new LabReport(report), path);
 
+    public static Task WriteImagingAsync(ImagingDetail detail, string path)
+        => WriteAsync(() => new ImagingResultReport(detail), path);
+
     /// <summary>The protocol number instead of the name: a file name is seen by more people than the file.</summary>
     public static string LaboratoryName(string protocolNumber, DateTime orderedAt)
         => $"Tetkik-{protocolNumber}-{ClinicTime.ToLocal(orderedAt):yyyy-MM-dd}";
+
+    public static string ImagingName(string protocolNumber, DateTime orderedAt)
+        => $"Goruntuleme-{protocolNumber}-{ClinicTime.ToLocal(orderedAt):yyyy-MM-dd}";
 
     /// <summary>Writes the file and tells the user how it went.</summary>
     public static async Task SaveAsync(Control owner, string path, Func<string, Task> write)

@@ -146,15 +146,51 @@ internal abstract class ClinicReport : XtraReport
         Place(table, 14);
     }
 
-    protected void AddSignature(string doctor, string diploma)
+    protected void AddSignature(string doctor, string? diploma)
     {
         const float left = PageContentWidth - 240;
         _top += 26;
         Body.Controls.Add(new XRLine { BoundsF = new RectangleF(left, _top, 240, 3), ForeColor = ClinoraTheme.Slate });
         Body.Controls.Add(Label(doctor, left, _top + 4, 240, 20, new DXFont("Segoe UI Semibold", 9.75F), ClinoraTheme.Ink, TextAlignment.MiddleCenter));
-        Body.Controls.Add(Label($"Diploma no: {diploma}  ·  Kaşe / İmza", left, _top + 24, 240, 18, new DXFont("Segoe UI", 8.5F), ClinoraTheme.Muted, TextAlignment.MiddleCenter));
+        Body.Controls.Add(Label(diploma is null ? "Kaşe / İmza" : $"Diploma no: {diploma}  ·  Kaşe / İmza", left, _top + 24, 240, 18, new DXFont("Segoe UI", 8.5F), ClinoraTheme.Muted, TextAlignment.MiddleCenter));
         _top += 46;
         Body.HeightF = _top;
+    }
+
+    /// <summary>All pictures together on one page of their own, one or two in a row.</summary>
+    protected void AddPictures(string title, IReadOnlyList<(string Name, Image Picture)> pictures)
+    {
+        if (pictures.Count == 0)
+        {
+            return;
+        }
+
+        const float height = 900F;
+        const float gap = 14F;
+        const float caption = 18F;
+        var columns = pictures.Count == 1 ? 1 : 2;
+        var rows = (pictures.Count + columns - 1) / columns;
+        var width = (PageContentWidth - (gap * (columns - 1))) / columns;
+        var cell = height / rows;
+        var band = new ReportFooterBand { HeightF = 30 + height, PageBreak = PageBreak.BeforeBand };
+        band.Controls.Add(Label(title, 0, 0, PageContentWidth, 24, new DXFont("Segoe UI Semibold", 11.5F), ClinoraTheme.Primary));
+        for (var i = 0; i < pictures.Count; i++)
+        {
+            var left = i % columns * (width + gap);
+            var top = 30 + (i / columns * cell);
+            band.Controls.Add(new XRPictureBox
+            {
+                BoundsF = new RectangleF(left, top, width, cell - caption - gap),
+                ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource(pictures[i].Picture, true),
+                Sizing = ImageSizeMode.ZoomImage,
+                ImageAlignment = ImageAlignment.MiddleCenter,
+            });
+            band.Controls.Add(Label(
+                pictures[i].Name, left, top + cell - caption - gap, width, caption, new DXFont("Segoe UI", 8.5F), ClinoraTheme.Muted,
+                TextAlignment.MiddleCenter));
+        }
+
+        Bands.Add(band);
     }
 
     private void Place(XRControl control, float gap)

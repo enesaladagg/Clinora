@@ -34,6 +34,7 @@ public partial class TreatmentForm : BaseEditForm
         IMedicationService medications,
         IUserSessionContext session,
         ILabService laboratory,
+        IImagingService imaging,
         IDialogFactory dialogs,
         UserPreferences preferences,
         ExceptionPresenter presenter,
@@ -46,6 +47,7 @@ public partial class TreatmentForm : BaseEditForm
         _medications = medications;
         _session = session;
         _laboratory = laboratory;
+        _imaging = imaging;
         _dialogs = dialogs;
         _presenter = presenter;
         _treatmentId = target.TreatmentId;
@@ -109,6 +111,12 @@ public partial class TreatmentForm : BaseEditForm
 
         richEpicrisis.Unit = DevExpress.Office.DocumentUnit.Centimeter;
         InitializeLaboratory();
+        InitializeImaging();
+        if (target.ShowImaging)
+        {
+            tabs.SelectedTabPage = pageImaging;
+        }
+
         if (target.ShowLaboratory)
         {
             tabs.SelectedTabPage = pageLaboratory;
@@ -189,11 +197,13 @@ public partial class TreatmentForm : BaseEditForm
     {
         _detail = await _treatments.GetAsync(_treatmentId, cancellationToken);
         var laboratory = await _laboratory.ListForPatientOfAsync(_treatmentId, cancellationToken);
+        var imaging = await _imaging.ListForPatientOfAsync(_treatmentId, cancellationToken);
         _showing = true;
         try
         {
             Show(_detail);
             ShowLaboratory(laboratory);
+            ShowImaging(imaging);
             _changed = false;
             richEpicrisis.Modified = false;
         }

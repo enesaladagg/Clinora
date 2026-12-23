@@ -21,7 +21,7 @@ internal static class ModuleCatalog
         new("patients", "Hastalar", "Hasta kayıtları ve geçmişleri", "Klinik", Permission.ViewPatients, typeof(PatientListControl)),
         new("calendar", "Randevu Takvimi", "Klinik randevuları", "Klinik", Permission.ManageAppointments, typeof(SchedulerModule)),
         new("treatments", "Muayene ve Tedavi", "Kayıtlar ve planlar", "Klinik", Permission.ViewClinical, typeof(TreatmentListControl)),
-        new("laboratory", "Tetkikler", "Laboratuvar istemleri ve sonuçları", "Klinik", Permission.ViewClinical, typeof(LabListControl)),
+        new("laboratory", "Tetkikler", "Laboratuvar ve görüntüleme", "Klinik", Permission.ViewClinical, typeof(ExaminationsModule)),
         new("aireports", "AI Rapor Geçmişi", "Analizler ve onaylar", "Klinik", Permission.ViewAiReports, typeof(AiReportListControl)),
         new("doctors", "Hekimler", "Kartlar ve giriş hesapları", "Yönetim", Permission.ManageOrganization, typeof(DoctorListControl)),
         new("departments", "Bölümler", "Poliklinikler ve süreler", "Yönetim", Permission.ManageOrganization, typeof(DepartmentListControl)),

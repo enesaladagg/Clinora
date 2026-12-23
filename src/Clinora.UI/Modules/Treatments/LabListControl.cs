@@ -24,7 +24,7 @@ public partial class LabListControl : BaseModuleControl
         _dialogs = dialogs;
         InitializeComponent();
         Attach(presenter);
-        ListToolbar.Attach(layoutMain, viewControl, "Tetkikler");
+        ListToolbar.Attach(layoutMain, viewControl, "Laboratuvar");
         GridHelpers.TranslateCells(viewControl);
         LabGrid.Emphasize(viewControl, colControlValue);
 
@@ -49,7 +49,7 @@ public partial class LabListControl : BaseModuleControl
         colControlDoctorName.Visible = doctorId is null;
         viewControl.Tag = checkWaiting.Checked
             ? "Sonuç bekleyen tetkik yok."
-            : "Henüz tetkik yok. Bir muayeneyi açıp Tetkikler sekmesinden isteyebilirsiniz.";
+            : "Henüz tetkik yok. Bir muayeneyi açıp Laboratuvar sekmesinden isteyebilirsiniz.";
         _rows = (await _laboratory.ListAsync(doctorId, cancellationToken)).Select(i => new LabListRow(i)).ToList();
         gridControl.DataSource = _rows.Where(r => !checkWaiting.Checked || r.IsWaiting).ToList();
         UpdateButtons();

@@ -31,6 +31,8 @@ internal static class AuditTexts
         ["PrescriptionItem"] = "Reçete kalemi",
         ["LabOrder"] = "Tetkik istemi",
         ["LabResult"] = "Tetkik sonucu",
+        ["ImagingOrder"] = "Görüntüleme istemi",
+        ["ImagingImage"] = "Çekim görüntüsü",
         ["AiAnalysisReport"] = "Yapay zekâ raporu",
     };
 
@@ -81,6 +83,14 @@ internal static class AuditTexts
         ["TherapyGoal"] = "tedavi hedefi",
         ["Value"] = "sonuç",
         ["ResultedAt"] = "sonuç zamanı",
+        ["ReportedAt"] = "rapor zamanı",
+        ["PerformedOn"] = "çekim tarihi",
+        ["Facility"] = "çekim yeri",
+        ["ReportedBy"] = "raporu yazan",
+        ["Technique"] = "teknik",
+        ["Findings"] = "bulgular",
+        ["Conclusion"] = "sonuç",
+        ["ImageCount"] = "görüntü sayısı",
         ["Role"] = "rol",
         ["Username"] = "kullanıcı adı",
         ["PasswordHash"] = "parola",
