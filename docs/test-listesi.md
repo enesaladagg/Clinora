@@ -1,6 +1,6 @@
 # Test Listesi
 
-**Sürüm:** 1.3 · **Tarih:** 23 Aralık 2026
+**Sürüm:** 1.4 · **Tarih:** 23 Aralık 2026
 
 Bu liste iki bölümdür: otomatik testlerin neyi kapsadığı ve teslimden önce elle denenecek adımlar.
 Elle bölümdeki kutular boştur; denedikçe işaretleyin.
