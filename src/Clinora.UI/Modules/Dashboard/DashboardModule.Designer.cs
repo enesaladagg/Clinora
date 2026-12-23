@@ -168,7 +168,7 @@ partial class DashboardModule
         this.labelCompletion.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
         this.labelCompletion.Dock = System.Windows.Forms.DockStyle.Fill;
         this.labelCompletion.Name = "labelCompletion";
-        this.labelCompletion.Text = "Tamamlanma";
+        this.labelCompletion.Text = "Plan tamamlama";
         this.tableRates.Controls.Add(this.gaugeAttendance);
         this.tableRates.SetColumn(this.gaugeAttendance, 2);
         this.tableRates.SetRow(this.gaugeAttendance, 0);
@@ -179,7 +179,7 @@ partial class DashboardModule
         this.labelAttendance.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
         this.labelAttendance.Dock = System.Windows.Forms.DockStyle.Fill;
         this.labelAttendance.Name = "labelAttendance";
-        this.labelAttendance.Text = "Katılım";
+        this.labelAttendance.Text = "Seansa katılım";
         this.chartDaily.Name = "chartDaily";
         this.layoutMain.Controls.Add(this.chartDaily);
         this.chartDepartments.Name = "chartDepartments";

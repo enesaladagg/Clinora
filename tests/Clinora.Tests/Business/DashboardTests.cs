@@ -122,8 +122,16 @@ public sealed class DashboardTests : IClassFixture<BusinessFixture>
         Assert.InRange(snapshot.SessionAttendancePercent, 50, 100);
         Assert.Equal(snapshot.PeriodAppointments, snapshot.ByDepartment.Sum(d => d.Count));
         Assert.Equal(snapshot.PeriodAppointments, snapshot.ByDay.Sum(d => d.Count));
-        // At least the seeded plans; other tests of this class may add more.
-        Assert.True(snapshot.TherapyPlanStatuses.Sum(s => s.Count) >= 12);
+        // Every day of the range is there, also the empty ones, and the colours are those of the departments.
+        Assert.Equal(38, snapshot.ByDay.Count);
+        Assert.All(snapshot.ByDepartment, d => Assert.NotNull(d.ColorArgb));
+        // The seed keeps several plans running around today; older ones stay outside the range.
+        Assert.True(snapshot.TherapyPlanStatuses.Sum(s => s.Count) >= 6);
+
+        // Plans follow the chosen dates too: nothing happened in the clinic five years ago.
+        var past = await dashboard.GetAsync(today.AddYears(-5), today.AddYears(-5).AddDays(7), Ct);
+        Assert.Empty(past.TherapyPlanStatuses);
+        Assert.False(past.HasClosedPlans);
 
         await Assert.ThrowsAsync<DomainException>(() => dashboard.GetAsync(today, today.AddDays(-1), Ct));
 

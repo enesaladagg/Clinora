@@ -32,6 +32,7 @@ public partial class DashboardModule : BaseModuleControl
     private readonly CardFrame _splitCard;
     private readonly CardFrame _plansCard;
     private readonly CardFrame _ratesCard;
+    private readonly CardFrame _todayCard;
     private readonly Meter _occupancy;
     private readonly Meter _completion;
     private readonly Meter _attendance;
@@ -74,7 +75,7 @@ public partial class DashboardModule : BaseModuleControl
         _splitCard = CardFrame.Wrap(itemChartDepartments, "Bölümlere göre randevu");
         _plansCard = CardFrame.Wrap(itemChartPlans, "Tedavi planı durumları");
         _ratesCard = CardFrame.Wrap(itemRates, "Dönem oranları");
-        CardFrame.Wrap(itemGridToday, "Bugünkü randevular");
+        _todayCard = CardFrame.Wrap(itemGridToday, "Bugünkü randevular");
         gridToday.LookAndFeel.UseDefaultLookAndFeel = true;
         viewToday.BorderStyle = BorderStyles.NoBorder;
         ShowTodayCard();
@@ -125,6 +126,9 @@ public partial class DashboardModule : BaseModuleControl
             .Select(a => new TodayVisit(ClinicTime.ToLocal(a.StartAt).ToString("HH:mm"), a.PatientName, a.Status))
             .ToList();
         gridToday.DataSource = rows;
+        // The card shows only the next few; the number says how many are still to come.
+        var open = rows.Count(r => r.Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed or AppointmentStatus.CheckedIn);
+        _todayCard.Title = open == 0 ? "Bugünkü randevular" : $"Bugünkü randevular · {open} açık";
         // The next open visit is what the reader looks for first.
         var next = rows.FindIndex(r => r.Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed or AppointmentStatus.CheckedIn);
         if (next >= 0)
@@ -199,7 +203,7 @@ public partial class DashboardModule : BaseModuleControl
         Fill(kpiPlans, snapshot.ActiveTherapyPlans.ToString(TurkishText.Culture), mine ? "Süren planlarım" : "Süren tedavi planı");
         labelOccupancy.Text = mine ? "Doluluğum" : "Doluluk";
         _ratesCard.Title = mine ? "Dönem oranlarım" : "Dönem oranları";
-        Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Gelmeme oranı", snapshot.NoShowPercent > 10);
+        Fill(kpiNoShow, $"%{snapshot.NoShowPercent}", "Randevuya gelmeme", snapshot.NoShowPercent > 10);
 
         _occupancy.Show(snapshot.HasWorkingHours ? snapshot.OccupancyPercent : null);
         _completion.Show(snapshot.HasClosedPlans ? snapshot.PlanCompletionPercent : null);
@@ -207,7 +211,7 @@ public partial class DashboardModule : BaseModuleControl
 
         _dailyCard.Title = mine ? "Günlük randevularım" : "Günlük randevu sayısı";
         Plot(chartDaily, ViewType.Bar,
-            snapshot.ByDay.Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count, ClinoraTheme.Primary)));
+            (snapshot.PeriodAppointments == 0 ? [] : snapshot.ByDay).Select(d => (d.Date.ToString("dd.MM", TurkishText.Culture), d.Count, ClinoraTheme.Primary)));
         if (mine)
         {
             _splitCard.Title = "Randevu türlerim";
@@ -218,10 +222,12 @@ public partial class DashboardModule : BaseModuleControl
         {
             _splitCard.Title = "Bölümlere göre randevu";
             Plot(chartDepartments, ViewType.Doughnut,
-                snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count, ClinoraTheme.Categorical[i % ClinoraTheme.Categorical.Length])));
+                snapshot.ByDepartment.Select((d, i) => (d.Name, d.Count,
+                    // The same colour as the line under the doctor's name in the calendar.
+                    d.ColorArgb is { } argb ? ClinoraTheme.DepartmentColor(argb) : ClinoraTheme.Categorical[i % ClinoraTheme.Categorical.Length])));
         }
 
-        _plansCard.Title = mine ? "Tedavi planlarımın durumu" : "Tedavi planı durumları";
+        _plansCard.Title = mine ? "Dönemdeki planlarım" : "Dönemdeki tedavi planları";
         Plot(chartPlans, ViewType.Bar,
             snapshot.TherapyPlanStatuses.Select(s => (Captions.Of(s.Status), s.Count, StatusTones.Strong(s.Status))));
     }

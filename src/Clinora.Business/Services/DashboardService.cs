@@ -10,7 +10,7 @@ using Clinora.Entities.Scheduling;
 
 namespace Clinora.Business.Services;
 
-public sealed record NamedCount(string Name, int Count);
+public sealed record NamedCount(string Name, int Count, int? ColorArgb = null);
 
 public sealed record DailyCount(DateOnly Date, int Count);
 
@@ -116,7 +116,7 @@ internal sealed class DashboardService : IDashboardService
             ? await OwnPatientCountAsync(work, own, cancellationToken)
             : await work.Patients.CountAsync(cancellationToken: cancellationToken);
 
-        var departmentOf = doctors.ToDictionary(d => d.Id, d => d.Department?.Name ?? string.Empty);
+        var departmentOf = doctors.ToDictionary(d => d.Id, d => d.Department);
         var held = appointments.Where(a => a.BlocksSlot).ToList();
         // Counted like the list of the day: a patient who did not come still had an appointment.
         var booked = appointments.Where(a => a.Status != AppointmentStatus.Cancelled).ToList();
@@ -127,8 +127,13 @@ internal sealed class DashboardService : IDashboardService
             .ToList();
         var attended = sessions.Count(s => s.Status == SessionStatus.Completed);
         var missed = sessions.Count(s => s.Status == SessionStatus.Missed);
-        var completedPlans = plans.Count(p => p.Status == TreatmentStatus.Completed);
-        var cancelledPlans = plans.Count(p => p.Status == TreatmentStatus.Cancelled);
+        // A plan belongs to the period when it was worked on in it: a session, its start or its end.
+        bool InPeriod(DateTime? at) => at >= fromUtc && at < toUtc;
+        var periodPlans = plans
+            .Where(p => InPeriod(p.StartedAt ?? p.CreatedAt) || InPeriod(p.CompletedAt) || p.Sessions.Any(s => InPeriod(s.PlannedAt)))
+            .ToList();
+        var completedPlans = periodPlans.Count(p => p.Status == TreatmentStatus.Completed);
+        var cancelledPlans = periodPlans.Count(p => p.Status == TreatmentStatus.Cancelled);
 
         return new DashboardSnapshot(
             TotalPatients: patientCount,
@@ -143,16 +148,12 @@ internal sealed class DashboardService : IDashboardService
                 appointments.Count(a => a.Status == AppointmentStatus.NoShow),
                 appointments.Count(a => a.Status is AppointmentStatus.Completed or AppointmentStatus.NoShow)),
             ByDepartment: booked
-                .GroupBy(a => departmentOf.GetValueOrDefault(a.DoctorId, string.Empty))
-                .Select(g => new NamedCount(g.Key, g.Count()))
+                .GroupBy(a => departmentOf.GetValueOrDefault(a.DoctorId))
+                .Select(g => new NamedCount(g.Key?.Name ?? string.Empty, g.Count(), g.Key?.ColorArgb))
                 .OrderByDescending(c => c.Count)
                 .ToList(),
-            ByDay: booked
-                .GroupBy(a => DateOnly.FromDateTime(ClinicTime.ToLocal(a.StartAt)))
-                .Select(g => new DailyCount(g.Key, g.Count()))
-                .OrderBy(c => c.Date)
-                .ToList(),
-            TherapyPlanStatuses: plans
+            ByDay: EveryDay(from, to, booked),
+            TherapyPlanStatuses: periodPlans
                 .GroupBy(p => p.Status)
                 .OrderBy(g => g.Key)
                 .Select(g => (g.Key, g.Count()))
@@ -167,6 +168,18 @@ internal sealed class DashboardService : IDashboardService
                 .OrderBy(g => g.Key)
                 .Select(g => (g.Key, g.Count()))
                 .ToList());
+    }
+
+    /// <summary>Days without a visit are part of the picture: left out, a gap would look like a busy week.</summary>
+    private static List<DailyCount> EveryDay(DateOnly from, DateOnly to, IEnumerable<Appointment> booked)
+    {
+        var counts = booked
+            .GroupBy(a => DateOnly.FromDateTime(ClinicTime.ToLocal(a.StartAt)))
+            .ToDictionary(g => g.Key, g => g.Count());
+        return Enumerable.Range(0, to.DayNumber - from.DayNumber + 1)
+            .Select(i => from.AddDays(i))
+            .Select(date => new DailyCount(date, counts.GetValueOrDefault(date)))
+            .ToList();
     }
 
     // A patient is a doctor's own once they share an appointment or a clinical record.
