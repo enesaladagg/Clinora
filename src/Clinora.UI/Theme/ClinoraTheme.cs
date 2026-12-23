@@ -82,6 +82,26 @@ internal static class ClinoraTheme
 
     public static string Hex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 
+    /// <summary>The colour chosen for a department, darkened where needed until white text on it is readable.</summary>
+    public static Color DepartmentColor(int argb)
+    {
+        var color = Color.FromArgb(255, Color.FromArgb(argb));
+        while (1.05 / (Luminance(color) + 0.05) < 4.5)
+        {
+            color = Color.FromArgb((int)(color.R * 0.94), (int)(color.G * 0.94), (int)(color.B * 0.94));
+        }
+
+        return color;
+
+        static double Luminance(Color c) => (0.2126 * Channel(c.R)) + (0.7152 * Channel(c.G)) + (0.0722 * Channel(c.B));
+
+        static double Channel(byte value)
+        {
+            var v = value / 255.0;
+            return v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+        }
+    }
+
     /// <summary>Loads the WXI skin with the Clinora colours and the default font. Runs once, before any window.</summary>
     public static void Initialize()
     {

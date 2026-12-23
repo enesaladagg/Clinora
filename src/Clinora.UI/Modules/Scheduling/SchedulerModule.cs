@@ -102,6 +102,8 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
             view.AppointmentDisplayOptions.EndTimeVisibility = AppointmentTimeVisibility.Never;
             // Drawn at the real time: rounded to half hours, 10:30-11:15 and 11:15-12:00 would look like a double booking.
             view.AppointmentDisplayOptions.SnapToCellsMode = AppointmentSnapToCellsMode.Never;
+            // The free strip beside a visit stays wide enough for a double click, names get the rest.
+            view.AppointmentDisplayOptions.ColumnPadding.Right = LogicalToDeviceUnits(6);
         }
 
         // Rows of a quarter of an hour: the shortest visit is still tall enough for the name of the patient.
@@ -127,6 +129,7 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         };
         schedulerControl.PopupMenuShowing += OnMenuShowing;
         schedulerControl.AppointmentViewInfoCustomizing += OnAppointmentPainting;
+        schedulerControl.InitAppointmentDisplayText += OnAppointmentText;
         schedulerControl.VisibleIntervalChanged += (_, _) => ReloadIfReady();
     }
 
@@ -336,6 +339,33 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         e.ViewInfo.Appearance.BackColor = StatusTones.Of(appointment.Status)?.Back ?? e.ViewInfo.Appearance.BackColor;
     }
 
+    /// <summary>
+    /// With all doctors side by side a column is too narrow for a full name: a cut "Fatma De" becomes
+    /// "Fatma D.". The colour already tells the status, so the second line keeps only the type.
+    /// </summary>
+    private void OnAppointmentText(object sender, AppointmentDisplayTextEventArgs e)
+    {
+        if (schedulerControl.ActiveViewType != SchedulerViewType.Day || dataStorage.Resources.Count <= RoomyColumns
+            || Find(e.Appointment) is not { } appointment)
+        {
+            return;
+        }
+
+        e.Description = Captions.Of(appointment.Type);
+        if (e.Appointment.Duration < TimeSpan.FromMinutes(30))
+        {
+            e.Text = BriefName(appointment.PatientName);
+        }
+    }
+
+    private const int RoomyColumns = 4;
+
+    private static string BriefName(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length < 2 ? name : $"{parts[0]} {parts[^1][0]}.";
+    }
+
     private static DateTime ToUtc(DateTime local)
         => ClinicTime.ToUtc(DateOnly.FromDateTime(local), TimeOnly.FromDateTime(local));
 
@@ -365,7 +395,7 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
 
         e.Cache.FillRectangle(ClinoraTheme.Surface, e.Bounds);
         var line = LogicalToDeviceUnits(3);
-        var color = Color.FromArgb(255, Color.FromArgb(_departmentColors.GetValueOrDefault(doctor.DepartmentId, ClinoraTheme.Primary.ToArgb())));
+        var color = ClinoraTheme.DepartmentColor(_departmentColors.GetValueOrDefault(doctor.DepartmentId, ClinoraTheme.Primary.ToArgb()));
         e.Cache.FillRectangle(color, new Rectangle(e.Bounds.X, e.Bounds.Bottom - line, e.Bounds.Width - 1, line));
         using var format = new StringFormat(StringFormatFlags.NoWrap)
         {

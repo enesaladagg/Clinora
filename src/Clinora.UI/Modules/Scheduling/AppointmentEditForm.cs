@@ -50,7 +50,7 @@ public partial class AppointmentEditForm : BaseEditForm
         timeStart.EditValueChanged += (_, _) => _ = RefreshAdviceAsync();
         spinMinutes.EditValueChanged += (_, _) => _ = RefreshAdviceAsync();
         searchPatient.EditValueChanged += (_, _) => _ = RefreshAdviceAsync();
-        listSlots.DoubleClick += OnSlotPicked;
+        listSlots.SelectedIndexChanged += OnSlotPicked;
     }
 
     protected override string HeaderHint => "Çakışma ve çalışma saati siz seçerken denetlenir";
@@ -152,10 +152,7 @@ public partial class AppointmentEditForm : BaseEditForm
                 ? []
                 : await _appointments.CheckAsync(model, token);
 
-            listSlots.Items.Clear();
-            listSlots.Items.AddRange(_slots
-                .Select(s => (object)ClinicTime.ToLocal(s.StartAt).ToString("HH:mm", TurkishText.Culture))
-                .ToArray());
+            ShowSlots(model.StartAt);
             labelConflicts.Text = conflicts.Count == 0 ? " " : string.Join("  ", conflicts.Select(c => c.Message));
         }
         catch (OperationCanceledException)
@@ -173,9 +170,29 @@ public partial class AppointmentEditForm : BaseEditForm
         }
     }
 
+    private bool _fillingSlots;
+
+    /// <summary>Lists the free times and marks the one in the time box, so both always say the same.</summary>
+    private void ShowSlots(DateTime startAt)
+    {
+        _fillingSlots = true;
+        try
+        {
+            listSlots.Items.Clear();
+            listSlots.Items.AddRange(_slots
+                .Select(s => (object)ClinicTime.ToLocal(s.StartAt).ToString("HH:mm", TurkishText.Culture))
+                .ToArray());
+            listSlots.SelectedIndex = _slots.ToList().FindIndex(s => s.StartAt == startAt);
+        }
+        finally
+        {
+            _fillingSlots = false;
+        }
+    }
+
     private void OnSlotPicked(object? sender, EventArgs e)
     {
-        var index = listSlots.SelectedIndex;
+        var index = _fillingSlots ? -1 : listSlots.SelectedIndex;
         if (index >= 0 && index < _slots.Count)
         {
             timeStart.EditValue = ClinicTime.ToLocal(_slots[index].StartAt);

@@ -23,6 +23,8 @@ partial class TodayListControl
         this.gridView = new DevExpress.XtraGrid.Views.Grid.GridView();
         this.btnCheckIn = new DevExpress.XtraEditors.SimpleButton();
         this.itemBtnCheckIn = new DevExpress.XtraLayout.LayoutControlItem();
+        this.btnNoShow = new DevExpress.XtraEditors.SimpleButton();
+        this.itemBtnNoShow = new DevExpress.XtraLayout.LayoutControlItem();
         this.btnOpen = new DevExpress.XtraEditors.SimpleButton();
         this.itemBtnOpen = new DevExpress.XtraLayout.LayoutControlItem();
         this.btnRefresh = new DevExpress.XtraEditors.SimpleButton();
@@ -41,6 +43,7 @@ partial class TodayListControl
         ((System.ComponentModel.ISupportInitialize)(this.gridControl)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.gridView)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnCheckIn)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnNoShow)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnOpen)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnRefresh)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemLabelSummary)).BeginInit();
@@ -56,6 +59,15 @@ partial class TodayListControl
         this.itemBtnCheckIn.TextVisible = false;
         this.itemBtnCheckIn.OptionsTableLayoutItem.RowIndex = 0;
         this.itemBtnCheckIn.OptionsTableLayoutItem.ColumnIndex = 0;
+        this.btnNoShow.Name = "btnNoShow";
+        this.btnNoShow.StyleController = this.layoutControl;
+        this.btnNoShow.Text = "Gelmedi";
+        this.layoutControl.Controls.Add(this.btnNoShow);
+        this.itemBtnNoShow.Control = this.btnNoShow;
+        this.itemBtnNoShow.Name = "itemBtnNoShow";
+        this.itemBtnNoShow.TextVisible = false;
+        this.itemBtnNoShow.OptionsTableLayoutItem.RowIndex = 0;
+        this.itemBtnNoShow.OptionsTableLayoutItem.ColumnIndex = 1;
         this.btnOpen.Name = "btnOpen";
         this.btnOpen.StyleController = this.layoutControl;
         this.btnOpen.Text = "Kaydı Aç";
@@ -64,7 +76,7 @@ partial class TodayListControl
         this.itemBtnOpen.Name = "itemBtnOpen";
         this.itemBtnOpen.TextVisible = false;
         this.itemBtnOpen.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemBtnOpen.OptionsTableLayoutItem.ColumnIndex = 2;
+        this.itemBtnOpen.OptionsTableLayoutItem.ColumnIndex = 3;
         this.btnRefresh.Name = "btnRefresh";
         this.btnRefresh.StyleController = this.layoutControl;
         this.btnRefresh.Text = "Yenile";
@@ -73,7 +85,7 @@ partial class TodayListControl
         this.itemBtnRefresh.Name = "itemBtnRefresh";
         this.itemBtnRefresh.TextVisible = false;
         this.itemBtnRefresh.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 1;
+        this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 2;
         this.labelSummary.Name = "labelSummary";
         this.labelSummary.StyleController = this.layoutControl;
         this.layoutControl.Controls.Add(this.labelSummary);
@@ -81,7 +93,7 @@ partial class TodayListControl
         this.itemLabelSummary.Name = "itemLabelSummary";
         this.itemLabelSummary.TextVisible = false;
         this.itemLabelSummary.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemLabelSummary.OptionsTableLayoutItem.ColumnIndex = 3;
+        this.itemLabelSummary.OptionsTableLayoutItem.ColumnIndex = 4;
         this.gridControl.MainView = this.gridView;
         this.gridControl.Name = "gridControl";
         this.gridControl.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { this.gridView });
@@ -133,7 +145,7 @@ partial class TodayListControl
         this.itemGridControl.TextVisible = false;
         this.itemGridControl.OptionsTableLayoutItem.RowIndex = 1;
         this.itemGridControl.OptionsTableLayoutItem.ColumnIndex = 0;
-        this.itemGridControl.OptionsTableLayoutItem.ColumnSpan = 4;
+        this.itemGridControl.OptionsTableLayoutItem.ColumnSpan = 5;
         this.rootGroup.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
         this.rootGroup.GroupBordersVisible = false;
         this.rootGroup.Name = "rootGroup";
@@ -142,12 +154,13 @@ partial class TodayListControl
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Clear();
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Clear();
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 130D });
+        this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 110D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 104D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 120D });
         this.rootGroup.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 34D });
         this.rootGroup.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 100D });
-        this.rootGroup.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemBtnCheckIn, this.itemBtnOpen, this.itemBtnRefresh, this.itemLabelSummary, this.itemGridControl });
+        this.rootGroup.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemBtnCheckIn, this.itemBtnNoShow, this.itemBtnOpen, this.itemBtnRefresh, this.itemLabelSummary, this.itemGridControl });
         this.layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
         this.layoutControl.Name = "layoutControl";
         this.layoutControl.Root = this.rootGroup;
@@ -161,6 +174,7 @@ partial class TodayListControl
         ((System.ComponentModel.ISupportInitialize)(this.gridControl)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.gridView)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnCheckIn)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnNoShow)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnOpen)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnRefresh)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemLabelSummary)).EndInit();
@@ -174,6 +188,8 @@ partial class TodayListControl
     private DevExpress.XtraGrid.GridControl gridControl;
     private DevExpress.XtraGrid.Views.Grid.GridView gridView;
     private DevExpress.XtraEditors.SimpleButton btnCheckIn;
+    private DevExpress.XtraEditors.SimpleButton btnNoShow;
+    private DevExpress.XtraLayout.LayoutControlItem itemBtnNoShow;
     private DevExpress.XtraLayout.LayoutControlItem itemBtnCheckIn;
     private DevExpress.XtraEditors.SimpleButton btnOpen;
     private DevExpress.XtraLayout.LayoutControlItem itemBtnOpen;

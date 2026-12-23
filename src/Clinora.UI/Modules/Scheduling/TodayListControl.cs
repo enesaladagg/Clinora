@@ -41,6 +41,7 @@ public partial class TodayListControl : BaseModuleControl
         // Only a doctor opens records, and only own ones.
         itemBtnOpen.Visibility = session.Has(Permission.EditClinical) ? LayoutVisibility.Always : LayoutVisibility.Never;
         btnCheckIn.Click += (_, _) => CheckIn();
+        btnNoShow.Click += (_, _) => MarkNoShow();
         btnOpen.Click += (_, _) => OpenRecord();
         btnRefresh.Click += (_, _) => Reload();
         gridView.DoubleClick += (_, _) => OpenRecord();
@@ -80,10 +81,21 @@ public partial class TodayListControl : BaseModuleControl
         // The selected appointment stays selected across refreshes.
         var selected = SelectedAppointment?.Id;
         gridControl.DataSource = rows;
-        var again = rows.FindIndex(r => r.Appointment.Id == selected);
-        if (again >= 0)
+        var row = rows.FindIndex(r => r.Appointment.Id == selected);
+        var opening = row < 0;
+        if (opening)
         {
-            gridView.FocusedRowHandle = gridView.GetRowHandle(again);
+            // The next open visit is what the desk looks for first, not the finished ones of the morning.
+            row = rows.FindIndex(r => r.Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed or AppointmentStatus.CheckedIn);
+        }
+
+        if (row >= 0)
+        {
+            gridView.FocusedRowHandle = gridView.GetRowHandle(row);
+            if (opening)
+            {
+                gridView.TopRowIndex = Math.Max(0, gridView.GetVisibleIndex(gridView.FocusedRowHandle) - 2);
+            }
         }
 
         var waiting = rows.Count(r => r.Appointment.Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed);
@@ -98,11 +110,24 @@ public partial class TodayListControl : BaseModuleControl
     {
         var current = SelectedAppointment;
         btnCheckIn.Enabled = current?.Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed;
+        // The same rule as in the calendar: only once the visit should have begun.
+        btnNoShow.Enabled = btnCheckIn.Enabled && current!.StartAt <= DateTime.UtcNow;
         btnOpen.Enabled = current is { Status: not AppointmentStatus.NoShow }
             && _session.Current?.DoctorId == current.DoctorId;
     }
 
-    private void CheckIn()
+    private void CheckIn() => Change(_appointments.CheckInAsync);
+
+    private void MarkNoShow()
+    {
+        if (SelectedAppointment is { } appointment
+            && GridHelpers.Confirm(this, $"{appointment.PatientName} gelmedi olarak işaretlensin mi? Bu işlem geri alınamaz."))
+        {
+            Change(_appointments.MarkNoShowAsync);
+        }
+    }
+
+    private void Change(Func<Guid, CancellationToken, Task> change)
     {
         if (SelectedAppointment is { } appointment)
         {
@@ -110,7 +135,7 @@ public partial class TodayListControl : BaseModuleControl
             {
                 try
                 {
-                    await _appointments.CheckInAsync(appointment.Id, cancellationToken);
+                    await change(appointment.Id, cancellationToken);
                 }
                 finally
                 {

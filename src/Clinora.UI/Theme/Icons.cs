@@ -69,6 +69,7 @@ internal static class Icons
         ["btnExamine"] = ("clipboard", Accent),
         ["btnAppointment"] = ("calendar", Accent),
         ["btnCheckIn"] = ("login", Accent),
+        ["btnNoShow"] = ("ban", Neutral),
         ["btnRefresh"] = ("refresh", Neutral),
         ["btnSave"] = ("check", Accent),
         ["btnAiApply"] = ("check", Accent),

@@ -35,6 +35,14 @@ internal sealed class PatientPicker : IDisposable
         edit.Properties.DataSource = _rows;
         edit.Properties.ValueMember = nameof(PatientListItem.Id);
         edit.Properties.DisplayMember = nameof(PatientListItem.FullName);
+        // Two patients may share a name; the protocol number tells them apart after the choice as well.
+        edit.CustomDisplayText += (_, e) =>
+        {
+            if (e.Value is Guid id && _rows.FirstOrDefault(p => p.Id == id) is { } patient)
+            {
+                e.DisplayText = $"{patient.FullName}  ·  {patient.ProtocolNumber}";
+            }
+        };
         view.Columns.Clear();
         view.Columns.AddVisible(nameof(PatientListItem.FullName), "Ad Soyad");
         view.Columns.AddVisible(nameof(PatientListItem.ProtocolNumber), "Protokol");
