@@ -35,7 +35,8 @@ public partial class LoginForm : BaseEditForm
         labelError.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
         labelError.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
         labelError.Padding = new Padding(LogicalToDeviceUnits(10), 0, LogicalToDeviceUnits(10), 0);
-        btnExit.ButtonStyle = BorderStyles.UltraFlat;
+        btnExit.PaintStyle = PaintStyles.Light;
+        BuildCaption();
         foreach (var item in new[] { itemTxtUsername, itemTxtPassword })
         {
             ClinoraTheme.Use(item.AppearanceItemCaption, ClinoraTheme.MetaStrong, ClinoraTheme.Text);
@@ -70,9 +71,48 @@ public partial class LoginForm : BaseEditForm
         Disposed += (_, _) => _health.Dispose();
     }
 
+    /// <summary>
+    /// The window has no bar of its own: each half keeps its colour up to the top edge. What the bar did,
+    /// moving, minimizing and closing, is done here.
+    /// </summary>
+    private void BuildCaption()
+    {
+        captionBar.BackColor = ClinoraTheme.Surface;
+        foreach (var (button, icon) in new[] { (btnWindowMinimize, "minus"), (btnWindowClose, "close") })
+        {
+            button.ImageOptions.SvgImage = Icons.Get(icon, ClinoraTheme.Slate);
+            button.ImageOptions.SvgImageSize = new Size(18, 18);
+            button.AccessibleName = button.ToolTip;
+        }
+
+        btnWindowMinimize.Click += (_, _) => WindowState = FormWindowState.Minimized;
+        foreach (var area in new Control[] { brandPanel, captionBar, layoutControl })
+        {
+            area.MouseDown += (_, e) =>
+            {
+                if (e.Button == MouseButtons.Left)
+                {
+                    WindowFrame.Drag(this, area);
+                }
+            };
+        }
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            // Without a bar Windows would also leave out minimizing from the taskbar.
+            var parameters = base.CreateParams;
+            parameters.Style |= WindowFrame.MinimizeBox | WindowFrame.SystemMenu;
+            return parameters;
+        }
+    }
+
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        WindowFrame.RoundCorners(this);
         // The one action of this window is a step taller than buttons elsewhere.
         var height = LogicalToDeviceUnits(42);
         btnSignIn.MaximumSize = btnSignIn.MinimumSize = new Size(0, height);

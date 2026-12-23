@@ -110,7 +110,7 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
         await AsAsync("dr.aydin", async () =>
         {
             await CaptureModulesAsync(
-                ("dashboard", "04-dashboard-hekim"), ("treatments", "08-muayene-ve-tedavi"),
+                ("dashboard", "04-dashboard-hekim"), ("treatments", "08-muayene-ve-tedavi"), ("laboratory", "15-tetkik-listesi"),
                 ("settings", "14-ayarlar"));
             await CaptureClinicalAsync();
             // After the consultation, so that the patient has a fresh report to show.
@@ -179,8 +179,12 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
             }
         }
 
-        await CaptureAsync(_dialogs.Create<LoginForm>(), "02-login", form =>
+        // A window without a bar is drawn completely only when it was created as a layered one, like the splash.
+        var login = _dialogs.Create<LoginForm>();
+        login.Opacity = 0.99;
+        await CaptureAsync(login, "02-login", form =>
         {
+            form.Opacity = 1;
             // A user name remembered on this computer does not belong in a public picture.
             Part<TextEdit>(form, "txtUsername").Text = string.Empty;
             Part<CheckEdit>(form, "checkRemember").Checked = false;

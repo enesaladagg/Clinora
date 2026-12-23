@@ -7,6 +7,12 @@ internal static class WindowFrame
 {
     private const int CornerPreference = 33;
     private const int Round = 2;
+    private const int CaptionButtonDown = 0xA1;
+    private const int Caption = 2;
+    private const int SetIcon = 0x80;
+
+    public const int MinimizeBox = 0x20000;
+    public const int SystemMenu = 0x80000;
 
 #pragma warning disable SYSLIB1054 // The generated marshalling would need unsafe code in the whole project.
     [DllImport("dwmapi.dll")]
@@ -14,7 +20,24 @@ internal static class WindowFrame
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmExtendFrameIntoClientArea(nint window, ref Margins margins);
+
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static extern nint SendMessage(nint window, int message, nint wParam, nint lParam);
 #pragma warning restore SYSLIB1054
+
+    /// <summary>Moves the window with the mouse as if its caption bar had been pressed.</summary>
+    public static void Drag(Form form, Control pressed)
+    {
+        pressed.Capture = false;
+        _ = SendMessage(form.Handle, CaptionButtonDown, Caption, 0);
+    }
+
+    /// <summary>Gives the taskbar its icon when the caption bar draws a logo of its own.</summary>
+    public static void ShowTaskbarIcon(Form form, Icon icon)
+    {
+        _ = SendMessage(form.Handle, SetIcon, 0, icon.Handle);
+        _ = SendMessage(form.Handle, SetIcon, 1, icon.Handle);
+    }
 
     /// <summary>Older Windows versions ignore the request and keep square corners.</summary>
     public static void RoundCorners(Form form)

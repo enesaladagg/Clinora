@@ -27,6 +27,7 @@ internal static class Icons
         ["building"] = "M5 21V4h10v17 M15 9h4v12 M3 21h18 M8 8h4 M8 12h4 M8 16h4",
         ["staff"] = "M4 7h16v13H4z M9 7V4h6v3 M12 11v5 M9.500 13.500h5",
         ["plus"] = "M12 5v14 M5 12h14",
+        ["minus"] = "M5 12h14",
         ["edit"] = "M4 20h4L19 9l-4-4L4 16z M13 7l4 4",
         ["trash"] = "M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13",
         ["refresh"] = "M19 12a7 7 0 1 1-2-4.900 M17 3v4.500h-4.500",

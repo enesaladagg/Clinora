@@ -18,6 +18,9 @@ partial class LoginForm
     {
         this.components = new System.ComponentModel.Container();
         this.brandPanel = new Clinora.UI.Shell.BrandPanel();
+        this.captionBar = new DevExpress.XtraEditors.PanelControl();
+        this.btnWindowMinimize = new DevExpress.XtraEditors.SimpleButton();
+        this.btnWindowClose = new DevExpress.XtraEditors.SimpleButton();
         this.layoutControl = new DevExpress.XtraLayout.LayoutControl();
         this.rootGroup = new DevExpress.XtraLayout.LayoutControlGroup();
         this.errorProvider = new DevExpress.XtraEditors.DXErrorProvider.DXErrorProvider(this.components);
@@ -37,6 +40,8 @@ partial class LoginForm
         this.itemBtnSignIn = new DevExpress.XtraLayout.LayoutControlItem();
         this.itemLabelError = new DevExpress.XtraLayout.LayoutControlItem();
         this.itemBtnExit = new DevExpress.XtraLayout.LayoutControlItem();
+        ((System.ComponentModel.ISupportInitialize)(this.captionBar)).BeginInit();
+        this.captionBar.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)(this.layoutControl)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.rootGroup)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.errorProvider)).BeginInit();
@@ -64,6 +69,27 @@ partial class LoginForm
         this.brandPanel.Dock = System.Windows.Forms.DockStyle.Left;
         this.brandPanel.Name = "brandPanel";
         this.brandPanel.Size = new System.Drawing.Size(410, 560);
+        this.captionBar.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        this.captionBar.Controls.Add(this.btnWindowMinimize);
+        this.captionBar.Controls.Add(this.btnWindowClose);
+        this.captionBar.Dock = System.Windows.Forms.DockStyle.Top;
+        this.captionBar.Name = "captionBar";
+        this.captionBar.Size = new System.Drawing.Size(470, 34);
+        this.btnWindowMinimize.AllowFocus = false;
+        this.btnWindowMinimize.Dock = System.Windows.Forms.DockStyle.Right;
+        this.btnWindowMinimize.Name = "btnWindowMinimize";
+        this.btnWindowMinimize.PaintStyle = DevExpress.XtraEditors.Controls.PaintStyles.Light;
+        this.btnWindowMinimize.Size = new System.Drawing.Size(46, 34);
+        this.btnWindowMinimize.TabStop = false;
+        this.btnWindowMinimize.ToolTip = "Küçült";
+        this.btnWindowClose.AllowFocus = false;
+        this.btnWindowClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+        this.btnWindowClose.Dock = System.Windows.Forms.DockStyle.Right;
+        this.btnWindowClose.Name = "btnWindowClose";
+        this.btnWindowClose.PaintStyle = DevExpress.XtraEditors.Controls.PaintStyles.Light;
+        this.btnWindowClose.Size = new System.Drawing.Size(46, 34);
+        this.btnWindowClose.TabStop = false;
+        this.btnWindowClose.ToolTip = "Kapat";
         this.layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
         this.layoutControl.Name = "layoutControl";
         this.layoutControl.Root = this.rootGroup;
@@ -160,14 +186,17 @@ partial class LoginForm
         this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
         this.CancelButton = this.btnExit;
-        this.ClientSize = new System.Drawing.Size(880, 560);
+        this.ClientSize = new System.Drawing.Size(880, 580);
         this.Controls.Add(this.layoutControl);
+        this.Controls.Add(this.captionBar);
         this.Controls.Add(this.brandPanel);
-        this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+        this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
         this.MaximizeBox = false;
         this.Name = "LoginForm";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
         this.Text = "Clinora · Giriş";
+        ((System.ComponentModel.ISupportInitialize)(this.captionBar)).EndInit();
+        this.captionBar.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)(this.layoutControl)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.rootGroup)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.errorProvider)).EndInit();
@@ -187,6 +216,9 @@ partial class LoginForm
     }
 
     private Clinora.UI.Shell.BrandPanel brandPanel;
+    private DevExpress.XtraEditors.PanelControl captionBar;
+    private DevExpress.XtraEditors.SimpleButton btnWindowMinimize;
+    private DevExpress.XtraEditors.SimpleButton btnWindowClose;
     private DevExpress.XtraLayout.LayoutControl layoutControl;
     private DevExpress.XtraLayout.LayoutControlGroup rootGroup;
     private DevExpress.XtraEditors.DXErrorProvider.DXErrorProvider errorProvider;
