@@ -25,9 +25,17 @@ public partial class LockForm : BaseEditForm
             }
         };
         AcceptButton = btnSave;
+        _reveal = new PasswordReveal(txtPassword);
+        txtPassword.KeyUp += (_, _) => ShowCapsLock();
+        txtPassword.Enter += (_, _) => ShowCapsLock();
     }
 
-    protected override string HeaderHint => "Bir süre işlem yapılmadı. Devam etmek için parolanızı girin.";
+    private const string Hint = "Bir süre işlem yapılmadı. Devam etmek için parolanızı girin.";
+    private readonly PasswordReveal _reveal;
+
+    protected override string HeaderHint => Hint;
+
+    private void ShowCapsLock() => SetHint(IsKeyLocked(Keys.CapsLock) ? "Caps Lock açık: parolanız büyük harfle yazılır." : Hint);
 
     protected override string SavedText => "Oturum açıldı, kaldığınız yerden devam edebilirsiniz";
 
@@ -42,6 +50,7 @@ public partial class LockForm : BaseEditForm
     {
         var password = txtPassword.Text;
         txtPassword.Text = string.Empty;
+        _reveal.Show(false);
         Save(errorProvider, new Dictionary<string, Control>(),
             cancellationToken => _authentication.ConfirmPasswordAsync(password, cancellationToken));
         txtPassword.Select();

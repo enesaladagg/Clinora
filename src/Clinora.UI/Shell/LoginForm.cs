@@ -17,7 +17,7 @@ public partial class LoginForm : BaseEditForm
     private readonly ExceptionPresenter _presenter;
     private readonly IDatabaseStartup _startup;
     private readonly System.Windows.Forms.Timer _health = new() { Interval = 10_000 };
-    private readonly EditorButton _reveal;
+    private readonly PasswordReveal _reveal;
     private bool _errorShown;
 
     public LoginForm(IAuthenticationService authentication, IDatabaseStartup startup, ExceptionPresenter presenter)
@@ -58,18 +58,7 @@ public partial class LoginForm : BaseEditForm
         txtPassword.Properties.ContextImageOptions.SvgImageSize = new Size(18, 18);
 
         // Show or hide the typed password; it is hidden again after every attempt.
-        _reveal = new EditorButton(ButtonPredefines.Glyph) { ToolTip = "Parolayı göster" };
-        _reveal.ImageOptions.SvgImage = Icons.Get("eye", ClinoraTheme.Muted);
-        _reveal.ImageOptions.SvgImageSize = new Size(18, 18);
-        txtPassword.Properties.Buttons.Clear();
-        txtPassword.Properties.Buttons.Add(_reveal);
-        txtPassword.ButtonClick += (_, e) =>
-        {
-            if (e.Button == _reveal)
-            {
-                SetPasswordVisible(txtPassword.Properties.UseSystemPasswordChar);
-            }
-        };
+        _reveal = new PasswordReveal(txtPassword);
 
         // A user who types a wrong password with Caps Lock on is told why before trying again.
         txtPassword.KeyUp += (_, _) => ShowCapsLockHint();
@@ -168,7 +157,7 @@ public partial class LoginForm : BaseEditForm
             SetBusy(false);
             // Clearing the password raises a change event, so the message is shown after it.
             txtPassword.Text = string.Empty;
-            SetPasswordVisible(false);
+            _reveal.Show(false);
             ShowError(exception.Message);
             txtPassword.Select();
         }
@@ -189,13 +178,6 @@ public partial class LoginForm : BaseEditForm
         txtPassword.Enabled = !busy;
         btnSignIn.Text = busy ? "Giriş yapılıyor..." : "Giriş Yap";
         UseWaitCursor = busy;
-    }
-
-    private void SetPasswordVisible(bool visible)
-    {
-        txtPassword.Properties.UseSystemPasswordChar = !visible;
-        _reveal.ImageOptions.SvgImage = Icons.Get(visible ? "eye-off" : "eye", ClinoraTheme.Muted);
-        _reveal.ToolTip = visible ? "Parolayı gizle" : "Parolayı göster";
     }
 
     private void ShowError(string message)

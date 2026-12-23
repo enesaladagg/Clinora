@@ -293,6 +293,23 @@ public partial class MainForm : RibbonForm
             : $"{DateTime.Today.ToString("d MMMM dddd", TurkishText.Culture)}  ·  {module.Subtitle}";
     }
 
+    /// <summary>F5 refreshes the open screen, Ctrl+N opens its new-record dialog.</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        var active = tabbedView.ActiveDocument?.Control;
+        switch (keyData)
+        {
+            case Keys.F5 when active is BaseModuleControl { IsBusy: false } module:
+                module.RefreshNow();
+                return true;
+            case Keys.Control | Keys.N when active is ICreatesRecords creator:
+                creator.CreateNew();
+                return true;
+            default:
+                return base.ProcessCmdKey(ref msg, keyData);
+        }
+    }
+
     /// <summary>Opens the module and then its new-record dialog, once the tab has been drawn.</summary>
     private void CreateIn(string key)
     {

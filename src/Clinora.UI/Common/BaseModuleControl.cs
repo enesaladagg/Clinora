@@ -59,6 +59,9 @@ public class BaseModuleControl : XtraUserControl
         });
     }
 
+    /// <summary>The F5 key.</summary>
+    internal void RefreshNow() => Reload();
+
     /// <summary>A screen that keeps its own state, such as expanded rows, can refuse to be reloaded on return.</summary>
     protected virtual bool RefreshOnActivate => true;
 

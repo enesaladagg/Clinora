@@ -21,7 +21,7 @@ partial class LockForm
         this.layoutMainRoot = new DevExpress.XtraLayout.LayoutControlGroup();
         this.txtUser = new DevExpress.XtraEditors.TextEdit();
         this.itemTxtUser = new DevExpress.XtraLayout.LayoutControlItem();
-        this.txtPassword = new DevExpress.XtraEditors.TextEdit();
+        this.txtPassword = new DevExpress.XtraEditors.ButtonEdit();
         this.itemTxtPassword = new DevExpress.XtraLayout.LayoutControlItem();
         this.btnSave = new DevExpress.XtraEditors.SimpleButton();
         this.itemBtnSave = new DevExpress.XtraLayout.LayoutControlItem();
@@ -121,7 +121,7 @@ partial class LockForm
     private DevExpress.XtraLayout.LayoutControlGroup layoutMainRoot;
     private DevExpress.XtraEditors.TextEdit txtUser;
     private DevExpress.XtraLayout.LayoutControlItem itemTxtUser;
-    private DevExpress.XtraEditors.TextEdit txtPassword;
+    private DevExpress.XtraEditors.ButtonEdit txtPassword;
     private DevExpress.XtraLayout.LayoutControlItem itemTxtPassword;
     private DevExpress.XtraEditors.SimpleButton btnSave;
     private DevExpress.XtraLayout.LayoutControlItem itemBtnSave;
