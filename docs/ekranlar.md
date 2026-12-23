@@ -151,3 +151,7 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 ### Epikriz PDF çıktısı
 
 ![Epikriz PDF çıktısı](screenshots/41-pdf-epikriz.png)
+
+### Tetkik sonucu PDF çıktısı
+
+![Tetkik sonucu PDF çıktısı](screenshots/42-pdf-tetkik.png)

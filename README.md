@@ -10,7 +10,7 @@
 ![DevExpress WinForms 26.1](https://img.shields.io/badge/DevExpress_WinForms-26.1-FF7200)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![EF Core 10](https://img.shields.io/badge/EF_Core-10-6DB33F)
-![Testler: 189](https://img.shields.io/badge/testler-189_ge%C3%A7ti-0F766E)
+![Testler: 191](https://img.shields.io/badge/testler-191_ge%C3%A7ti-0F766E)
 
 [Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Diyagramlar](#diyagramlar) · [Belgeler](#belgeler)
 
@@ -31,7 +31,7 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
 - **Tetkik sonucu tek başına kalmaz.** Sınır dışı değer kırmızıdır; aynı tetkikin önceki sonuçları grafikte yan yana durur. Bekleyen sonuçlar menüdeki Tetkikler ekranında listelenir.
 - **Çakışan randevu iki kez engellenir.** Uygulama boş saatleri gösterir, PostgreSQL kısıtı aynı anda gelen iki kaydı da reddeder.
 - **Kim ne yaptı, bellidir.** Girişler, kayıt görüntüleme ve değişiklikler işlem geçmişinde; tıbbi değerin kendisi yazılmaz.
-- **PDF çıktıları.** Reçete, epikriz ve listeler.
+- **PDF çıktıları.** Reçete, epikriz, tetkik sonucu ve listeler.
 
 ## Ekranlar
 

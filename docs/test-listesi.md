@@ -26,7 +26,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 | Alan kuralları | `DomainRulesTests`, `TreatmentLifecycleTests`, `RulesTests` | Durum geçişleri, risk kuralları, T.C. no |
 | Özet paneli | `DashboardTests` | Oranlar, hekime göre daralma |
 | Veritabanı | `PersistenceTests`, `SeedCalendarTests` | Kısıtlar, silme, sürüm denetimi; örnek verinin farklı tarihlerde kurulması ve ikinci açılışta değişmemesi |
-| PDF | `DocumentTests` | Reçete ve epikrizin gerçek PDF olması, içeriği, uzun reçetenin sayfalara bölünmesi |
+| PDF | `DocumentTests` | Reçete, epikriz ve tetkik sonucunun gerçek PDF olması, içeriği, eksik sonucun belirtilmesi, uzun reçetenin sayfalara bölünmesi |
 | Pencere katmanı | `ShellTests` | Boşta süre, hata metni, günlük temizliği, tercihler, Türkçe karşılıklar |
 | Ekran görüntüsü modu | `ScreenshotTests` | Normal açılışta devreye girmemesi; yalnızca örnek veritabanını kabul etmesi |
 
@@ -67,6 +67,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] Tamamlanmış muayenede yeni tetkik istenemez, bekleyen sonuç girilebilir.
 - [ ] Menüdeki **Tetkikler** ekranı bütün hastaların sonuçlarını listeler; **Yalnızca sonuç bekleyenler** gelmeyenleri bırakır.
 - [ ] Reçete ve epikriz PDF'i açılır; Türkçe harfler ve tablo doğrudur.
+- [ ] Tetkikler ekranında **PDF Kaydet** seçili istemin bütün sonuçlarını yazar; bekleyen sonuç varsa başlık "Tetkik Ön Raporu" olur, hiç sonuç yoksa düğme kapalıdır.
 - [ ] Tamamlanmamış kaydın epikriz PDF'i "Epikriz Taslağı" başlığı ve TASLAK damgası taşır.
 - [ ] Tedavi planında **Seanslar** sekmesi sıradaki seans seçili açılır.
 - [ ] Tamamlanan kayıt değiştirilemez.
