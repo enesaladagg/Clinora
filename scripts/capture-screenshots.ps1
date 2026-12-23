@@ -11,7 +11,9 @@ $container = 'clinora-postgres'
 $line = Get-Content -LiteralPath (Join-Path $root '.env') -Encoding UTF8 | Where-Object { $_ -like 'POSTGRES_PASSWORD=*' } | Select-Object -First 1
 if (-not $line) { throw '.env içinde POSTGRES_PASSWORD yok. Önce Clinora-Baslat.cmd çalıştırın.' }
 
-dotnet build (Join-Path $root 'src\Clinora.UI\Clinora.UI.csproj') -v q -nologo -clp:ErrorsOnly
+# Kendi klasörüne derlenir; açık duran Clinora penceresi çekimi engellemez.
+$output = Join-Path $root 'src\Clinora.UI\bin\Ekran'
+dotnet build (Join-Path $root 'src\Clinora.UI\Clinora.UI.csproj') -o $output -v q -nologo -clp:ErrorsOnly
 if ($LASTEXITCODE -ne 0) { throw 'Derleme başarısız.' }
 
 function Invoke-Sql([string]$Sql) {
@@ -38,7 +40,7 @@ try {
         Get-ChildItem -LiteralPath $Folder -File | Where-Object { $_.Name -match "^\d\d-.+\.png$" } | Remove-Item
     }
 
-    $app = Join-Path $root 'src\Clinora.UI\bin\Debug\net10.0-windows\Clinora.UI.exe'
+    $app = Join-Path $output 'Clinora.UI.exe'
     $errors = [System.IO.Path]::GetTempFileName()
     $process = Start-Process -FilePath $app -ArgumentList "--capture-screenshots=`"$Folder`"" -PassThru -RedirectStandardError $errors
     $null = $process.Handle
