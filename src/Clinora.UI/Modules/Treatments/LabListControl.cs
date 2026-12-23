@@ -11,6 +11,7 @@ public partial class LabListControl : BaseModuleControl
     private readonly ILabService _laboratory;
     private readonly IUserSessionContext _session;
     private readonly IDialogFactory _dialogs;
+    private List<LabListRow> _rows = [];
 
     public LabListControl(
         ILabService laboratory,
@@ -33,6 +34,7 @@ public partial class LabListControl : BaseModuleControl
 
         btnOpen.Click += (_, _) => OpenRecord();
         btnLabResult.Click += (_, _) => EnterResults();
+        btnLabPdf.Click += (_, _) => SavePdf();
         btnRefresh.Click += (_, _) => Reload();
         checkMine.CheckedChanged += (_, _) => Reload();
         checkWaiting.CheckedChanged += (_, _) => Reload();
@@ -48,8 +50,8 @@ public partial class LabListControl : BaseModuleControl
         viewControl.Tag = checkWaiting.Checked
             ? "Sonuç bekleyen tetkik yok."
             : "Henüz tetkik yok. Bir muayeneyi açıp Tetkikler sekmesinden isteyebilirsiniz.";
-        var rows = (await _laboratory.ListAsync(doctorId, cancellationToken)).Select(i => new LabListRow(i));
-        gridControl.DataSource = rows.Where(r => !checkWaiting.Checked || r.IsWaiting).ToList();
+        _rows = (await _laboratory.ListAsync(doctorId, cancellationToken)).Select(i => new LabListRow(i)).ToList();
+        gridControl.DataSource = _rows.Where(r => !checkWaiting.Checked || r.IsWaiting).ToList();
         UpdateButtons();
     }
 
@@ -58,6 +60,7 @@ public partial class LabListControl : BaseModuleControl
         var row = viewControl.Focused<LabListRow>();
         btnOpen.Enabled = row is not null;
         btnLabResult.Enabled = row is { CanEnter: true };
+        btnLabPdf.Enabled = row is not null && _rows.Any(r => r.OrderId == row.OrderId && r.Value is not null);
     }
 
     private void OpenRecord()
@@ -68,6 +71,20 @@ public partial class LabListControl : BaseModuleControl
             form.ShowDialog(FindForm());
             Reload();
         }
+    }
+
+    /// <summary>One report per order: every test asked for together with the chosen one.</summary>
+    private void SavePdf()
+    {
+        if (viewControl.Focused<LabListRow>() is not { } row
+            || ClinicalDocuments.AskPath(this, ClinicalDocuments.LaboratoryName(row.ProtocolNumber, row.OrderedAt)) is not { } path)
+        {
+            return;
+        }
+
+        Execute(token => ClinicalDocuments.SaveAsync(
+            this, path,
+            async file => await ClinicalDocuments.WriteLaboratoryAsync(await _laboratory.GetReportAsync(row.OrderId, token), file)));
     }
 
     private void EnterResults()

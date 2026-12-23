@@ -21,6 +21,7 @@ public partial class TreatmentForm
         btnLabOrder.Click += (_, _) => OpenChild(() => _dialogs.Create<LabOrderForm>(new TreatmentTarget(_treatmentId)));
         btnLabResult.Click += (_, _) => EnterLabResults();
         btnLabCancel.Click += (_, _) => CancelLabOrder();
+        btnLabPdf.Click += (_, _) => SaveLabPdf();
         viewLaboratory.DoubleClick += (_, _) =>
         {
             if (btnLabResult.Enabled)
@@ -48,6 +49,7 @@ public partial class TreatmentForm
         btnLabOrder.Enabled = _canOrderTests;
         btnLabResult.Enabled = chosen is { CanEnter: true };
         btnLabCancel.Enabled = chosen is { CanCancel: true };
+        btnLabPdf.Enabled = chosen is not null && _labRows.Any(r => r.OrderId == chosen.OrderId && r.Value is not null);
         ShowTrend(chosen);
     }
 
@@ -57,6 +59,19 @@ public partial class TreatmentForm
         {
             OpenChild(() => _dialogs.Create<LabResultForm>(new LabOrderTarget(row.OrderId)));
         }
+    }
+
+    /// <summary>One report per order: every test asked for together with the chosen one.</summary>
+    private void SaveLabPdf()
+    {
+        if (_detail is null || viewLaboratory.Focused<LabRow>() is not { } row)
+        {
+            return;
+        }
+
+        SaveDocument(
+            ClinicalDocuments.LaboratoryName(_detail.Document.ProtocolNumber, row.OrderedAt),
+            async path => await ClinicalDocuments.WriteLaboratoryAsync(await _laboratory.GetReportAsync(row.OrderId), path));
     }
 
     private void CancelLabOrder()

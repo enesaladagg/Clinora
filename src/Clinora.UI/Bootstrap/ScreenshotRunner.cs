@@ -367,6 +367,14 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
             results.SetRowCellValue(2, "Value", 3.1m);
             return Task.CompletedTask;
         });
+        var laboratory = services.GetRequiredService<ILabService>();
+        await laboratory.EnterResultsAsync(new LabResultsModel
+        {
+            OrderId = order, Version = (await laboratory.GetOrderAsync(order)).Version,
+            Values = new() { ["HGB"] = 14.6m, ["WBC"] = 11.8m, ["CRP"] = 3.1m, ["DVIT"] = 18.4m },
+        });
+        using var report = new LabReport(await laboratory.GetReportAsync(order));
+        SavePage(report, "42-pdf-tetkik");
     }
 
     private async Task CaptureOrganizationAsync()

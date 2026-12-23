@@ -579,11 +579,14 @@ internal sealed class TreatmentService : ITreatmentService
             new RecordAbilities(
                 record.IsClosed, record.State.AllowsClinicalWork, record.State.AllowsScheduling,
                 Enum.GetValues<TreatmentAction>().Where(record.CanPerform).ToHashSet()),
-            new DocumentFacts(
-                record.Patient.FullName, record.Patient.ProtocolNumber, record.Patient.NationalId, record.Patient.BirthDate,
-                record.Patient.Gender, record.Doctor.DisplayName, record.Doctor.DiplomaNumber,
-                record.Department?.Name ?? string.Empty, record.StartedAt, record.CompletedAt));
+            FactsOf(record));
     }
+
+    /// <summary>Needs the patient, the doctor and the department to be loaded.</summary>
+    internal static DocumentFacts FactsOf(ClinicalRecord record) => new(
+        record.Patient!.FullName, record.Patient.ProtocolNumber, record.Patient.NationalId, record.Patient.BirthDate,
+        record.Patient.Gender, record.Doctor!.DisplayName, record.Doctor.DiplomaNumber,
+        record.Department?.Name ?? string.Empty, record.StartedAt, record.CompletedAt);
 
     private static ExaminationSpecialty SpecialtyOf(string? departmentCode) => departmentCode switch
     {

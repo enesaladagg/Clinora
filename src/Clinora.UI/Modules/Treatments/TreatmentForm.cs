@@ -695,19 +695,7 @@ public partial class TreatmentForm : BaseEditForm
             return;
         }
 
-        Execute(async _ =>
-        {
-            try
-            {
-                await write(path);
-                GridExport.Announce(this, path);
-            }
-            catch (Exception exception) when (exception is System.IO.IOException or UnauthorizedAccessException)
-            {
-                // Typically the file is still open in a PDF reader.
-                Toast.Warn(this, "PDF kaydedilemedi", "Dosya açıksa kapatıp yeniden deneyin.");
-            }
-        });
+        Execute(_ => ClinicalDocuments.SaveAsync(this, path, write));
     }
 
     private sealed record PrescriptionLine(string PrescriptionNumber, DateTime IssuedAt, string Medications, string? RiskReason);

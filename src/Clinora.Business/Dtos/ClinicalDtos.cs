@@ -187,6 +187,9 @@ public sealed record LabListItem(Guid TreatmentId, string PatientName, string Pr
 public sealed record LabOrderDto(
     Guid Id, Guid TreatmentId, DateTime OrderedAt, string? Notes, IReadOnlyList<LabResultDto> Results, uint Version);
 
+/// <summary>What the printed report of one laboratory order says.</summary>
+public sealed record LabReportDto(DocumentFacts Document, LabOrderDto Order, DateTime ResultedAt, bool IsComplete);
+
 public sealed class LabOrderRequest
 {
     public Guid TreatmentId { get; set; }

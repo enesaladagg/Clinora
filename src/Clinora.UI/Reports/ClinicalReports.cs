@@ -117,9 +117,10 @@ internal sealed class EpicrisisReport : ClinicReport
 
 internal static class Facts
 {
-    public static (string Name, string? Value)[] Of(TreatmentDetail detail)
+    public static (string Name, string? Value)[] Of(TreatmentDetail detail) => Of(detail.Document);
+
+    public static (string Name, string? Value)[] Of(DocumentFacts facts)
     {
-        var facts = detail.Document;
         var id = facts.NationalId;
         return
         [

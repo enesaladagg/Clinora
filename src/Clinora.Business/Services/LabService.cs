@@ -23,6 +23,9 @@ public interface ILabService
 
     Task<LabOrderDto> GetOrderAsync(Guid orderId, CancellationToken cancellationToken = default);
 
+    /// <summary>The report of one order for printing; refused while it has no value at all.</summary>
+    Task<LabReportDto> GetReportAsync(Guid orderId, CancellationToken cancellationToken = default);
+
     Task<Guid> OrderAsync(LabOrderRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Enters or corrects values. Allowed after the visit is completed: reports arrive late.</summary>
@@ -86,8 +89,24 @@ internal sealed class LabService : ILabService
         _session.Demand(Permission.ViewClinical);
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var order = await FindAsync(work, orderId, cancellationToken);
-        return new LabOrderDto(
-            order.Id, order.TreatmentId, order.OrderedAt, order.Notes, Lines(order).ToList(), order.Version);
+        return Describe(order);
+    }
+
+    public async Task<LabReportDto> GetReportAsync(Guid orderId, CancellationToken cancellationToken = default)
+    {
+        _session.Demand(Permission.ViewClinical);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var order = await work.Repository<LabOrder>().FindWithAsync(
+            o => o.Id == orderId, cancellationToken,
+            o => o.Results, o => o.Treatment!.Doctor, o => o.Treatment!.Patient, o => o.Treatment!.Department)
+            ?? throw new EntityNotFoundException();
+        if (order.ResultedAt is not { } resultedAt || order.Results.All(r => r.Value is null))
+        {
+            throw new DomainException("Sonucu girilmemiş tetkik için rapor oluşturulamaz.");
+        }
+
+        return new LabReportDto(
+            TreatmentService.FactsOf(order.Treatment!), Describe(order), resultedAt, order.Results.All(r => r.Value is not null));
     }
 
     public async Task<Guid> OrderAsync(LabOrderRequest request, CancellationToken cancellationToken = default)
@@ -141,6 +160,9 @@ internal sealed class LabService : ILabService
         => await work.Repository<LabOrder>().FindWithAsync(
             o => o.Id == orderId, cancellationToken, o => o.Results, o => o.Treatment!.Doctor)
             ?? throw new EntityNotFoundException();
+
+    private LabOrderDto Describe(LabOrder order) => new(
+        order.Id, order.TreatmentId, order.OrderedAt, order.Notes, Lines(order).ToList(), order.Version);
 
     /// <summary>The lines of an order in the fixed order of the catalogue.</summary>
     private IEnumerable<LabResultDto> Lines(LabOrder order)

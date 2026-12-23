@@ -115,6 +115,7 @@ internal static class Icons
         ["btnAiCare"] = ("clipboard", Accent),
         ["btnDraft"] = ("document", Neutral),
         ["btnPrescriptionPdf"] = ("pdf", Neutral),
+        ["btnLabPdf"] = ("pdf", Neutral),
         ["btnEpicrisisPdf"] = ("pdf", Neutral),
     };
 

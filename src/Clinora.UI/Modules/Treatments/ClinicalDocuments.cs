@@ -1,6 +1,7 @@
 using System.IO;
 using Clinora.Business.Dtos;
 using Clinora.Entities.Common;
+using Clinora.UI.Common;
 using Clinora.UI.Reports;
 using DevExpress.XtraEditors;
 using DevExpress.XtraReports.UI;
@@ -27,6 +28,28 @@ internal static class ClinicalDocuments
 
     public static Task WriteEpicrisisAsync(TreatmentDetail detail, string text, string path)
         => WriteAsync(() => new EpicrisisReport(detail, text, ClinicTime.ToLocal(DateTime.UtcNow)), path);
+
+    public static Task WriteLaboratoryAsync(LabReportDto report, string path)
+        => WriteAsync(() => new LabReport(report), path);
+
+    /// <summary>The protocol number instead of the name: a file name is seen by more people than the file.</summary>
+    public static string LaboratoryName(string protocolNumber, DateTime orderedAt)
+        => $"Tetkik-{protocolNumber}-{ClinicTime.ToLocal(orderedAt):yyyy-MM-dd}";
+
+    /// <summary>Writes the file and tells the user how it went.</summary>
+    public static async Task SaveAsync(Control owner, string path, Func<string, Task> write)
+    {
+        try
+        {
+            await write(path);
+            GridExport.Announce(owner, path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Typically the file is still open in a PDF reader.
+            Toast.Warn(owner, "PDF kaydedilemedi", "Dosya açıksa kapatıp yeniden deneyin.");
+        }
+    }
 
     // The report is built and written on one background thread, so the window stays responsive.
     private static Task WriteAsync(Func<XtraReport> create, string path) => Task.Run(() =>

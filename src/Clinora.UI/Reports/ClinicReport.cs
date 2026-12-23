@@ -114,8 +114,9 @@ internal abstract class ClinicReport : XtraReport
         Place(label, 10);
     }
 
-    /// <summary>A table with a tinted header; long cells wrap.</summary>
-    protected void AddTable((string Title, float Width)[] columns, IEnumerable<string[]> rows)
+    /// <summary>A table with a tinted header; long cells wrap. Lines that need attention stand out in their bold column.</summary>
+    protected void AddTable(
+        (string Title, float Width)[] columns, IEnumerable<string[]> rows, IReadOnlySet<int>? emphasized = null)
     {
         var lines = rows.ToList();
         var table = Table(0, (lines.Count + 1) * 26);
@@ -127,13 +128,15 @@ internal abstract class ClinicReport : XtraReport
         }
 
         table.Rows.Add(head);
-        foreach (var line in lines)
+        for (var index = 0; index < lines.Count; index++)
         {
+            var line = lines[index];
+            var strong = emphasized?.Contains(index) == true ? Tone.Danger.Fore : ClinoraTheme.Text;
             var row = new XRTableRow { Borders = BorderSide.Bottom, BorderColor = ClinoraTheme.Border, BorderWidth = 1 };
             for (var i = 0; i < columns.Length; i++)
             {
                 row.Cells.Add(Cell(
-                    line[i], columns[i].Width, new DXFont(i == 1 ? "Segoe UI Semibold" : "Segoe UI", 9.5F), ClinoraTheme.Text));
+                    line[i], columns[i].Width, new DXFont(i == 1 ? "Segoe UI Semibold" : "Segoe UI", 9.5F), i == 1 ? strong : ClinoraTheme.Text));
             }
 
             table.Rows.Add(row);

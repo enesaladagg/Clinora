@@ -7,7 +7,7 @@ using DevExpress.XtraReports.UI;
 
 namespace Clinora.UI.Tests;
 
-/// <summary>The printed prescription and epicrisis: a real PDF file with the right content.</summary>
+/// <summary>The printed prescription, epicrisis and laboratory report: a real PDF file with the right content.</summary>
 public sealed class DocumentTests
 {
     private static readonly DateTime Moment = new(2026, 12, 14, 9, 30, 0, DateTimeKind.Utc);
@@ -37,8 +37,18 @@ public sealed class DocumentTests
         }
     }
 
+    private static LabReportDto Laboratory(decimal? crp) => new(
+        Detail(Prescription()).Document,
+        new LabOrderDto(
+            Guid.NewGuid(), Guid.NewGuid(), Moment, "Aç karnına alındı.",
+            [Line("HGB", "Hemoglobin", 10.2m, 13.5m, 17.5m, LabFlag.Low), Line("CRP", "CRP", crp, null, 5, crp is null ? null : LabFlag.Normal)], 1),
+        Moment.AddHours(2), crp is not null);
+
+    private static LabResultDto Line(string code, string name, decimal? value, decimal? low, decimal? high, LabFlag? flag) => new(
+        Guid.NewGuid(), Guid.NewGuid(), Moment, LabOrderStatus.Requested, code, name, "g/dL", value, low, high, flag, "", false, false);
+
     [Fact]
-    public async Task Both_documents_are_written_as_pdf_files()
+    public async Task The_documents_are_written_as_pdf_files()
     {
         var folder = Directory.CreateTempSubdirectory("clinora-pdf-").FullName;
         try
@@ -47,9 +57,11 @@ public sealed class DocumentTests
             var detail = Detail(prescription);
             var first = Path.Combine(folder, "recete.pdf");
             var second = Path.Combine(folder, "epikriz.pdf");
+            var third = Path.Combine(folder, "tetkik.pdf");
             await ClinicalDocuments.WritePrescriptionAsync(detail, prescription, first);
             await ClinicalDocuments.WriteEpicrisisAsync(detail, "Hasta şifa ile taburcu edildi.", second);
-            foreach (var file in new[] { first, second })
+            await ClinicalDocuments.WriteLaboratoryAsync(Laboratory(3), third);
+            foreach (var file in new[] { first, second, third })
             {
                 var bytes = await File.ReadAllBytesAsync(file, TestContext.Current.CancellationToken);
                 Assert.True(bytes.Length > 2_000);
@@ -91,6 +103,32 @@ public sealed class DocumentTests
         var text = TextOf(new EpicrisisReport(Detail(Prescription()), "Hasta şifa ile taburcu edildi.", Moment));
         Assert.Contains("Hasta şifa ile taburcu edildi.", text, StringComparison.Ordinal);
         Assert.Contains("Penisilin", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_laboratory_report_shows_values_limits_and_what_they_mean()
+    {
+        var text = TextOf(new LabReport(Laboratory(3)));
+        foreach (var expected in new[]
+                 {
+                     "Tetkik Sonucu", "Şükrü Çığ", "Hemogram", "İltihap Göstergeleri", "10,2", "13,5 – 17,5", "Düşük", "en çok 5",
+                     "Normal", "Aç karnına alındı.", "DPL-1",
+                 })
+        {
+            Assert.Contains(expected, text, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("10000000146", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("eksiktir", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_laboratory_report_with_missing_values_says_so()
+    {
+        var text = TextOf(new LabReport(Laboratory(null)));
+        Assert.Contains("Tetkik Ön Raporu", text, StringComparison.Ordinal);
+        Assert.Contains("Bekleniyor", text, StringComparison.Ordinal);
+        Assert.Contains("eksiktir", text, StringComparison.Ordinal);
     }
 
     [Fact]

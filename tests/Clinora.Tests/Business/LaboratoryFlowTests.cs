@@ -49,7 +49,9 @@ public sealed class LaboratoryFlowTests : IClassFixture<BusinessFixture>
         await SignInAsync(SeedCredentials.InternalMedicineUsername);
         var visit = await VisitAsync("Ayşe Yılmaz");
         var first = await OrderAsync(visit, LabTestCatalog.Hemoglobin, LabTestCatalog.Ferritin);
+        await Assert.ThrowsAsync<DomainException>(() => Laboratory.GetReportAsync(first, Ct));
         await EnterAsync(first, LabTestCatalog.Hemoglobin, 9.8m);
+        Assert.False((await Laboratory.GetReportAsync(first, Ct)).IsComplete);
 
         var treatments = _app.Get<ITreatmentService>();
         var detail = await treatments.GetAsync(visit, Ct);
@@ -63,6 +65,11 @@ public sealed class LaboratoryFlowTests : IClassFixture<BusinessFixture>
         await treatments.CompleteAsync(visit, Ct);
 
         await EnterAsync(first, LabTestCatalog.Ferritin, 8);
+        var report = await Laboratory.GetReportAsync(first, Ct);
+        Assert.True(report.IsComplete);
+        Assert.Equal("Ayşe Yılmaz", report.Document.PatientName);
+        Assert.NotEmpty(report.Document.DepartmentName);
+        Assert.NotEmpty(report.Document.DiplomaNumber);
         await Assert.ThrowsAsync<InvalidStateTransitionException>(() => OrderAsync(visit, LabTestCatalog.Crp));
 
         // The next visit shows the old values as well.
@@ -102,6 +109,7 @@ public sealed class LaboratoryFlowTests : IClassFixture<BusinessFixture>
             await SignInAsync(username);
             await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.ListForPatientOfAsync(visit, Ct));
             await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.GetOrderAsync(order, Ct));
+            await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.GetReportAsync(order, Ct));
             await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.ListAsync(cancellationToken: Ct));
         }
     }
