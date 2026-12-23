@@ -12,7 +12,7 @@
 ![EF Core 10](https://img.shields.io/badge/EF_Core-10-6DB33F)
 ![Testler: 171](https://img.shields.io/badge/testler-171_ge%C3%A7ti-0F766E)
 
-[Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Belgeler](#belgeler)
+[Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Diyagramlar](#diyagramlar) · [Belgeler](#belgeler)
 
 </div>
 
@@ -40,7 +40,7 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
 | ![Reçete uyarısı](docs/screenshots/25-recete-uyarisi.png)<br>**Reçete:** alerji uyarısı ilaç seçilir seçilmez | ![Yapay zekâ paneli](docs/screenshots/24-ai-copilot.png)<br>**Yapay zekâ paneli:** yanıtı hangi motorun verdiği yazar |
 | ![Tedavi planı](docs/screenshots/28-tedavi-plani.png)<br>**Seanslı tedavi:** seanslar ve ağrı düzeyi | ![İşlem geçmişi](docs/screenshots/13-islem-gecmisi.png)<br>**İşlem geçmişi:** yalnızca yöneticiye açık |
 
-Bütün pencereler ve açıklamaları [rapor taslağında](docs/RAPOR_TASLAGI.md#31-modüllerin-ve-tüm-formların-tasarımı).
+Bütün pencereler: [ekranlar](docs/ekranlar.md).
 
 ## Roller
 
@@ -66,7 +66,7 @@ Clinora
 │   ├── Clinora.DataAccess   EF Core, migration, örnek veri
 │   └── Clinora.Entities     Alan nesneleri ve durum kuralları
 ├── tests                    İş kuralları (gerçek PostgreSQL) ve PDF / pencere testleri
-├── docs                     Rapor, diyagramlar, ekran görüntüleri, rehberler
+├── docs                     Diyagramlar, ekran görüntüleri, rehberler
 ├── installer                Kurulum paketi tanımı
 └── scripts                  Kurulum, diyagram ve ekran görüntüsü betikleri
 ```
@@ -74,15 +74,23 @@ Clinora
 Arayüz veritabanına doğrudan erişemez; bunu derleyici engeller. Tedavi durumları **State**, yapay zekâ motorları
 **Strategy** deseniyle, veri erişimi **Repository** ve **Unit of Work** ile kuruldu.
 
+## Diyagramlar
+
+| Sınıf diyagramı | Veritabanı (ER) diyagramı |
+|:---:|:---:|
+| <a href="docs/diagrams/img/03-class-diagram.png"><img src="docs/diagrams/img/03-class-diagram.png" alt="Sınıf diyagramı" width="420"></a> | <a href="docs/diagrams/img/07-er-diagram.png"><img src="docs/diagrams/img/07-er-diagram.png" alt="ER diyagramı" width="420"></a> |
+
+Gantt, use-case, aktivite, sıralama ve etkileşim diyagramları: [bütün diyagramlar](docs/diagrams/README.md).
+
 ## Belgeler
 
 | Belge | İçerik |
 |---|---|
-| [Rapor taslağı](docs/RAPOR_TASLAGI.md) | Ders şablonuna göre proje raporu |
-| [Diyagramlar](docs/diagrams/img) | Gantt, UML ve ER |
-| [Kurulum rehberi](docs/KURULUM_REHBERI.md) | Setup ile resimli kurulum, sorun giderme |
-| [QA kontrol listesi](docs/QA_TEST_CHECKLIST.md) | Otomatik testlerin kapsamı ve elle denetim |
-| [Denetim](docs/Final-Denetim.md) | Doğrulananlar ve bilinen sınırlar |
+| [Diyagramlar](docs/diagrams/README.md) | Gantt, UML ve ER; açıklamalarıyla |
+| [Ekranlar](docs/ekranlar.md) | Bütün pencerelerin görüntüsü |
+| [Kurulum](docs/kurulum.md) | Setup ile resimli kurulum, sorun giderme |
+| [Geliştirme](docs/gelistirme.md) | Adım adım derleme, yerel ayarlar, migration |
+| [Test listesi](docs/test-listesi.md) | Otomatik testler, elle denetim, bilinen sınırlar |
 
 ## Gereksinimler
 
@@ -104,77 +112,11 @@ git clone https://github.com/enesaladagg/Clinora.git
 uygulamayı sırayla başlatır. İlk çalıştırmada sizden demo hesapları için bir parola ister.
 Docker Desktop kapalıysa açılmasını bekler.
 
+Komut satırından derleme, testler ve yerel ayarlar: [Geliştirme](docs/gelistirme.md). Setup dosyasıyla kurulum:
+[Kurulum](docs/kurulum.md).
+
 5432 portunu başka bir PostgreSQL kullanıyorsa kurulum boş bir port (5433, 5434 ...) seçer ve hem
 `.env` hem bağlantı dizesi ona göre yazılır.
-
-## Parolalar ve yerel ayarlar
-
-Depoda parola, bağlantı dizesi veya API anahtarı bulunmaz. `Kurulum.ps1` iki yerel dosya oluşturur ve
-ikisi de Git'e eklenmez:
-
-- `.env`: veritabanı için rastgele üretilen parola (docker compose okur).
-- `src/Clinora.UI/appsettings.Local.json`: bağlantı dizesi ve demo hesaplarının parolası.
-
-Elle kurmak isterseniz `src/Clinora.UI/appsettings.example.json` dosyasını `appsettings.Local.json` adıyla
-kopyalayıp doldurun. Her ayar environment variable ile de verilebilir (`ConnectionStrings__ClinicDb` gibi).
-Beklenmeyen hataların ayrıntısı `%LOCALAPPDATA%\Clinora\logs` klasörüne yazılır ve 30 gün tutulur.
-
-## Veritabanı ve kayıtlar
-
-Uygulama, Docker içindeki PostgreSQL'e bağlanır (`127.0.0.1:5432`, veritabanı `clinora`). Veriler
-`clinora_clinora-pgdata` adlı volume'de kalıcıdır; uygulamayı veya container'ı kapatmak silmez.
-Bağlantı ayarı `src/Clinora.UI/appsettings.Local.json` dosyasındadır.
-
-Yeni hekim veya personelin sisteme girebilmesi için yönetici, ilgili listede kaydı seçip
-**Giriş Hesabı** düğmesiyle kullanıcı adı ve parola tanımlar. Herkes kendi telefon, e-posta ve
-parolasını başlık çubuğunda adına tıklayınca açılan menüdeki **Hesap Ayarları**'ndan (ya da soldaki
-Hesap menüsünden) değiştirebilir. Oturumu kapatma da aynı menüdedir.
-
-### Adım adım
-
-Yerel ayarları bir kez oluşturun (betik imzasız olduğu için yürütme ilkesi yalnızca bu komut için
-açılır; zip olarak indirdiyseniz de çalışır):
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Kurulum.ps1
-```
-
-PostgreSQL'i başlatın:
-
-```powershell
-docker compose up -d --wait postgres
-```
-
-Derleyin:
-
-```powershell
-dotnet build Clinora.slnx
-```
-
-Uygulamayı açın (veritabanı ilk açılışta hazırlanır):
-
-```powershell
-dotnet run --project src/Clinora.UI
-```
-
-Visual Studio'da `Clinora.slnx` açıp `Clinora.UI` projesini başlangıç projesi yaparak da çalıştırabilirsiniz.
-
-Testleri çalıştırın (geçici veritabanı oluşturup sonunda siler):
-
-```powershell
-dotnet test Clinora.slnx
-```
-
-İsteğe bağlı pgAdmin (<http://localhost:5050>):
-
-```powershell
-docker compose --profile tools up -d
-```
-
-Portu veya parolayı sonradan değiştirirseniz `.env` ile `src/Clinora.UI/appsettings.Local.json`
-içindeki bağlantı dizesini birlikte güncelleyin; ikisi kendiliğinden eşitlenmez. En kolayı iki dosyayı
-silip `Kurulum.ps1`'i yeniden çalıştırmaktır. Var olan bir veritabanının parolası `.env` değiştirilince
-kendiliğinden değişmez.
 
 ## Demo hesapları
 
@@ -191,14 +133,6 @@ Tüm kişi verileri kurgusaldır.
 | Fatma Demir | Atriyal fibrilasyon, varfarin | NSAİİ reçetesi |
 | Ali Çelik | Kalp pili | TENS / elektroterapi |
 
-## Ekran görüntülerini yenileme
-
-Görüntüler çalışan uygulamadan, ayrı bir örnek veritabanıyla alınır; `clinora` veritabanına dokunulmaz:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\capture-screenshots.ps1
-```
-
 ## DevExpress
 
 Paketler nuget.org'dan gelir; ayrıca kurulum gerekmez. Derlemedeki `DX1000` uyarısı değerlendirme sürümü bildirimidir ve
@@ -210,21 +144,6 @@ derlemeyi durdurmaz. Trial 30 gündür, uygulama dağıtılamaz (<https://devexp
 Anahtar yoksa çevrimdışı kural motoru çalışır. Anahtarlar dosyaya değil, ortam değişkenine yazılır: `Ai__Gemini__ApiKey`
 ve `Ai__Groq__ApiKey`. Ücretsiz katmanlara yalnızca kurgusal veri gönderin. Zaman sınırları (Gemini 30, Groq 15 saniye)
 `src/Clinora.UI/appsettings.json` içindedir.
-
-## Migration
-
-Yeni migration eklemek için:
-
-```powershell
-dotnet tool restore
-```
-
-```powershell
-dotnet ef migrations add <Ad> --project src/Clinora.DataAccess
-```
-
-`InitialCreate` içindeki elle yazılmış SQL bloğu (randevu çakışma constraint'leri ve JSON index'leri)
-EF tarafından üretilmez; migration yeniden oluşturulursa elle geri eklenmelidir.
 
 ---
 

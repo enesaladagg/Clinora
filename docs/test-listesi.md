@@ -1,6 +1,6 @@
-# QA Kontrol Listesi
+# Test Listesi
 
-**Sürüm:** 1.2 · **Tarih:** 22 Aralık 2026
+**Sürüm:** 1.2 · **Tarih:** 23 Aralık 2026
 
 Bu liste iki bölümdür: otomatik testlerin neyi kapsadığı ve teslimden önce elle denenecek adımlar.
 Elle bölümdeki kutular boştur; denedikçe işaretleyin.
@@ -86,6 +86,12 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 
 ## 3. Bilinen sınırlar
 
-- Risk kuralları örnek düzeydedir, klinik olarak doğrulanmamıştır.
+- Risk kuralları örnek düzeydedir, bir hekim tarafından doğrulanmamıştır.
 - Notta geçen üçüncü kişilerin adları güvenle maskelenemez; yapay zekâya yalnızca kurgusal veri gönderilmelidir.
-- DevExpress değerlendirme sürümü PDF'lere kırmızı bir bildirim ekler.
+- Reçete çıktısı örnektir, resmî e-reçete değildir. DevExpress değerlendirme sürümü PDF'lere kırmızı bir bildirim ekler.
+- DevExpress değerlendirme süresi sınırlıdır ve uygulama dağıtılamaz.
+- Takvimde sürükleyip bırakma ve sağ tık menüsü yalnızca elle denenir.
+- Diş ve eklem hareket açıklığı bulguları ekranda düzenlenemez; kayıttaki veri korunur.
+- Boşta kilit yalnızca bu uygulamadaki klavye ve fare kullanımına bakar.
+- İşlem geçmişini, veritabanına doğrudan erişebilen biri değiştirebilir.
+- Özet paneli bütün tedavi planlarını belleğe alır; çok büyük veride yavaşlar.

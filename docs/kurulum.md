@@ -1,4 +1,4 @@
-# Clinora Kurulum Rehberi
+# Kurulum
 
 Clinora iki yolla çalıştırılır:
 
@@ -74,7 +74,7 @@ git clone https://github.com/enesaladagg/Clinora.git
 ```
 
 Klasördeki `Clinora-Baslat.cmd` dosyasını çift tıklayın. İlk çalıştırmada demo parolasını sorar; sonra Docker'ı,
-veritabanını ve uygulamayı sırayla açar. Ayrıntılar [README](../README.md) dosyasındadır.
+veritabanını ve uygulamayı sırayla açar. Ayrıntılar [Geliştirme](gelistirme.md) sayfasındadır.
 
 Setup ile kurulan sürüm ve kaynak koddan çalışan sürüm **ayrı veritabanları** kullanır. Aynı bilgisayarda birlikte
 durabilirler, ama birinde eklenen hasta diğerinde görünmez.

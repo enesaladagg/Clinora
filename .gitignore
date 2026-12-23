@@ -16,3 +16,7 @@ CLAUDE.md
 # Kurulum paketi çıktıları (DevExpress değerlendirme sürümü içerir; dağıtılmaz)
 installer/yayin/
 installer/cikti/
+
+# Yerelde duran, depoya girmeyen dosyalar
+/*.pdf
+/Clinora-Setup-*.exe
