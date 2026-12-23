@@ -10,6 +10,8 @@ public static class ClinicTime
 
     public static DateTime ToLocal(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Zone);
 
+    public static DateOnly DateOf(DateTime utc) => DateOnly.FromDateTime(ToLocal(utc));
+
     public static DateOnly Today(TimeProvider timeProvider) =>
         DateOnly.FromDateTime(ToLocal(timeProvider.GetUtcNow().UtcDateTime));
 }

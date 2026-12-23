@@ -16,6 +16,7 @@ public abstract class ClinicalRecord : BaseEntity
 {
     private readonly List<Prescription> _prescriptions = [];
     private readonly List<LabOrder> _labOrders = [];
+    private readonly List<ImagingOrder> _imagingOrders = [];
 
     public Guid PatientId { get; set; }
 
@@ -57,6 +58,8 @@ public abstract class ClinicalRecord : BaseEntity
     public IReadOnlyCollection<Prescription> Prescriptions => _prescriptions;
 
     public IReadOnlyCollection<LabOrder> LabOrders => _labOrders;
+
+    public IReadOnlyCollection<ImagingOrder> ImagingOrders => _imagingOrders;
 
     /// <summary>The behaviour of the current lifecycle state.</summary>
     public ITreatmentState State => TreatmentStates.For(Status);
@@ -151,6 +154,19 @@ public abstract class ClinicalRecord : BaseEntity
         }
 
         _labOrders.Add(order);
+        return order;
+    }
+
+    /// <summary>Asks for an X-ray, ultrasound, MRI or CT; what is dangerous for the patient needs a reason.</summary>
+    public ImagingOrder OrderImaging(ImagingRequest request, Patient patient, DateTime nowUtc)
+    {
+        if (!State.AllowsClinicalWork)
+        {
+            throw new InvalidStateTransitionException("Görüntüleme yalnızca devam eden bir kayıtta istenebilir.");
+        }
+
+        var order = ImagingOrder.Create(Id, request, patient, nowUtc);
+        _imagingOrders.Add(order);
         return order;
     }
 

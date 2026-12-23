@@ -57,6 +57,10 @@ public sealed class ClinicDbContext : DbContext
 
     public DbSet<LabResult> LabResults => Set<LabResult>();
 
+    public DbSet<ImagingOrder> ImagingOrders => Set<ImagingOrder>();
+
+    public DbSet<ImagingImage> ImagingImages => Set<ImagingImage>();
+
     public DbSet<AiAnalysisReport> AiAnalysisReports => Set<AiAnalysisReport>();
 
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
@@ -75,6 +79,9 @@ public sealed class ClinicDbContext : DbContext
         StoreAsText<TreatmentStatus>(configurationBuilder);
         StoreAsText<SessionStatus>(configurationBuilder);
         StoreAsText<LabOrderStatus>(configurationBuilder);
+        StoreAsText<ImagingModality>(configurationBuilder);
+        StoreAsText<ImagingSide>(configurationBuilder);
+        StoreAsText<ImagingStatus>(configurationBuilder);
         StoreAsText<ExaminationSpecialty>(configurationBuilder);
         StoreAsText<AiAnalysisType>(configurationBuilder);
         StoreAsText<AiProviderKind>(configurationBuilder);

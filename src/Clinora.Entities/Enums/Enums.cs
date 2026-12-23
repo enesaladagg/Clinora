@@ -140,6 +140,29 @@ public enum LabFlag
     High,
 }
 
+public enum ImagingModality
+{
+    XRay,
+    Ultrasound,
+    Mri,
+    Ct,
+}
+
+public enum ImagingSide
+{
+    None,
+    Right,
+    Left,
+    Both,
+}
+
+public enum ImagingStatus
+{
+    Requested,
+    Reported,
+    Cancelled,
+}
+
 public enum ExaminationSpecialty
 {
     General,

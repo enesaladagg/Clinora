@@ -61,6 +61,8 @@ internal sealed class ClinicalRecordConfiguration : BaseEntityConfiguration<Clin
             .HasForeignKey(p => p.TreatmentId).OnDelete(DeleteBehavior.Restrict);
         builder.HasMany(r => r.LabOrders).WithOne(o => o.Treatment)
             .HasForeignKey(o => o.TreatmentId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasMany(r => r.ImagingOrders).WithOne(o => o.Treatment)
+            .HasForeignKey(o => o.TreatmentId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
