@@ -17,7 +17,7 @@ Clinora iki yolla çalıştırılır:
 
 ## A. Setup ile kurulum
 
-`Clinora-Setup-1.2.exe` dosyasını çift tıklayın. Kurulum yalnızca sizin kullanıcı hesabınıza yapılır,
+`Clinora-Setup-1.3.exe` dosyasını çift tıklayın. Kurulum yalnızca sizin kullanıcı hesabınıza yapılır,
 yönetici izni istemez ve .NET gerektirmez.
 
 Dosya imzasız olduğu için Windows "bilgisayarınızı korudu" uyarısı verebilir. Dosyayı kendiniz ürettiyseniz

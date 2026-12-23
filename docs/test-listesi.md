@@ -1,6 +1,6 @@
 # Test Listesi
 
-**Sürüm:** 1.2 · **Tarih:** 23 Aralık 2026
+**Sürüm:** 1.3 · **Tarih:** 23 Aralık 2026
 
 Bu liste iki bölümdür: otomatik testlerin neyi kapsadığı ve teslimden önce elle denenecek adımlar.
 Elle bölümdeki kutular boştur; denedikçe işaretleyin.
@@ -37,6 +37,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] Yanlış parola ile yanlış kullanıcı adı aynı iletiyi verir.
 - [ ] Caps Lock uyarısı ve parolayı göster düğmesi çalışır.
 - [ ] 10 dakika dokunulmayan oturum kilitlenir; pencereler gizlenir, parola girilince yazılmakta olan metin yerindedir.
+- [ ] Kilit ekranında parolayı göster düğmesi çalışır; Caps Lock açıkken uyarı çıkar.
 - [ ] Kilit ekranındaki **Oturumu Kapat** onay ister; kaydedilmemiş muayene açıkken de giriş ekranına döner.
 
 ### 2.2 Hasta Kabul (`kabul`)
@@ -47,7 +48,9 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] Geçersiz T.C. kimlik numarası reddedilir.
 - [ ] Hasta kartında alerji ve ilaç sekmeleri görünmez.
 - [ ] Aynı saate ikinci randevu reddedilir.
-- [ ] İleri tarihli randevuda **Hasta geldi** kapalıdır.
+- [ ] İleri tarihli randevuda **Hasta Geldi** kapalıdır.
+- [ ] Bugün listesi ilk açık randevuya gelir; **Gelmedi** düğmesi randevuyu işaretler.
+- [ ] Boş saate tıklanınca randevunun saati değişir.
 - [ ] Takvimde randevu sürüklenip bırakılınca yeni saat kaydedilir.
 
 ### 2.3 Hekim (`dr.aydin`, `dr.arslan`)
@@ -60,6 +63,8 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] **Ayarlar**'da otomatik öneri kapatılınca yazarken istek gitmez; düğmeyle istenen analiz çalışır.
 - [ ] İnternet yokken yanıt çevrimdışı motordan gelir ve bu ekranda yazar.
 - [ ] Reçete ve epikriz PDF'i açılır; Türkçe harfler ve tablo doğrudur.
+- [ ] Tamamlanmamış kaydın epikriz PDF'i "Epikriz Taslağı" başlığı ve TASLAK damgası taşır.
+- [ ] Tedavi planında **Seanslar** sekmesi sıradaki seans seçili açılır.
 - [ ] Tamamlanan kayıt değiştirilemez.
 - [ ] Kaydedilmemiş değişiklikle pencere kapatılırken soru sorulur.
 
@@ -67,6 +72,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 
 - [ ] Menüde **Muayene ve Tedavi** ile **AI Rapor Geçmişi** yoktur.
 - [ ] Yeni hekim, çalışma saati ve giriş hesabı eklenir; yeni hesapla giriş yapılır.
+- [ ] Giriş hesabı, parola boş bırakılarak düzenlenir ve eski parola çalışmaya devam eder.
 - [ ] Geçmişi olan hekim silinemez ve neden söylenir.
 - [ ] **İşlem Geçmişi** az önceki değişikliği ve kime ait olduğunu gösterir; tarih aralığı ve arama çalışır.
 - [ ] Listeler PDF ve Excel olarak kaydedilir.
@@ -76,6 +82,8 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] Ekranlar %100, %125 ve %150 ölçekte kesilmeden görünür.
 - [ ] 1440×900 pencerede yatay kaydırma çıkmaz.
 - [ ] Sekme tuşu sırası mantıklıdır; Esc pencereyi kapatır, Enter ana düğmeyi çalıştırır.
+- [ ] **F5** açık ekranı yeniler, **Ctrl+N** Hastalar ekranında yeni hasta, takvimde yeni randevu açar.
+- [ ] Zorunlu alanların adında yıldız (*) vardır.
 - [ ] İngilizce kalmış metin yoktur.
 
 ### 2.6 Hata durumları

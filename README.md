@@ -10,7 +10,7 @@
 ![DevExpress WinForms 26.1](https://img.shields.io/badge/DevExpress_WinForms-26.1-FF7200)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![EF Core 10](https://img.shields.io/badge/EF_Core-10-6DB33F)
-![Testler: 171](https://img.shields.io/badge/testler-171_ge%C3%A7ti-0F766E)
+![Testler: 175](https://img.shields.io/badge/testler-175_ge%C3%A7ti-0F766E)
 
 [Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Diyagramlar](#diyagramlar) · [Belgeler](#belgeler)
 
@@ -73,6 +73,19 @@ Clinora
 
 Arayüz veritabanına doğrudan erişemez; bunu derleyici engeller. Tedavi durumları **State**, yapay zekâ motorları
 **Strategy** deseniyle, veri erişimi **Repository** ve **Unit of Work** ile kuruldu.
+
+### DevExpress bileşenleri
+
+| İş | Bileşen |
+|---|---|
+| Ana pencere | `RibbonForm`, `AccordionControl`, `DocumentManager` |
+| Listeler ve alt satırlar | `GridControl`, `GridView` |
+| Formlar | `LayoutControl`, `SearchLookUpEdit`, `DateEdit` |
+| Randevu takvimi | `SchedulerControl`, `DateNavigator` |
+| Tedavi süreci ve epikriz | `StepProgressBar`, `RichEditControl` |
+| Özet paneli | `ChartControl`, `GaugeControl` |
+| Yapay zekâ paneli | `FlyoutPanel`, `ProgressPanel` |
+| PDF çıktıları | `XtraReport` |
 
 ## Diyagramlar
 
