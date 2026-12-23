@@ -221,6 +221,12 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
             }
 
             Save(main, name);
+            if (main.OpenModule(key) is ExaminationsModule examinations)
+            {
+                Part<XtraTabControl>(examinations, "tabs").SelectedTabPage = Part<XtraTabPage>(examinations, "pageImaging");
+                await Task.Delay(1100);
+                Save(main, "16-goruntuleme-listesi");
+            }
         }
 
         main.Close();
@@ -334,6 +340,7 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
             return Task.CompletedTask;
         });
         await CaptureLaboratoryAsync(plan.Id);
+        await CaptureImagingAsync(plan.Id);
         // The seeded plan is fully booked; two more sessions leave room for the next one.
         await services.GetRequiredService<ITreatmentService>().ChangeSessionCountAsync(plan.Id, plan.Sessions.Count + 2);
         await CaptureAsync(_dialogs.Create<SessionForm>(new PlanTarget(plan.Id)), "29-seans-planla");
@@ -375,6 +382,30 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
         });
         using var report = new LabReport(await laboratory.GetReportAsync(order));
         SavePage(report, "42-pdf-tetkik");
+    }
+
+    private async Task CaptureImagingAsync(Guid planId)
+    {
+        await CaptureAsync(_dialogs.Create<TreatmentForm>(new TreatmentTarget(planId, ShowImaging: true)), "39-goruntulemeler");
+
+        var imaging = services.GetRequiredService<IImagingService>();
+        var order = (await imaging.ListForPatientOfAsync(planId)).First(o => o.ImageCount > 0);
+        await CaptureAsync(_dialogs.Create<ImagingReportForm>(new ImagingTarget(order.Id)), "44-goruntuleme-raporu");
+        using (var report = new ImagingResultReport(await imaging.GetAsync(order.Id)))
+        {
+            SavePage(report, "45-pdf-goruntuleme", "1-2");
+        }
+
+        // The sample patient with a pacemaker, for whom the usual examination of the spine is dangerous.
+        var patient = (await services.GetRequiredService<IPatientService>().SearchAsync("Ali Çelik"))[0];
+        var visit = await services.GetRequiredService<ITreatmentService>().OpenWalkInConsultationAsync(patient.Id);
+        await CaptureAsync(_dialogs.Create<ImagingOrderForm>(new TreatmentTarget(visit)), "43-goruntuleme-iste", form =>
+        {
+            Part<LookUpEdit>(form, "lookModality").EditValue = ImagingModality.Mri;
+            Part<ComboBoxEdit>(form, "comboBodyPart").Text = "Bel omurgası";
+            Part<MemoEdit>(form, "memoQuestion").Text = "Bacağa yayılan bel ağrısında disk fıtığı var mı?";
+            return Task.CompletedTask;
+        });
     }
 
     private async Task CaptureOrganizationAsync()
@@ -460,11 +491,11 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
         return picture;
     }
 
-    private void SavePage(XtraReport report, string name) => report.ExportToImage(
+    private void SavePage(XtraReport report, string name, string pages = "1") => report.ExportToImage(
         Target(name),
         new ImageExportOptions(ImageFormat.Png)
         {
-            ExportMode = ImageExportMode.SingleFilePageByPage, PageRange = "1", Resolution = 130, PageBorderWidth = 0,
+            ExportMode = ImageExportMode.SingleFilePageByPage, PageRange = pages, Resolution = 130, PageBorderWidth = 0,
         });
 
     private string Target(string name) => Path.Combine(folder, name + ".png");
@@ -481,7 +512,7 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
     }
 
     /// <summary>The designer keeps its controls private; only this tool looks inside.</summary>
-    private static T Part<T>(Form form, string name)
+    private static T Part<T>(Control form, string name)
         => form.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form) is T part
             ? part
             : throw new InvalidOperationException($"{form.GetType().Name} içinde '{name}' yok.");
