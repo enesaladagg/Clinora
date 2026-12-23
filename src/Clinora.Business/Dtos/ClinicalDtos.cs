@@ -181,6 +181,9 @@ public sealed record LabResultDto(
     decimal? Value, decimal? ReferenceLow, decimal? ReferenceHigh, LabFlag? Flag, string DoctorName,
     bool CanEnter, bool CanCancel);
 
+/// <summary>A laboratory line in the list of all patients.</summary>
+public sealed record LabListItem(Guid TreatmentId, string PatientName, string ProtocolNumber, LabResultDto Line);
+
 public sealed record LabOrderDto(
     Guid Id, Guid TreatmentId, DateTime OrderedAt, string? Notes, IReadOnlyList<LabResultDto> Results, uint Version);
 

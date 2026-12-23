@@ -6,7 +6,7 @@ using Clinora.Entities.Enums;
 namespace Clinora.UI.Modules.Treatments;
 
 /// <summary>A laboratory line as the lists show it; only the value can be typed.</summary>
-public sealed class LabRow(LabResultDto line)
+public class LabRow(LabResultDto line)
 {
     public Guid Id => line.Id;
 
@@ -50,4 +50,16 @@ public sealed class LabRow(LabResultDto line)
     };
 
     public static string Number(decimal value) => value.ToString("0.##", TurkishText.Culture);
+}
+
+/// <summary>The same line in the list of all patients, where it must also say whose it is.</summary>
+public sealed class LabListRow(LabListItem item) : LabRow(item.Line)
+{
+    public Guid TreatmentId => item.TreatmentId;
+
+    public string PatientName => item.PatientName;
+
+    public string ProtocolNumber => item.ProtocolNumber;
+
+    public bool IsWaiting => item.Line.OrderStatus == LabOrderStatus.Requested && item.Line.Value is null;
 }

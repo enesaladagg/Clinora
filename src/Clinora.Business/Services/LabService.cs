@@ -18,6 +18,9 @@ public interface ILabService
     Task<IReadOnlyList<LabResultDto>> ListForPatientOfAsync(
         Guid treatmentId, CancellationToken cancellationToken = default);
 
+    /// <summary>Laboratory lines of all patients, newest first; of one doctor when an id is given.</summary>
+    Task<IReadOnlyList<LabListItem>> ListAsync(Guid? doctorId = null, CancellationToken cancellationToken = default);
+
     Task<LabOrderDto> GetOrderAsync(Guid orderId, CancellationToken cancellationToken = default);
 
     Task<Guid> OrderAsync(LabOrderRequest request, CancellationToken cancellationToken = default);
@@ -61,6 +64,21 @@ internal sealed class LabService : ILabService
         var orders = await work.Repository<LabOrder>().ListWithAsync(
             o => o.Treatment!.PatientId == record.PatientId, cancellationToken, o => o.Results, o => o.Treatment!.Doctor);
         return orders.OrderByDescending(o => o.OrderedAt).SelectMany(Lines).ToList();
+    }
+
+    public async Task<IReadOnlyList<LabListItem>> ListAsync(
+        Guid? doctorId = null, CancellationToken cancellationToken = default)
+    {
+        _session.Demand(Permission.ViewClinical);
+        await using var work = await _unitOfWork.CreateAsync(cancellationToken);
+        var orders = await work.Repository<LabOrder>().ListWithAsync(
+            o => doctorId == null || o.Treatment!.DoctorId == doctorId, cancellationToken,
+            o => o.Results, o => o.Treatment!.Doctor, o => o.Treatment!.Patient);
+        return orders
+            .OrderByDescending(o => o.OrderedAt)
+            .SelectMany(o => Lines(o).Select(l => new LabListItem(
+                o.TreatmentId, o.Treatment!.Patient!.FullName, o.Treatment.Patient.ProtocolNumber, l)))
+            .ToList();
     }
 
     public async Task<LabOrderDto> GetOrderAsync(Guid orderId, CancellationToken cancellationToken = default)

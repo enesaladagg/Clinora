@@ -1,6 +1,6 @@
 namespace Clinora.UI.Modules.Treatments;
 
-public sealed record TreatmentTarget(Guid TreatmentId);
+public sealed record TreatmentTarget(Guid TreatmentId, bool ShowLaboratory = false);
 
 public sealed record PlanTarget(Guid PlanId);
 

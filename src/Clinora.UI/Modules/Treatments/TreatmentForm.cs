@@ -109,6 +109,11 @@ public partial class TreatmentForm : BaseEditForm
 
         richEpicrisis.Unit = DevExpress.Office.DocumentUnit.Centimeter;
         InitializeLaboratory();
+        if (target.ShowLaboratory)
+        {
+            tabs.SelectedTabPage = pageLaboratory;
+        }
+
         InitializeCopilot();
         TrackChanges();
         StyleClosingActions();

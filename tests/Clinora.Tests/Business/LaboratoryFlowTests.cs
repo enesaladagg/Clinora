@@ -1,5 +1,6 @@
 using Clinora.Business.Common;
 using Clinora.Business.Dtos;
+using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.DataAccess.Seed;
 using Clinora.Entities.Clinical;
@@ -84,9 +85,14 @@ public sealed class LaboratoryFlowTests : IClassFixture<BusinessFixture>
         var visit = await VisitAsync("Fatma Demir");
         var order = await OrderAsync(visit, LabTestCatalog.Potassium);
         Assert.True((await Laboratory.ListForPatientOfAsync(visit, Ct))[0].CanEnter);
+        var mine = await Laboratory.ListAsync(_app.Get<IUserSessionContext>().Current!.DoctorId, Ct);
+        Assert.Equal("Fatma Demir", Assert.Single(mine, i => i.Line.OrderId == order).PatientName);
 
         await SignInAsync(SeedCredentials.PhysiotherapyUsername);
         Assert.False((await Laboratory.ListForPatientOfAsync(visit, Ct))[0].CanEnter);
+        Assert.DoesNotContain(
+            await Laboratory.ListAsync(_app.Get<IUserSessionContext>().Current!.DoctorId, Ct), i => i.TreatmentId == visit);
+        Assert.False(Assert.Single(await Laboratory.ListAsync(cancellationToken: Ct), i => i.TreatmentId == visit).Line.CanEnter);
         await Assert.ThrowsAsync<AccessDeniedException>(() => OrderAsync(visit, LabTestCatalog.Potassium));
         await Assert.ThrowsAsync<AccessDeniedException>(() => EnterAsync(order, LabTestCatalog.Potassium, 4));
         await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.CancelOrderAsync(order, Ct));
@@ -96,6 +102,7 @@ public sealed class LaboratoryFlowTests : IClassFixture<BusinessFixture>
             await SignInAsync(username);
             await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.ListForPatientOfAsync(visit, Ct));
             await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.GetOrderAsync(order, Ct));
+            await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.ListAsync(cancellationToken: Ct));
         }
     }
 
