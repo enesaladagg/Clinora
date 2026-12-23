@@ -31,6 +31,7 @@ internal sealed class SeedActivityGenerator
     private readonly DateOnly _today;
     private readonly SeedSlotBook _slots;
     private readonly SeedLaboratory _laboratory;
+    private readonly SeedImaging _imaging;
     private readonly List<Appointment> _consultationCandidates = [];
 
     public SeedActivityGenerator(
@@ -53,6 +54,7 @@ internal sealed class SeedActivityGenerator
         _today = today;
         _slots = new SeedSlotBook(random);
         _laboratory = new SeedLaboratory(now);
+        _imaging = new SeedImaging(now);
     }
 
     public void Generate()
@@ -117,6 +119,7 @@ internal sealed class SeedActivityGenerator
             if (!isDental)
             {
                 _laboratory.FollowInflammation(plan, patient.Gender, createdAt);
+                _imaging.BeforeTherapy(plan, patient, createdAt);
             }
 
         }
@@ -346,6 +349,7 @@ internal sealed class SeedActivityGenerator
         consultation.Start(appointment.StartAt);
 
         _laboratory.OrderFor(consultation, patient.Gender, appointment, isOpen: outcome == Outcome.Open);
+        _imaging.OrderFor(consultation, patient, appointment.StartAt, isOpen: outcome == Outcome.Open);
 
         // Prescriptions are seeded only for patients without a risk profile, so the history stays safe.
         var hasRiskProfile = patient.Allergies.Count > 0 || patient.ChronicConditions.Count > 0
