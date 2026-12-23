@@ -23,10 +23,11 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 | Yapay zekâ zinciri | `AiPipelineTests` | Yedeğe geçiş, zaman aşımı, bozuk yanıt, devre kesici |
 | Klinik akış | `ServiceTests`, `ClinicalFlowTests` | Randevudan reçeteye, seanslar, çakışma, ileri tarihli randevu kuralı |
 | Laboratuvar | `LaboratoryTests`, `LaboratoryFlowTests` | Referans sınırları, cinsiyete göre aralık, parça parça gelen sonuç, muayene bittikten sonra giriş, yetki, eşzamanlı değişiklik |
+| Görüntüleme | `ImagingTests`, `ImagingFlowTests` | Kalp pili ve gebelik uyarısında zorunlu gerekçe, sağ-sol seçimi, görüntü türü, boyutu ve sayısı, rapor düzeltme, yetki, eşzamanlı değişiklik |
 | Alan kuralları | `DomainRulesTests`, `TreatmentLifecycleTests`, `RulesTests` | Durum geçişleri, risk kuralları, T.C. no |
 | Özet paneli | `DashboardTests` | Oranlar, hekime göre daralma |
 | Veritabanı | `PersistenceTests`, `SeedCalendarTests` | Kısıtlar, silme, sürüm denetimi; örnek verinin farklı tarihlerde kurulması ve ikinci açılışta değişmemesi |
-| PDF | `DocumentTests` | Reçete, epikriz ve tetkik sonucunun gerçek PDF olması, içeriği, eksik sonucun belirtilmesi, uzun reçetenin sayfalara bölünmesi |
+| PDF | `DocumentTests` | Reçete, epikriz, tetkik sonucu ve görüntüleme raporunun gerçek PDF olması, içeriği, eksik sonucun belirtilmesi, uzun reçetenin sayfalara bölünmesi |
 | Pencere katmanı | `ShellTests` | Boşta süre, hata metni, günlük temizliği, tercihler, Türkçe karşılıklar |
 | Ekran görüntüsü modu | `ScreenshotTests` | Normal açılışta devreye girmemesi; yalnızca örnek veritabanını kabul etmesi |
 
@@ -63,11 +64,15 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] Not yazarken canlı öneri gelir; açılmadıkça AI Rapor Geçmişi'nde görünmez.
 - [ ] **Ayarlar**'da otomatik öneri kapatılınca yazarken istek gitmez; düğmeyle istenen analiz çalışır.
 - [ ] İnternet yokken yanıt çevrimdışı motordan gelir ve bu ekranda yazar.
-- [ ] **Tetkikler** sekmesinde tetkik istenir, sonuç girilir; sınır dışı değer kırmızıdır ve grafik seçili tetkike göre değişir.
+- [ ] **Laboratuvar** sekmesinde tetkik istenir, sonuç girilir; sınır dışı değer kırmızıdır ve grafik seçili tetkike göre değişir.
 - [ ] Tamamlanmış muayenede yeni tetkik istenemez, bekleyen sonuç girilebilir.
-- [ ] Menüdeki **Tetkikler** ekranı bütün hastaların sonuçlarını listeler; **Yalnızca sonuç bekleyenler** gelmeyenleri bırakır.
+- [ ] Menüdeki **Tetkikler** ekranı laboratuvarı ve görüntülemeleri ayrı sekmelerde listeler; **Sonuç bekleyenler** ve **Rapor bekleyenler** gelmeyenleri bırakır.
+- [ ] **Görüntüleme** sekmesinde Ali Çelik için MR istenirken kalp pili uyarısı çıkar; gerekçe yazılmadan kaydedilmez.
+- [ ] Doğurganlık çağındaki kadın hastada röntgen ve tomografi gebelik olasılığını sorar; ultrason ve MR sormaz.
+- [ ] Görüntüleme raporuna JPG ve PNG eklenir, büyütülür ve çıkarılır; 10 MB üstü ya da bozuk dosya adıyla birlikte reddedilir.
+- [ ] Görüntüleme PDF'i klinik bilgi, teknik, bulgular ve sonuç sırasındadır; çekim görüntüleri son sayfadadır.
 - [ ] Reçete ve epikriz PDF'i açılır; Türkçe harfler ve tablo doğrudur.
-- [ ] Tetkikler ekranında **PDF Kaydet** seçili istemin bütün sonuçlarını yazar; bekleyen sonuç varsa başlık "Tetkik Ön Raporu" olur, hiç sonuç yoksa düğme kapalıdır.
+- [ ] Laboratuvar sekmesinde **PDF Kaydet** seçili istemin bütün sonuçlarını yazar; bekleyen sonuç varsa başlık "Tetkik Ön Raporu" olur, hiç sonuç yoksa düğme kapalıdır.
 - [ ] Tamamlanmamış kaydın epikriz PDF'i "Epikriz Taslağı" başlığı ve TASLAK damgası taşır.
 - [ ] Tedavi planında **Seanslar** sekmesi sıradaki seans seçili açılır.
 - [ ] Tamamlanan kayıt değiştirilemez.
@@ -101,7 +106,9 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 
 - Risk kuralları örnek düzeydedir, bir hekim tarafından doğrulanmamıştır.
 - Tetkik listesi ve erişkin referans aralıkları örnektir; sonuçlar elle girilir, laboratuvar cihazına bağlantı yoktur.
-- Örnek tetkik sonuçları yalnızca yeni kurulan veritabanında bulunur; eski veritabanına tablolar boş eklenir.
+- Görüntüleme raporu ve görüntüleri elle eklenir; cihaz, DICOM/PACS ve e-Nabız bağlantısı yoktur, yapay zekâ görüntü yorumlamaz.
+- Örnek çekim görüntüleri çizimdir ve bu üzerlerinde yazar; gerçek hasta görüntüsü değildir.
+- Örnek tetkik ve görüntüleme sonuçları yalnızca yeni kurulan veritabanında bulunur; eski veritabanına tablolar boş eklenir.
 - Notta geçen üçüncü kişilerin adları güvenle maskelenemez; yapay zekâya yalnızca kurgusal veri gönderilmelidir.
 - Reçete çıktısı örnektir, resmî e-reçete değildir. DevExpress değerlendirme sürümü PDF'lere kırmızı bir bildirim ekler.
 - DevExpress değerlendirme süresi sınırlıdır ve uygulama dağıtılamaz.

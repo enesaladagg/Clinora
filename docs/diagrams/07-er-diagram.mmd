@@ -14,6 +14,8 @@ erDiagram
     treatments ||--o{ prescriptions : "içerir"
     treatments ||--o{ lab_orders : "içerir"
     lab_orders ||--|{ lab_results : "içerir"
+    treatments ||--o{ imaging_orders : "içerir"
+    imaging_orders ||--o{ imaging_images : "içerir"
     treatments ||--o{ treatment_sessions : "içerir"
     appointments |o--o| treatment_sessions : "karşılığıdır"
     patients ||--o{ treatments : "sahiptir"
@@ -94,6 +96,33 @@ erDiagram
         varchar gender
         varchar phone
         varchar email
+    }
+    imaging_images {
+        uuid id PK
+        uuid imaging_order_id FK
+        int position
+        varchar file_name
+        bytea content
+    }
+    imaging_orders {
+        uuid id PK
+        uuid treatment_id FK
+        timestamptz ordered_at
+        timestamptz reported_at
+        date performed_on
+        varchar modality
+        varchar body_part
+        varchar side
+        varchar question
+        bool may_be_pregnant
+        varchar risk_reason
+        varchar status
+        varchar facility
+        varchar reported_by
+        varchar technique
+        varchar findings
+        varchar conclusion
+        int image_count
     }
     lab_orders {
         uuid id PK

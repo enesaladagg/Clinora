@@ -36,9 +36,13 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 
 ![Muayene ve tedavi listesi](screenshots/08-muayene-ve-tedavi.png)
 
-### Tetkikler
+### Tetkikler: laboratuvar
 
-![Tetkikler](screenshots/15-tetkik-listesi.png)
+![Tetkikler: laboratuvar](screenshots/15-tetkik-listesi.png)
+
+### Tetkikler: görüntüleme
+
+![Tetkikler: görüntüleme](screenshots/16-goruntuleme-listesi.png)
 
 ### AI rapor geçmişi
 
@@ -122,6 +126,18 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 
 ![Tetkik sonucu girme](screenshots/38-tetkik-sonucu.png)
 
+### Muayenede görüntülemeler
+
+![Muayenede görüntülemeler](screenshots/39-goruntulemeler.png)
+
+### Görüntüleme isteme
+
+![Görüntüleme isteme](screenshots/43-goruntuleme-iste.png)
+
+### Görüntüleme raporu
+
+![Görüntüleme raporu](screenshots/44-goruntuleme-raporu.png)
+
 ### Hekim kartı
 
 ![Hekim kartı](screenshots/31-hekim-karti.png)
@@ -155,3 +171,7 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 ### Tetkik sonucu PDF çıktısı
 
 ![Tetkik sonucu PDF çıktısı](screenshots/42-pdf-tetkik.png)
+
+### Görüntüleme raporu PDF çıktısı
+
+![Görüntüleme raporu PDF çıktısı](screenshots/45-pdf-goruntuleme.png)

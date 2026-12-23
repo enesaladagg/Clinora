@@ -61,6 +61,7 @@ classDiagram
         +Cancel(string)
         +IssuePrescription() Prescription
         +OrderLabTests() LabOrder
+        +OrderImaging() ImagingOrder
         +GetProgressPercentage()* int
         +GetProcessSteps()* IReadOnlyList
         #EnsureCanComplete()*
@@ -111,6 +112,19 @@ classDiagram
         +decimal? ReferenceLow
         +decimal? ReferenceHigh
         +LabFlag? Flag
+    }
+    class ImagingOrder {
+        +ImagingModality Modality
+        +string BodyPart
+        +ImagingStatus Status
+        +string? RiskReason
+        +Report()
+        +AddImage()
+        +Cancel()
+    }
+    class ImagingImage {
+        +string FileName
+        +byte[] Content
     }
     class AiAnalysisReport {
         +AiAnalysisType AnalysisType
@@ -192,5 +206,7 @@ classDiagram
     PrescriptionItem "*" --> "1" Medication
     ClinicalRecord "1" *-- "*" LabOrder
     LabOrder "1" *-- "1..*" LabResult
+    ClinicalRecord "1" *-- "*" ImagingOrder
+    ImagingOrder "1" *-- "0..6" ImagingImage
     ClinicalRecord "0..1" --> "*" AiAnalysisReport
     AiFallbackChain o-- "3" IClinicalAiProvider : sırayla dener

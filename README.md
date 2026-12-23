@@ -10,7 +10,7 @@
 ![DevExpress WinForms 26.1](https://img.shields.io/badge/DevExpress_WinForms-26.1-FF7200)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![EF Core 10](https://img.shields.io/badge/EF_Core-10-6DB33F)
-![Testler: 191](https://img.shields.io/badge/testler-191_ge%C3%A7ti-0F766E)
+![Testler: 216](https://img.shields.io/badge/testler-216_ge%C3%A7ti-0F766E)
 
 [Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Diyagramlar](#diyagramlar) · [Belgeler](#belgeler)
 
@@ -29,9 +29,10 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
 - **Yapay zekâ önerir, hekim karar verir.** Gemini yanıt vermezse Groq, o da olmazsa çevrimdışı kural motoru devreye girer.
   Kuralların bulduğu riski yapay zekâ silemez.
 - **Tetkik sonucu tek başına kalmaz.** Sınır dışı değer kırmızıdır; aynı tetkikin önceki sonuçları grafikte yan yana durur. Bekleyen sonuçlar menüdeki Tetkikler ekranında listelenir.
+- **Görüntüleme istemi güvenlik sorusuyla başlar.** Kalp pili olan hastaya MR, gebelik olasılığında röntgen veya tomografi ancak yazılı gerekçeyle istenir. Rapor ve çekim görüntüleri muayenenin içindedir.
 - **Çakışan randevu iki kez engellenir.** Uygulama boş saatleri gösterir, PostgreSQL kısıtı aynı anda gelen iki kaydı da reddeder.
 - **Kim ne yaptı, bellidir.** Girişler, kayıt görüntüleme ve değişiklikler işlem geçmişinde; tıbbi değerin kendisi yazılmaz.
-- **PDF çıktıları.** Reçete, epikriz, tetkik sonucu ve listeler.
+- **PDF çıktıları.** Reçete, epikriz, tetkik sonucu, görüntüleme raporu ve listeler.
 
 ## Ekranlar
 
@@ -41,6 +42,7 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
 | ![Reçete uyarısı](docs/screenshots/25-recete-uyarisi.png)<br>**Reçete:** alerji uyarısı ilaç seçilir seçilmez | ![Yapay zekâ paneli](docs/screenshots/24-ai-copilot.png)<br>**Yapay zekâ paneli:** yanıtı hangi motorun verdiği yazar |
 | ![Tedavi planı](docs/screenshots/28-tedavi-plani.png)<br>**Seanslı tedavi:** seanslar ve ağrı düzeyi | ![İşlem geçmişi](docs/screenshots/13-islem-gecmisi.png)<br>**İşlem geçmişi:** yalnızca yöneticiye açık |
 | ![Tetkikler](docs/screenshots/36-tetkikler.png)<br>**Tetkikler:** sınır dışı değerler ve zaman içindeki değişim | ![Epikriz](docs/screenshots/26-epikriz.png)<br>**Epikriz:** taslağı hazır gelir, PDF olarak kaydedilir |
+| ![Görüntüleme raporu](docs/screenshots/44-goruntuleme-raporu.png)<br>**Görüntüleme raporu:** bulgular, sonuç ve çekim görüntüsü bir arada | ![Görüntüleme istemi](docs/screenshots/43-goruntuleme-iste.png)<br>**Görüntüleme istemi:** uyarıya rağmen istenecekse gerekçe zorunlu |
 
 Bütün pencereler: [ekranlar](docs/ekranlar.md).
 
@@ -50,7 +52,7 @@ Bütün pencereler: [ekranlar](docs/ekranlar.md).
 |---|:---:|:---:|:---:|
 | Hasta kaydı ve randevu | ✓ | ✓ | ✓ |
 | Alerji, hastalık, ilaç bilgisi | | ✓ | |
-| Muayene, tetkik, tedavi, reçete | | ✓ | |
+| Muayene, tetkik, görüntüleme, tedavi, reçete | | ✓ | |
 | Yapay zekâ ve AI raporları | | ✓ | |
 | Özet paneli | ✓ | ✓ (kendi hastaları) | |
 | Hekim, bölüm, personel, hesaplar | ✓ | | |
