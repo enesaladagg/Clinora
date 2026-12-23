@@ -4,7 +4,7 @@ namespace Clinora.Business.AI.Contracts;
 
 // Everything here may leave the machine: no names, identity numbers, phones or addresses.
 
-public sealed record AllergyContext(string Code, string Name);
+public sealed record AllergyContext(string Code, string Name, string? Severity = null);
 
 public sealed record ConditionContext(string Icd10Code, string Name);
 

@@ -92,4 +92,28 @@ public sealed class DocumentTests
         Assert.Contains("Hasta şifa ile taburcu edildi.", text, StringComparison.Ordinal);
         Assert.Contains("Penisilin", text, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Open_record_prints_a_marked_draft_and_names_the_diagnosis_once()
+    {
+        var open = Detail(Prescription()) with { Status = TreatmentStatus.InProgress };
+        using (var draft = new EpicrisisReport(open, "Tanı: J45 Astım", Moment))
+        {
+            Assert.Equal("TASLAK", draft.Watermark.Text);
+        }
+
+        var text = TextOf(new EpicrisisReport(open, "Tanı: J45 Astım", Moment));
+        Assert.Contains("Epikriz Taslağı", text, StringComparison.Ordinal);
+        Assert.Equal(2, text.Split("J45 Astım").Length);
+
+        using var final = new EpicrisisReport(Detail(Prescription()), "Tanı: J45 Astım", Moment);
+        Assert.NotEqual("TASLAK", final.Watermark.Text);
+    }
+
+    [Theory]
+    [InlineData(null, "—")]
+    [InlineData("Gemini: API anahtarı tanımlı değil; Groq: API anahtarı tanımlı değil", "Gemini ve Groq: bağlantı kurulmamış")]
+    [InlineData("Gemini: HTTP 429 (Too Many Requests); Groq: ağ hatası", "Gemini: kullanım sınırı doldu · Groq: internete ulaşılamadı")]
+    public void Fallback_trail_is_told_in_plain_words(string? trail, string expected)
+        => Assert.Equal(expected, Clinora.UI.Modules.Ai.FallbackTexts.Readable(trail));
 }

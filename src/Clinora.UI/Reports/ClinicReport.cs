@@ -92,6 +92,16 @@ internal abstract class ClinicReport : XtraReport
         Place(table, 14);
     }
 
+    /// <summary>A pale word across every page.</summary>
+    protected void MarkAsDraft()
+    {
+        Watermark.Text = "TASLAK";
+        Watermark.Font = new DXFont("Segoe UI Semibold", 96F);
+        Watermark.ForeColor = ClinoraTheme.Muted;
+        Watermark.TextTransparency = 215;
+        Watermark.TextDirection = DevExpress.XtraPrinting.Drawing.DirectionMode.ForwardDiagonal;
+    }
+
     protected void AddHeading(string text)
         => Place(Label(text, 0, 0, PageContentWidth, 24, new DXFont("Segoe UI Semibold", 11.5F), ClinoraTheme.Primary), 2);
 

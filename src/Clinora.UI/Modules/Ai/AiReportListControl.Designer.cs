@@ -129,7 +129,7 @@ partial class AiReportListControl
         this.colControlReviewedAt.Visible = true;
         this.colControlReviewedAt.VisibleIndex = 5;
         this.colControlReviewedAt.Width = 130;
-        this.colControlFallbackTrail.Caption = "Yedek geçiş izi";
+        this.colControlFallbackTrail.Caption = "Yedek motora geçiş nedeni";
         this.colControlFallbackTrail.FieldName = "FallbackTrail";
         this.colControlFallbackTrail.Name = "colControlFallbackTrail";
         this.colControlFallbackTrail.Visible = true;

@@ -41,11 +41,20 @@ public partial class AiReportListControl : BaseModuleControl
         // The demo data's hand-written examples must not look like answers of an engine.
         viewControl.CustomColumnDisplayText += (_, e) =>
         {
-            if (e.Column == colControlProvider && e.ListSourceRowIndex >= 0
+            var sample = e.ListSourceRowIndex >= 0
                 && viewControl.GetListSourceRowCellValue(e.ListSourceRowIndex, nameof(AiReportDto.ModelId)) is string model
-                && model == Entities.Clinical.AiAnalysisReport.SampleModelId)
+                && model == Entities.Clinical.AiAnalysisReport.SampleModelId;
+            if (e.Column == colControlProvider && sample)
             {
                 e.DisplayText = "Örnek veri";
+            }
+            else if (e.Column == colControlReviewedAt && e.Value is null)
+            {
+                e.DisplayText = sample ? "Örnek" : "Onay bekliyor";
+            }
+            else if (e.Column == colControlFallbackTrail)
+            {
+                e.DisplayText = FallbackTexts.Readable(e.Value as string);
             }
             else if (e.Column == colControlLatencyMs && e.Value is int latency)
             {

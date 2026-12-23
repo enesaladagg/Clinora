@@ -1,5 +1,6 @@
 using Clinora.Business.Dtos;
 using Clinora.Entities.Common;
+using Clinora.Entities.Enums;
 using Clinora.UI.Common;
 
 namespace Clinora.UI.Reports;
@@ -42,8 +43,13 @@ internal sealed class PrescriptionReport : ClinicReport
 internal sealed class EpicrisisReport : ClinicReport
 {
     public EpicrisisReport(TreatmentDetail detail, string epicrisisText, DateTime printedLocal)
-        : base("Epikriz", detail.RecordType, printedLocal)
+        : base(IsDraft(detail) ? "Epikriz Taslağı" : "Epikriz", detail.RecordType, printedLocal)
     {
+        if (IsDraft(detail))
+        {
+            MarkAsDraft();
+        }
+
         AddFacts(
         [
             .. Facts.Of(detail),
@@ -74,7 +80,9 @@ internal sealed class EpicrisisReport : ClinicReport
             AddText(string.Join(Environment.NewLine, warnings), Tone.Danger.Fore);
         }
 
-        if (!string.IsNullOrWhiteSpace(detail.DiagnosisName))
+        // The drafted text already names the diagnosis; printing it twice looks like two diagnoses.
+        if (!string.IsNullOrWhiteSpace(detail.DiagnosisName)
+            && !epicrisisText.Contains(detail.DiagnosisName, StringComparison.CurrentCultureIgnoreCase))
         {
             AddHeading("Tanı");
             AddText($"{detail.DiagnosisCode} {detail.DiagnosisName}".Trim());
@@ -99,6 +107,9 @@ internal sealed class EpicrisisReport : ClinicReport
 
         AddSignature(detail.Document.DoctorName, detail.Document.DiplomaNumber);
     }
+
+    /// <summary>An open record can still change, so its paper must not pass for the final one.</summary>
+    private static bool IsDraft(TreatmentDetail detail) => detail.Status != TreatmentStatus.Completed;
 
     private static string Date(DateTime? utc)
         => utc is { } at ? ClinicTime.ToLocal(at).ToString("dd.MM.yyyy", TurkishText.Culture) : "—";

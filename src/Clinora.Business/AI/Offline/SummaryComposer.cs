@@ -17,7 +17,7 @@ internal static class SummaryComposer
               $"{history[0].DepartmentName} bölümünde{Suffix(history[0].Diagnosis)}.";
 
         var highlights = new List<string>();
-        highlights.AddRange(patient.Allergies.Select(a => $"Alerji: {a.Name}"));
+        highlights.AddRange(patient.Allergies.Select(a => $"Alerji: {a.Name}" + (a.Severity is null ? string.Empty : $" ({a.Severity})")));
         highlights.AddRange(patient.ChronicConditions.Select(c => $"Kronik hastalık: {c.Name}"));
         highlights.AddRange(patient.CurrentMedications.Select(m => $"Kullandığı ilaç: {m.Name}"));
         if (patient.HasPacemaker)

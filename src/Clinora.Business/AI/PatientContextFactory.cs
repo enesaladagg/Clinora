@@ -63,7 +63,7 @@ internal sealed class PatientContextFactory
             patient.Gender == Gender.Female ? "Kadın" : "Erkek",
             patient.Allergies
                 .Select(a => new AllergyContext(
-                    a.AllergenCode, PatientDataMinimizer.Mask(a.AllergenName, patient.FullName)))
+                    a.AllergenCode, PatientDataMinimizer.Mask(a.AllergenName, patient.FullName), SeverityWord(a.Severity)))
                 .ToList(),
             patient.ChronicConditions
                 .Select(c => new ConditionContext(c.Icd10Code, PatientDataMinimizer.Mask(c.Name, patient.FullName)))
@@ -76,6 +76,13 @@ internal sealed class PatientContextFactory
 
     public static ProposedDrug ToProposed(Medication medication)
         => new(medication.TradeName, medication.ActiveIngredient, medication.AtcCode, medication.DrugClass);
+
+    private static string SeverityWord(AllergySeverity severity) => severity switch
+    {
+        AllergySeverity.Severe => "ağır",
+        AllergySeverity.Moderate => "orta",
+        _ => "hafif",
+    };
 
     private static MedicationContext ToContext(Medication medication)
         => new(medication.TradeName, medication.ActiveIngredient, medication.DrugClass);

@@ -22,7 +22,7 @@ public partial class TreatmentForm
     private const string TransferCaption = "Sonucu Kayda Aktar";
     private const string ReviewCaption = "Okudum, Onayla";
     private const int PreviewRow = 2;
-    private const string SummaryCaption = "AI Özeti Al";
+    private const string SummaryCaption = "AI Hasta Özeti";
     private const string LiveCaption = "Öneriyi Aç";
     // Live suggestions start once the doctor pauses; short fragments are not worth a request.
     private const int LiveDelayMs = 3000;
@@ -432,7 +432,7 @@ public partial class TreatmentForm
         labelProvider.Text = response.IsOfflineFallback
             ? "Çevrimdışı Demo Motoru Aktif · kural tabanlı yanıt"
             : $"Yanıtlayan: {response.ProviderUsed} · {seconds} sn" + (response.FallbackTrail.Count > 0 ? " · yedek motor" : string.Empty);
-        labelProvider.ToolTip = response.FallbackTrail.Count == 0 ? string.Empty : string.Join(Environment.NewLine, response.FallbackTrail);
+        labelProvider.ToolTip = response.FallbackTrail.Count == 0 ? string.Empty : Ai.FallbackTexts.Readable(string.Join("; ", response.FallbackTrail));
         memoAiResult.Text = text;
         // The button says what it will really do: a closed record cannot be written to.
         _applySuggestion = _canEdit ? apply : null;

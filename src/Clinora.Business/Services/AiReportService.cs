@@ -117,7 +117,7 @@ internal sealed class AiReportService : IAiReportService
                 var own = reports[p.Id].ToList();
                 return new AiPatientOption(
                     p.Id, p.FullName, p.ProtocolNumber, mine.Contains(p.Id), own.Count,
-                    own.Count(r => r.ReviewedAt is null),
+                    own.Count(r => r.ReviewedAt is null && r.ModelId != AiAnalysisReport.SampleModelId),
                     own.Count == 0 ? null : own.Max(r => r.CreatedAt),
                     own.Max(r => r.HighestSeverity));
             })
@@ -151,7 +151,7 @@ internal sealed class AiReportService : IAiReportService
                 r.Id, r.CreatedAt, r.AnalysisType, r.Provider, r.ModelId, r.LatencyMs, r.FallbackTrail,
                 r.HighestSeverity, r.ReviewedAt, r.AnamnesisPayload, r.RiskPayload, r.PostCarePayload,
                 r.SummaryPayload,
-                mayReview && r.ReviewedAt is null
+                mayReview && r.ReviewedAt is null && r.ModelId != AiAnalysisReport.SampleModelId
                     && (r.TreatmentId is { } record ? ownRecords.Contains(record) : isOwnPatient)))
             .ToList();
     }

@@ -54,7 +54,7 @@ public partial class TreatmentForm : BaseEditForm
         GridHelpers.PromptForNewRows(viewFindings);
         gridFindings.DataSource = _findingRows;
 
-        btnSave.Click += (_, _) => Act(_ => Task.CompletedTask);
+        btnSave.Click += (_, _) => Act(_ => Task.CompletedTask, "Değişiklikler kaydedildi");
         btnStart.Click += (_, _) => Act(t => _treatments.StartAsync(_treatmentId, t));
         btnSuspend.Click += (_, _) => ActWithReason("Tedaviyi askıya al", (r, t) => _treatments.SuspendAsync(_treatmentId, r, t));
         btnResume.Click += (_, _) => Act(t => _treatments.ResumeAsync(_treatmentId, t));
@@ -80,6 +80,7 @@ public partial class TreatmentForm : BaseEditForm
         btnSessionCancel.Click += (_, _) => ForSession(s =>
             ActWithReason("Seansı iptal et", (r, t) => _treatments.CancelSessionAsync(_treatmentId, s.Id, r, t)));
         btnSessionCount.Click += (_, _) => ChangeSessionCount();
+        viewSessions.FocusedRowObjectChanged += (_, _) => UpdateSessionButtons();
 
         // The follow-up date becomes a real appointment in one step.
         dateFollowUp.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(
@@ -292,12 +293,53 @@ public partial class TreatmentForm : BaseEditForm
         static LayoutVisibility Visible(bool visible) => visible ? LayoutVisibility.Always : LayoutVisibility.Never;
     }
 
+    private bool _sessionWork;
+
+    /// <summary>Keeps the chosen session across a refresh while it is open; otherwise the next one to do is chosen.</summary>
+    private void FillSessions(TreatmentDetail detail)
+    {
+        var chosen = viewSessions.Focused<SessionDto>()?.Id;
+        var sessions = detail.Sessions.ToList();
+        gridSessions.DataSource = sessions;
+        var row = sessions.FindIndex(s => s.Id == chosen && s.Status == SessionStatus.Planned);
+        if (row < 0)
+        {
+            row = sessions.FindIndex(s => s.Status == SessionStatus.Planned);
+        }
+
+        if (row >= 0)
+        {
+            viewSessions.FocusedRowHandle = viewSessions.GetRowHandle(row);
+        }
+    }
+
+    /// <summary>Only a planned session can get a result; a finished one offers no buttons that would be refused.</summary>
+    private void UpdateSessionButtons()
+    {
+        var planned = viewSessions.Focused<SessionDto>()?.Status == SessionStatus.Planned;
+        btnSessionDone.Enabled = _sessionWork && planned;
+        btnSessionMissed.Enabled = _sessionWork && planned;
+        btnSessionCancel.Enabled = _canEdit && planned;
+    }
+
     private void ShowSessions(TreatmentDetail detail)
     {
         pageSessions.PageVisible = detail.IsTherapyPlan;
-        gridSessions.DataSource = detail.Sessions.ToList();
+        FillSessions(detail);
 
         chartPain.Series.Clear();
+        chartPain.Titles.Clear();
+        chartPain.Titles.Add(new ChartTitle
+        {
+            Text = "Ağrı skoru (0: ağrı yok, 10: en şiddetli)",
+            Font = ClinoraTheme.MetaStrong,
+            TextColor = ClinoraTheme.Ink,
+            Alignment = StringAlignment.Near,
+            EnableAntialiasing = DefaultBoolean.True,
+        });
+        chartPain.EmptyChartText.Text = "Henüz ağrı skoru girilmedi";
+        chartPain.EmptyChartText.TextColor = ClinoraTheme.Muted;
+        chartPain.EmptyChartText.Font = ClinoraTheme.Body;
         var series = new Series("Ağrı skoru", ViewType.Line);
         foreach (var session in detail.Sessions.Where(s => s.PainScore is not null))
         {
@@ -307,7 +349,11 @@ public partial class TreatmentForm : BaseEditForm
         series.View.Color = ClinoraTheme.Primary;
         // Without markers a single score would draw nothing.
         ((LineSeriesView)series.View).MarkerVisibility = DefaultBoolean.True;
-        chartPain.Series.Add(series);
+        if (series.Points.Count > 0)
+        {
+            chartPain.Series.Add(series);
+        }
+
         chartPain.Legend.Visibility = DefaultBoolean.False;
         chartPain.BorderOptions.Visibility = DefaultBoolean.False;
         if (chartPain.Diagram is XYDiagram diagram)
@@ -339,9 +385,8 @@ public partial class TreatmentForm : BaseEditForm
         btnComplete.Enabled = Can(TreatmentAction.Complete);
         btnCancelRecord.Enabled = Can(TreatmentAction.Cancel);
         btnSchedule.Enabled = _canEdit && abilities.AllowsScheduling;
-        btnSessionDone.Enabled = inProgress;
-        btnSessionMissed.Enabled = inProgress;
-        btnSessionCancel.Enabled = _canEdit;
+        _sessionWork = inProgress;
+        UpdateSessionButtons();
         btnSessionCount.Enabled = _canEdit && detail.IsTherapyPlan;
         btnPrescribe.Enabled = inProgress;
         btnDraft.Enabled = _canEdit;
@@ -462,7 +507,7 @@ public partial class TreatmentForm : BaseEditForm
     }
 
     /// <summary>Saves what was typed, applies the action and shows the fresh record.</summary>
-    private void Act(Func<CancellationToken, Task> action)
+    private void Act(Func<CancellationToken, Task> action, string? done = null)
         => Execute(async cancellationToken =>
         {
             await SaveClinicalAsync(cancellationToken);
@@ -474,6 +519,11 @@ public partial class TreatmentForm : BaseEditForm
             {
                 // Reloaded even after a rejected action: the save above changed the row version.
                 await RefreshAsync(cancellationToken);
+            }
+
+            if (done is not null)
+            {
+                Toast.Success(this, done);
             }
         });
 
