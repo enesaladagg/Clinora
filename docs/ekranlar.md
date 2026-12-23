@@ -106,6 +106,18 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 
 ![Seans sonucu](screenshots/30-seans-sonucu.png)
 
+### Tetkikler ve değişim grafiği
+
+![Tetkikler ve değişim grafiği](screenshots/36-tetkikler.png)
+
+### Tetkik isteme
+
+![Tetkik isteme](screenshots/37-tetkik-iste.png)
+
+### Tetkik sonucu girme
+
+![Tetkik sonucu girme](screenshots/38-tetkik-sonucu.png)
+
 ### Hekim kartı
 
 ![Hekim kartı](screenshots/31-hekim-karti.png)

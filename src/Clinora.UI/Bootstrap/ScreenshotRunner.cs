@@ -329,10 +329,40 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
             Part<XtraTabControl>(form, "tabs").SelectedTabPage = Part<XtraTabPage>(form, "pageSessions");
             return Task.CompletedTask;
         });
+        await CaptureLaboratoryAsync(plan.Id);
         // The seeded plan is fully booked; two more sessions leave room for the next one.
         await services.GetRequiredService<ITreatmentService>().ChangeSessionCountAsync(plan.Id, plan.Sessions.Count + 2);
         await CaptureAsync(_dialogs.Create<SessionForm>(new PlanTarget(plan.Id)), "29-seans-planla");
         await CaptureAsync(_dialogs.Create<SessionResultForm>(new SessionTarget(plan.Id, plan.Sessions.First(s => s.Status == SessionStatus.Planned).Id)), "30-seans-sonucu");
+    }
+
+    private async Task CaptureLaboratoryAsync(Guid planId)
+    {
+        var target = new TreatmentTarget(planId);
+        await CaptureAsync(_dialogs.Create<TreatmentForm>(target), "36-tetkikler", form =>
+        {
+            Part<XtraTabControl>(form, "tabs").SelectedTabPage = Part<XtraTabPage>(form, "pageLaboratory");
+            return Task.CompletedTask;
+        });
+        await CaptureAsync(_dialogs.Create<LabOrderForm>(target), "37-tetkik-iste", form =>
+        {
+            var tests = Part<GridView>(form, "viewTests");
+            tests.SelectRow(tests.LocateByValue("Name", "Hemoglobin"));
+            tests.SelectRow(tests.LocateByValue("Name", "Lökosit"));
+            return Task.CompletedTask;
+        });
+        var order = await services.GetRequiredService<ILabService>().OrderAsync(new LabOrderRequest
+        {
+            TreatmentId = planId, TestCodes = ["HGB", "WBC", "CRP", "DVIT"],
+        });
+        await CaptureAsync(_dialogs.Create<LabResultForm>(new LabOrderTarget(order)), "38-tetkik-sonucu", form =>
+        {
+            var results = Part<GridView>(form, "viewResults");
+            results.SetRowCellValue(0, "Value", 14.6m);
+            results.SetRowCellValue(1, "Value", 11.8m);
+            results.SetRowCellValue(2, "Value", 3.1m);
+            return Task.CompletedTask;
+        });
     }
 
     private async Task CaptureOrganizationAsync()
