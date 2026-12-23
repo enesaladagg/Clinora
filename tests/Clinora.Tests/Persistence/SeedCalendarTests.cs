@@ -55,6 +55,11 @@ public sealed class SeedCalendarTests
             t => t.Status == TreatmentStatus.InProgress && t.LabOrders.Count(o => o.Status == LabOrderStatus.Completed) == 3,
             cancellationToken));
 
+        // Reports never come from the future either, and at least one has a picture.
+        Assert.False(await context.ImagingOrders.AnyAsync(o => o.OrderedAt > utc || o.ReportedAt > utc, cancellationToken));
+        Assert.True(await context.ImagingOrders.AnyAsync(
+            o => o.Status == ImagingStatus.Reported && o.ImageCount == 1 && o.Images.Count == 1, cancellationToken));
+
         // Running the start-up again changes nothing.
         var before = await context.Appointments.CountAsync(cancellationToken) + await context.Patients.CountAsync(cancellationToken);
         await database.Services.GetRequiredService<IDatabaseInitializer>().InitializeAsync(cancellationToken: cancellationToken);

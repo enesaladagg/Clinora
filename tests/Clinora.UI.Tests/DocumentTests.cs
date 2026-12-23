@@ -7,7 +7,7 @@ using DevExpress.XtraReports.UI;
 
 namespace Clinora.UI.Tests;
 
-/// <summary>The printed prescription, epicrisis and laboratory report: a real PDF file with the right content.</summary>
+/// <summary>The printed prescription, epicrisis, laboratory and imaging report: a real PDF file with the right content.</summary>
 public sealed class DocumentTests
 {
     private static readonly DateTime Moment = new(2026, 12, 14, 9, 30, 0, DateTimeKind.Utc);
@@ -47,6 +47,22 @@ public sealed class DocumentTests
     private static LabResultDto Line(string code, string name, decimal? value, decimal? low, decimal? high, LabFlag? flag) => new(
         Guid.NewGuid(), Guid.NewGuid(), Moment, LabOrderStatus.Requested, code, name, "g/dL", value, low, high, flag, "", false, false);
 
+    private static byte[] PictureFile(int width, int height)
+    {
+        using var bitmap = new Bitmap(width, height);
+        using var stream = new MemoryStream();
+        bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+        return stream.ToArray();
+    }
+
+    private static ImagingDetail Imaging(int pictures, string findings = "Eklem aralığı dar.") => new(
+        new ImagingOrderDto(
+            Guid.NewGuid(), Guid.NewGuid(), "Şükrü Çığ", "P-000042", Moment, ImagingModality.XRay, "Diz", ImagingSide.Right,
+            "Kireçlenme var mı?", ImagingStatus.Reported, "Osteoartrit ile uyumlu.", pictures, "Uzm. Dr. Işıl Öz", true),
+        Detail(Prescription()).Document, null, Moment.AddHours(3), new DateOnly(2026, 12, 14), "Örnek Merkez", "Dr. Nermin Aksoy",
+        "Ön-arka ve yan grafi.", findings,
+        Enumerable.Range(1, pictures).Select(i => new ImagingImageDto(Guid.NewGuid(), $"cekim-{i}.png", PictureFile(60, 90))).ToList(), 1);
+
     [Fact]
     public async Task The_documents_are_written_as_pdf_files()
     {
@@ -61,7 +77,9 @@ public sealed class DocumentTests
             await ClinicalDocuments.WritePrescriptionAsync(detail, prescription, first);
             await ClinicalDocuments.WriteEpicrisisAsync(detail, "Hasta şifa ile taburcu edildi.", second);
             await ClinicalDocuments.WriteLaboratoryAsync(Laboratory(3), third);
-            foreach (var file in new[] { first, second, third })
+            var fourth = Path.Combine(folder, "goruntuleme.pdf");
+            await ClinicalDocuments.WriteImagingAsync(Imaging(1), fourth);
+            foreach (var file in new[] { first, second, third, fourth })
             {
                 var bytes = await File.ReadAllBytesAsync(file, TestContext.Current.CancellationToken);
                 Assert.True(bytes.Length > 2_000);
@@ -129,6 +147,49 @@ public sealed class DocumentTests
         Assert.Contains("Tetkik Ön Raporu", text, StringComparison.Ordinal);
         Assert.Contains("Bekleniyor", text, StringComparison.Ordinal);
         Assert.Contains("eksiktir", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_imaging_report_follows_the_usual_order_and_names_its_author()
+    {
+        var text = TextOf(new ImagingResultReport(Imaging(1)));
+        var last = -1;
+        foreach (var expected in new[]
+                 {
+                     "Görüntüleme Raporu", "Diz (sağ)", "Klinik bilgi", "Kireçlenme var mı?", "Teknik", "Ön-arka ve yan grafi.", "Bulgular",
+                     "Eklem aralığı dar.", "Sonuç", "Osteoartrit ile uyumlu.", "Çekim görüntüleri", "cekim-1.png",
+                 })
+        {
+            var position = text.IndexOf(expected, last + 1, StringComparison.Ordinal);
+            Assert.True(position > last, expected);
+            last = position;
+        }
+
+        Assert.Contains("Dr. Nermin Aksoy", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("10000000146", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Risk gerekçesi", text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 2)]
+    [InlineData(6, 2)]
+    public void All_pictures_share_one_extra_page(int pictures, int pages)
+    {
+        using var report = new ImagingResultReport(Imaging(pictures));
+        report.CreateDocument();
+        Assert.Equal(pages, report.Pages.Count);
+    }
+
+    [Fact]
+    public void A_large_picture_is_made_smaller_and_a_broken_one_is_refused()
+    {
+        using (var picture = ImagingPictures.Decode(PictureFile(400, 200), 100)!)
+        {
+            Assert.Equal(new Size(100, 50), picture.Size);
+        }
+
+        Assert.Null(ImagingPictures.Decode([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2], 100));
     }
 
     [Fact]
