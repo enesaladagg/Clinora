@@ -53,6 +53,7 @@ public partial class MainForm : RibbonForm
         _ai = ai;
         InitializeComponent();
         IconOptions.Icon = Branding.AppIcon;
+        ShowTitle();
         btnCloseAll.ImageOptions.SvgImage = Icons.Get("tabs");
         btnAccount.ImageOptions.SvgImage = Icons.Get("settings");
         btnSignOut.ImageOptions.SvgImage = Icons.Get("logout");
@@ -124,6 +125,7 @@ public partial class MainForm : RibbonForm
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        WindowFrame.ShowTaskbarIcon(this, Branding.AppIcon);
         // Reception has no dashboard and starts with today's list.
         if (OpenModule("dashboard") is null)
         {
@@ -143,6 +145,32 @@ public partial class MainForm : RibbonForm
 
         _open.Clear();
         base.OnFormClosed(e);
+    }
+
+    /// <summary>
+    /// The skin draws the window icon small and far from the text, so the logo is part of the title itself.
+    /// The taskbar keeps using the icon of the program.
+    /// </summary>
+    private void ShowTitle()
+    {
+        var size = LogicalToDeviceUnits(26);
+        var gap = LogicalToDeviceUnits(8);
+        var images = new DevExpress.Utils.ImageCollection { ImageSize = new Size(size + gap, size) };
+        using (var mark = Branding.CreateMark(size))
+        {
+            var logo = new Bitmap(size + gap, size);
+            using (var graphics = Graphics.FromImage(logo))
+            {
+                graphics.DrawImage(mark, 0, 0, size, size);
+            }
+
+            images.AddImage(logo, "logo");
+        }
+
+        Disposed += (_, _) => images.Dispose();
+        HtmlImages = images;
+        IconOptions.ShowIcon = false;
+        HtmlText = "<image=logo><size=+2>Clinora</size>";
     }
 
     private void BuildNavigation()

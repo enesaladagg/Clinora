@@ -148,7 +148,7 @@ partial class MainForm
         this.labelBrand.Size = new System.Drawing.Size(150, 36);
         this.labelBrand.Text = "Clinora";
         this.btnCollapse.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-        this.btnCollapse.ButtonStyle = DevExpress.XtraEditors.Controls.BorderStyles.UltraFlat;
+        this.btnCollapse.PaintStyle = DevExpress.XtraEditors.Controls.PaintStyles.Light;
         this.btnCollapse.Location = new System.Drawing.Point(184, 17);
         this.btnCollapse.Name = "btnCollapse";
         this.btnCollapse.Size = new System.Drawing.Size(34, 34);
@@ -165,7 +165,7 @@ partial class MainForm
         this.pillAi.Name = "pillAi";
         this.pillAi.Size = new System.Drawing.Size(212, 28);
         this.btnLeave.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-        this.btnLeave.ButtonStyle = DevExpress.XtraEditors.Controls.BorderStyles.UltraFlat;
+        this.btnLeave.PaintStyle = DevExpress.XtraEditors.Controls.PaintStyles.Light;
         this.btnLeave.Location = new System.Drawing.Point(10, 46);
         this.btnLeave.Name = "btnLeave";
         this.btnLeave.Size = new System.Drawing.Size(212, 38);
