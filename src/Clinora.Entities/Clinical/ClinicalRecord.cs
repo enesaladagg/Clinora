@@ -15,6 +15,7 @@ namespace Clinora.Entities.Clinical;
 public abstract class ClinicalRecord : BaseEntity
 {
     private readonly List<Prescription> _prescriptions = [];
+    private readonly List<LabOrder> _labOrders = [];
 
     public Guid PatientId { get; set; }
 
@@ -54,6 +55,8 @@ public abstract class ClinicalRecord : BaseEntity
     public ExaminationFindings? ExaminationFindings { get; set; }
 
     public IReadOnlyCollection<Prescription> Prescriptions => _prescriptions;
+
+    public IReadOnlyCollection<LabOrder> LabOrders => _labOrders;
 
     /// <summary>The behaviour of the current lifecycle state.</summary>
     public ITreatmentState State => TreatmentStates.For(Status);
@@ -126,6 +129,29 @@ public abstract class ClinicalRecord : BaseEntity
         var prescription = new Prescription { TreatmentId = Id, IssuedAt = nowUtc, Notes = notes };
         _prescriptions.Add(prescription);
         return prescription;
+    }
+
+    /// <summary>Asks for laboratory tests; the reference limits depend on the gender of the patient.</summary>
+    public LabOrder OrderLabTests(IEnumerable<LabTest> tests, Gender gender, DateTime nowUtc, string? notes = null)
+    {
+        if (!State.AllowsClinicalWork)
+        {
+            throw new InvalidStateTransitionException("Tetkik yalnızca devam eden bir kayıtta istenebilir.");
+        }
+
+        var order = new LabOrder { TreatmentId = Id, OrderedAt = nowUtc, Notes = notes };
+        foreach (var test in tests)
+        {
+            order.AddTest(test, gender);
+        }
+
+        if (order.Results.Count == 0)
+        {
+            throw new DomainException("En az bir tetkik seçin.");
+        }
+
+        _labOrders.Add(order);
+        return order;
     }
 
     public void EnsureEditable()

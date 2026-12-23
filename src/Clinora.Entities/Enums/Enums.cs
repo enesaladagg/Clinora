@@ -125,6 +125,21 @@ public enum SessionStatus
     Cancelled,
 }
 
+public enum LabOrderStatus
+{
+    Requested,
+    Completed,
+    Cancelled,
+}
+
+/// <summary>Where a laboratory value stands against its reference limits.</summary>
+public enum LabFlag
+{
+    Low,
+    Normal,
+    High,
+}
+
 public enum ExaminationSpecialty
 {
     General,

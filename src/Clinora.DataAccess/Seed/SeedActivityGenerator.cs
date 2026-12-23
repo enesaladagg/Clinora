@@ -30,6 +30,7 @@ internal sealed class SeedActivityGenerator
     private readonly DateTime _now;
     private readonly DateOnly _today;
     private readonly SeedSlotBook _slots;
+    private readonly SeedLaboratory _laboratory;
     private readonly List<Appointment> _consultationCandidates = [];
 
     public SeedActivityGenerator(
@@ -51,6 +52,7 @@ internal sealed class SeedActivityGenerator
         _now = now;
         _today = today;
         _slots = new SeedSlotBook(random);
+        _laboratory = new SeedLaboratory(now);
     }
 
     public void Generate()
@@ -112,6 +114,11 @@ internal sealed class SeedActivityGenerator
         if (target != TreatmentStatus.Planned)
         {
             plan.Start(createdAt);
+            if (!isDental)
+            {
+                _laboratory.FollowInflammation(plan, patient.Gender, createdAt);
+            }
+
         }
 
         // Electrotherapy is contraindicated with a pacemaker, so it is never seeded for such a patient.
@@ -337,6 +344,8 @@ internal sealed class SeedActivityGenerator
             CreatedAt = appointment.StartAt,
         };
         consultation.Start(appointment.StartAt);
+
+        _laboratory.OrderFor(consultation, patient.Gender, appointment, isOpen: outcome == Outcome.Open);
 
         // Prescriptions are seeded only for patients without a risk profile, so the history stays safe.
         var hasRiskProfile = patient.Allergies.Count > 0 || patient.ChronicConditions.Count > 0
