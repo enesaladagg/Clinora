@@ -79,6 +79,8 @@ internal sealed class AuditService : IAuditService
         await AddAsync<PrescriptionItem>(i => i.Prescription?.Treatment?.Patient?.DisplayName, i => i.Prescription!.Treatment!.Patient);
         await AddAsync<LabOrder>(o => o.Treatment?.Patient?.DisplayName, o => o.Treatment!.Patient);
         await AddAsync<LabResult>(r => r.LabOrder?.Treatment?.Patient?.DisplayName, r => r.LabOrder!.Treatment!.Patient);
+        await AddAsync<ImagingOrder>(o => o.Treatment?.Patient?.DisplayName, o => o.Treatment!.Patient);
+        // Pictures stay without a name: finding it would read them all from the database. Their order is logged with them.
         await AddAsync<AiAnalysisReport>(r => r.Patient?.DisplayName, r => r.Patient);
         await AddAsync<UserAccount>(u => u.Username);
         await AddAsync<Doctor>(d => d.DisplayName);

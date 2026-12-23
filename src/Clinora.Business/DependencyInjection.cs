@@ -60,6 +60,8 @@ public static class DependencyInjection
         services.AddTransient<IValidator<SessionScheduleModel>, SessionScheduleValidator>();
         services.AddTransient<IValidator<PrescriptionRequest>, PrescriptionValidator>();
         services.AddTransient<IValidator<LabOrderRequest>, LabOrderValidator>();
+        services.AddTransient<IValidator<ImagingOrderRequest>, ImagingOrderValidator>();
+        services.AddTransient<IValidator<ImagingReportModel>, ImagingReportValidator>();
         services.AddTransient<IValidator<LabResultsModel>, LabResultsValidator>();
     }
 
@@ -78,6 +80,7 @@ public static class DependencyInjection
         services.AddTransient<ITreatmentService, TreatmentService>();
         services.AddTransient<IPrescriptionService, PrescriptionService>();
         services.AddTransient<ILabService, LabService>();
+        services.AddTransient<IImagingService, ImagingService>();
         services.AddTransient<IAiReportService, AiReportService>();
         services.AddTransient<IValidator<AccountEditModel>, AccountValidator>();
         services.AddTransient<IUserAccountService, UserAccountService>();

@@ -208,3 +208,58 @@ public sealed class LabResultsModel
 
     public uint Version { get; set; }
 }
+
+public sealed record ImagingOrderDto(
+    Guid Id, Guid TreatmentId, string PatientName, string ProtocolNumber, DateTime OrderedAt, ImagingModality Modality,
+    string BodyPart, ImagingSide Side, string Question, ImagingStatus Status, string? Conclusion, int ImageCount,
+    string DoctorName, bool CanReport);
+
+public sealed record ImagingImageDto(Guid Id, string FileName, byte[] Content);
+
+/// <summary>One examination with its report and pictures, as the window and the printed document need it.</summary>
+public sealed record ImagingDetail(
+    ImagingOrderDto Order, DocumentFacts Document, string? RiskReason, DateTime? ReportedAt, DateOnly? PerformedOn,
+    string? Facility, string? ReportedBy, string? Technique, string? Findings,
+    IReadOnlyList<ImagingImageDto> Images, uint Version);
+
+public sealed class ImagingOrderRequest
+{
+    public Guid TreatmentId { get; set; }
+
+    public ImagingModality Modality { get; set; }
+
+    public string BodyPart { get; set; } = string.Empty;
+
+    public ImagingSide Side { get; set; }
+
+    public string Question { get; set; } = string.Empty;
+
+    public bool? MayBePregnant { get; set; }
+
+    public string? RiskReason { get; set; }
+}
+
+public sealed class ImagingReportModel
+{
+    public Guid OrderId { get; set; }
+
+    public DateOnly? PerformedOn { get; set; }
+
+    public string? Facility { get; set; }
+
+    public string ReportedBy { get; set; } = string.Empty;
+
+    public string? Technique { get; set; }
+
+    public string Findings { get; set; } = string.Empty;
+
+    public string Conclusion { get; set; } = string.Empty;
+
+    public List<NewImage> NewImages { get; set; } = [];
+
+    public List<Guid> RemovedImages { get; set; } = [];
+
+    public uint Version { get; set; }
+}
+
+public sealed record NewImage(string FileName, byte[] Content);

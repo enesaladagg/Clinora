@@ -218,3 +218,37 @@ internal sealed class LabResultsValidator : AbstractValidator<LabResultsModel>
             .WithMessage($"Sonuçlar 0 ile {LabResult.MaxValue:0} arasında olmalıdır.");
     }
 }
+
+internal sealed class ImagingOrderValidator : AbstractValidator<ImagingOrderRequest>
+{
+    public ImagingOrderValidator()
+    {
+        RuleFor(m => m.TreatmentId).NotEmpty().WithMessage("Tedavi kaydı seçin.");
+        RuleFor(m => m.Modality).IsInEnum().WithMessage("Görüntüleme yöntemini seçin.");
+        RuleFor(m => m.Side).IsInEnum().WithMessage("Tarafı seçin.");
+        RuleFor(m => m.BodyPart).NotEmpty().WithMessage("Bölgeyi seçin veya yazın.")
+            .MaximumLength(60).WithMessage("Bölge en fazla 60 karakter olabilir.");
+        RuleFor(m => m.Question).NotEmpty().WithMessage("Çekimin yanıtlaması gereken soruyu yazın.")
+            .MaximumLength(500).WithMessage("Klinik soru en fazla 500 karakter olabilir.");
+        RuleFor(m => m.RiskReason).MaximumLength(500).WithMessage("Gerekçe en fazla 500 karakter olabilir.");
+    }
+}
+
+internal sealed class ImagingReportValidator : AbstractValidator<ImagingReportModel>
+{
+    public ImagingReportValidator()
+    {
+        RuleFor(m => m.OrderId).NotEmpty().WithMessage("Görüntüleme istemi seçin.");
+        RuleFor(m => m.PerformedOn).NotNull().WithMessage("Çekim tarihini girin.");
+        RuleFor(m => m.Facility).MaximumLength(120).WithMessage("Çekim yeri en fazla 120 karakter olabilir.");
+        RuleFor(m => m.ReportedBy).NotEmpty().WithMessage("Raporu yazan hekimi girin.")
+            .MaximumLength(120).WithMessage("Hekim adı en fazla 120 karakter olabilir.");
+        RuleFor(m => m.Technique).MaximumLength(500).WithMessage("Teknik en fazla 500 karakter olabilir.");
+        RuleFor(m => m.Findings).NotEmpty().WithMessage("Bulguları yazın.")
+            .MaximumLength(4000).WithMessage("Bulgular en fazla 4000 karakter olabilir.");
+        RuleFor(m => m.Conclusion).NotEmpty().WithMessage("Sonucu yazın.")
+            .MaximumLength(2000).WithMessage("Sonuç en fazla 2000 karakter olabilir.");
+        RuleForEach(m => m.NewImages).Must(i => i.FileName.Length is > 0 and <= 200)
+            .WithMessage("Görüntü dosyasının adı en fazla 200 karakter olabilir.");
+    }
+}
