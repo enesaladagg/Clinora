@@ -30,7 +30,7 @@ internal static class ClinoraTheme
     public static readonly Color Border = Color.FromArgb(228, 233, 240);
     public static readonly Color Gridline = Color.FromArgb(238, 242, 246);
     public static readonly Color RowHover = Color.FromArgb(248, 250, 252);
-    public static readonly Color RowFocus = Color.FromArgb(236, 246, 247);
+    public static readonly Color RowFocus = Color.FromArgb(211, 233, 235);
 
     // Text.
     public static readonly Color Ink = Color.FromArgb(15, 23, 42);

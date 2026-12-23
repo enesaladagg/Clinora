@@ -21,7 +21,9 @@ internal static class StatusTones
     public static Tone? Of(object? value) => value switch
     {
         AppointmentStatus.Scheduled or TreatmentStatus.Planned or SessionStatus.Planned => Tone.Info,
-        AppointmentStatus.Confirmed or TreatmentStatus.InProgress => Tone.Brand,
+        // Next to "planned" in blue and "completed" in green, teal could not be told apart in the calendar.
+        AppointmentStatus.Confirmed => Tone.Violet,
+        TreatmentStatus.InProgress => Tone.Brand,
         AppointmentStatus.CheckedIn or TreatmentStatus.Suspended => Tone.Warning,
         AppointmentStatus.Completed or TreatmentStatus.Completed or SessionStatus.Completed => Tone.Success,
         AppointmentStatus.NoShow or SessionStatus.Missed => Tone.Danger,
@@ -33,6 +35,17 @@ internal static class StatusTones
         AuditAction.SignInFailed => Tone.Danger,
         AuditAction.Deleted => Tone.Warning,
         _ => null,
+    };
+
+    /// <summary>The lively colour of an appointment status for small marks, where the dark text colours look alike.</summary>
+    public static Color Mark(AppointmentStatus status) => status switch
+    {
+        AppointmentStatus.Scheduled => Color.FromArgb(14, 132, 209),
+        AppointmentStatus.Confirmed => Color.FromArgb(124, 92, 224),
+        AppointmentStatus.CheckedIn => Color.FromArgb(217, 119, 6),
+        AppointmentStatus.Completed => Color.FromArgb(22, 163, 110),
+        AppointmentStatus.NoShow => Color.FromArgb(214, 56, 56),
+        _ => ClinoraTheme.Slate,
     };
 
     /// <summary>The solid colour of a plan status for chart bars.</summary>

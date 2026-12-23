@@ -116,7 +116,9 @@ internal sealed class DashboardService : IDashboardService
             ? await OwnPatientCountAsync(work, own, cancellationToken)
             : await work.Patients.CountAsync(cancellationToken: cancellationToken);
 
-        var departmentOf = doctors.ToDictionary(d => d.Id, d => d.Department);
+        // Each doctor carries a copy of the department, so the figures are grouped by its id.
+        var departmentOf = doctors.ToDictionary(d => d.Id, d => d.DepartmentId);
+        var departments = doctors.Select(d => d.Department).OfType<Department>().DistinctBy(d => d.Id).ToDictionary(d => d.Id);
         var held = appointments.Where(a => a.BlocksSlot).ToList();
         // Counted like the list of the day: a patient who did not come still had an appointment.
         var booked = appointments.Where(a => a.Status != AppointmentStatus.Cancelled).ToList();
@@ -149,7 +151,9 @@ internal sealed class DashboardService : IDashboardService
                 appointments.Count(a => a.Status is AppointmentStatus.Completed or AppointmentStatus.NoShow)),
             ByDepartment: booked
                 .GroupBy(a => departmentOf.GetValueOrDefault(a.DoctorId))
-                .Select(g => new NamedCount(g.Key?.Name ?? string.Empty, g.Count(), g.Key?.ColorArgb))
+                .Select(g => departments.TryGetValue(g.Key, out var department)
+                    ? new NamedCount(department.Name, g.Count(), department.ColorArgb)
+                    : new NamedCount(string.Empty, g.Count()))
                 .OrderByDescending(c => c.Count)
                 .ToList(),
             ByDay: EveryDay(from, to, booked),

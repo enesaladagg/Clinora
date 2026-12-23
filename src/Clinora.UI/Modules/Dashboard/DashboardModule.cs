@@ -134,7 +134,7 @@ public partial class DashboardModule : BaseModuleControl
         if (next >= 0)
         {
             viewToday.FocusedRowHandle = next;
-            viewToday.TopRowIndex = next;
+            viewToday.ShowFrom(next);
         }
     }
 
@@ -344,7 +344,10 @@ public partial class DashboardModule : BaseModuleControl
             chart.Legend.TextColor = ClinoraTheme.Ink;
             chart.Legend.Font = ChartText;
             chart.Legend.EnableAntialiasing = DefaultBoolean.True;
-            chart.Legend.VerticalIndent = 8;
+            chart.Legend.VerticalIndent = 2;
+            // One column, also in a small window: a second one would leave no room for the ring.
+            chart.Legend.Direction = LegendDirection.TopToBottom;
+            chart.Legend.MaxVerticalPercentage = 100;
             chart.Legend.TextOffset = 8;
             chart.Legend.MarkerSize = new Size(12, 12);
             // Plain colour squares instead of the default little ring segments.

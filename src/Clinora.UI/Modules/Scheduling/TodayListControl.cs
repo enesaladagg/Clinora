@@ -94,7 +94,7 @@ public partial class TodayListControl : BaseModuleControl
             gridView.FocusedRowHandle = gridView.GetRowHandle(row);
             if (opening)
             {
-                gridView.TopRowIndex = Math.Max(0, gridView.GetVisibleIndex(gridView.FocusedRowHandle) - 2);
+                gridView.ShowFrom(gridView.GetVisibleIndex(gridView.FocusedRowHandle) - 2);
             }
         }
 

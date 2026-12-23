@@ -125,6 +125,7 @@ public sealed class DashboardTests : IClassFixture<BusinessFixture>
         // Every day of the range is there, also the empty ones, and the colours are those of the departments.
         Assert.Equal(38, snapshot.ByDay.Count);
         Assert.All(snapshot.ByDepartment, d => Assert.NotNull(d.ColorArgb));
+        Assert.Equal(snapshot.ByDepartment.Count, snapshot.ByDepartment.Select(d => d.Name).Distinct().Count());
         // The seed keeps several plans running around today; older ones stay outside the range.
         Assert.True(snapshot.TherapyPlanStatuses.Sum(s => s.Count) >= 6);
 

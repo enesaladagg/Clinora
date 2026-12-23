@@ -69,7 +69,7 @@ partial class AiReportListControl
         this.btnReview.StyleController = this.layoutMain;
         this.layoutMain.Controls.Add(this.btnReview);
         this.chkMine.Name = "chkMine";
-        this.chkMine.Properties.Caption = "Yalnız hastalarım";
+        this.chkMine.Properties.Caption = "Yalnızca hastalarım";
         this.chkMine.StyleController = this.layoutMain;
         this.layoutMain.Controls.Add(this.chkMine);
         this.itemChkMine.Control = this.chkMine;
@@ -78,7 +78,7 @@ partial class AiReportListControl
         this.itemChkMine.OptionsTableLayoutItem.RowIndex = 0;
         this.itemChkMine.OptionsTableLayoutItem.ColumnIndex = 2;
         this.chkWithReports.Name = "chkWithReports";
-        this.chkWithReports.Properties.Caption = "Yalnız AI kaydı olanlar";
+        this.chkWithReports.Properties.Caption = "Yalnızca AI kaydı olanlar";
         this.chkWithReports.StyleController = this.layoutMain;
         this.layoutMain.Controls.Add(this.chkWithReports);
         this.itemChkWithReports.Control = this.chkWithReports;
@@ -173,8 +173,8 @@ partial class AiReportListControl
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Clear();
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 300D });
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 150D });
-        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 140D });
-        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 180D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 165D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 190D });
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 34D });
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 55D });

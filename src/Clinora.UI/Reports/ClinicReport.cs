@@ -41,7 +41,7 @@ internal abstract class ClinicReport : XtraReport
         });
         header.Controls.Add(Label("Clinora", 60, 4, 260, 28, new DXFont("Segoe UI Semibold", 17F), ClinoraTheme.Ink));
         header.Controls.Add(Label("Klinik yönetimi ve tedavi takibi", 60, 32, 300, 20, new DXFont("Segoe UI", 9F), ClinoraTheme.Muted));
-        header.Controls.Add(Label(title, 367, 4, 360, 28, new DXFont("Segoe UI Semibold", 17F), ClinoraTheme.Primary, TextAlignment.MiddleRight));
+        header.Controls.Add(Label(title, 367, 0, 360, 34, new DXFont("Segoe UI Semibold", 17F), ClinoraTheme.Primary, TextAlignment.MiddleRight));
         header.Controls.Add(Label(
             $"{reference}   ·   {dateLocal.ToString("dd.MM.yyyy HH:mm", TurkishText.Culture)}".TrimStart(' ', '·'),
             327, 32, 400, 20, new DXFont("Segoe UI", 9F), ClinoraTheme.Muted, TextAlignment.MiddleRight));

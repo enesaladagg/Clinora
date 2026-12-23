@@ -3,6 +3,7 @@ using DevExpress.XtraEditors.Repository;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraGrid.Views.Grid.ViewInfo;
 
 namespace Clinora.UI.Common;
 
@@ -18,6 +19,33 @@ internal static class GridHelpers
         }
 
         ShowEmptyText(views);
+    }
+
+    /// <summary>Scrolls so that the row is near the top, but never past the end: that would leave the list half blank.</summary>
+    public static void ShowFrom(this GridView view, int row)
+    {
+        if (view.GetViewInfo() is GridViewInfo { RowsInfo.Count: > 0 } info)
+        {
+            var fitting = info.ViewRects.Rows.Height / Math.Max(1, info.RowsInfo[0].TotalBounds.Height);
+            view.TopRowIndex = Math.Max(0, Math.Min(row, view.RowCount - fitting));
+            return;
+        }
+
+        // A grid that was never drawn does not know its row heights yet; it is asked again after the first drawing.
+        var grid = view.GridControl;
+        grid.Paint += OnFirstPaint;
+
+        void OnFirstPaint(object? sender, PaintEventArgs e)
+        {
+            grid.Paint -= OnFirstPaint;
+            grid.BeginInvoke(() =>
+            {
+                if (view.RowCount > 0)
+                {
+                    view.ShowFrom(row);
+                }
+            });
+        }
     }
 
     /// <summary>

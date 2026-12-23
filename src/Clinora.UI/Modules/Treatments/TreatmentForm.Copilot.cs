@@ -367,7 +367,7 @@ public partial class TreatmentForm
 
         // Says whether a model looked at all, so rule results are not mistaken for AI agreement.
         text.AppendLine().AppendLine(response.IsOfflineFallback
-            ? "Yapay zekaya ulaşılamadı; yalnızca güvenlik kuralları çalıştı."
+            ? "Yapay zekâya ulaşılamadı; yalnızca güvenlik kuralları çalıştı."
             : result.Findings.Any(f => f.Source == FindingSource.Ai)
                 ? $"{response.ProviderUsed} yukarıdaki ek uyarıları bildirdi."
                 : $"{response.ProviderUsed} kuralların dışında ek bir risk bildirmedi.");

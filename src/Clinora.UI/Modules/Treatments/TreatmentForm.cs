@@ -81,6 +81,14 @@ public partial class TreatmentForm : BaseEditForm
             ActWithReason("Seansı iptal et", (r, t) => _treatments.CancelSessionAsync(_treatmentId, s.Id, r, t)));
         btnSessionCount.Click += (_, _) => ChangeSessionCount();
         viewSessions.FocusedRowObjectChanged += (_, _) => UpdateSessionButtons();
+        // The list is laid out only when its tab opens, so the chosen session is brought into view then.
+        tabs.SelectedPageChanged += (_, e) =>
+        {
+            if (e.Page == pageSessions)
+            {
+                BeginInvoke(() => viewSessions.ShowFrom(viewSessions.GetVisibleIndex(viewSessions.FocusedRowHandle) - 2));
+            }
+        };
 
         // The follow-up date becomes a real appointment in one step.
         dateFollowUp.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(
@@ -361,6 +369,10 @@ public partial class TreatmentForm : BaseEditForm
             // The score always runs from 0 to 10, so a small change does not look dramatic.
             diagram.AxisY.WholeRange.SetMinMaxValues(0, 10);
             diagram.AxisY.VisualRange.SetMinMaxValues(0, 10);
+            diagram.AxisY.WholeRange.SideMarginsValue = 0;
+            diagram.AxisY.VisualRange.SideMarginsValue = 0;
+            diagram.AxisY.NumericScaleOptions.AutoGrid = false;
+            diagram.AxisY.NumericScaleOptions.GridSpacing = 2;
             diagram.AxisY.GridLines.Color = ClinoraTheme.Gridline;
             diagram.AxisX.Label.Font = diagram.AxisY.Label.Font = ClinoraTheme.Meta;
             diagram.AxisX.Label.TextColor = diagram.AxisY.Label.TextColor = ClinoraTheme.Muted;

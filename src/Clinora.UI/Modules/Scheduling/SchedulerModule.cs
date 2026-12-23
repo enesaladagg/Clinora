@@ -50,7 +50,7 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         ConfigureScheduler();
         AppointmentStatus[] shown =
             [AppointmentStatus.Scheduled, AppointmentStatus.Confirmed, AppointmentStatus.CheckedIn, AppointmentStatus.Completed, AppointmentStatus.NoShow];
-        labelHint.Show(shown.Select(s => (Captions.Of(s), StatusTones.Of(s)!.Fore)).ToList());
+        labelHint.Show(shown.Select(s => (Captions.Of(s), StatusTones.Mark(s))).ToList());
 
         btnNew.Click += (_, _) => CreateNew();
         btnDay.Click += (_, _) => SwitchView(SchedulerViewType.Day);
@@ -102,8 +102,6 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
             view.AppointmentDisplayOptions.EndTimeVisibility = AppointmentTimeVisibility.Never;
             // Drawn at the real time: rounded to half hours, 10:30-11:15 and 11:15-12:00 would look like a double booking.
             view.AppointmentDisplayOptions.SnapToCellsMode = AppointmentSnapToCellsMode.Never;
-            // The free strip beside a visit stays wide enough for a double click, names get the rest.
-            view.AppointmentDisplayOptions.ColumnPadding.Right = LogicalToDeviceUnits(6);
         }
 
         // Rows of a quarter of an hour: the shortest visit is still tall enough for the name of the patient.
@@ -380,7 +378,7 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
 
         var box = Rectangle.Inflate(e.Bounds, -1, -1);
         BadgePainter.Fill(e.Cache, box, LogicalToDeviceUnits(5), tone.Back, info.Selected ? tone.Fore : null);
-        e.Cache.FillRectangle(tone.Fore, new Rectangle(box.X, box.Y + LogicalToDeviceUnits(3), LogicalToDeviceUnits(3), Math.Max(1, box.Height - LogicalToDeviceUnits(6))));
+        e.Cache.FillRectangle(StatusTones.Mark(appointment.Status), new Rectangle(box.X, box.Y + LogicalToDeviceUnits(3), LogicalToDeviceUnits(3), Math.Max(1, box.Height - LogicalToDeviceUnits(6))));
         e.Handled = true;
     }
 
