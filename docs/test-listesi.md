@@ -65,6 +65,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] İnternet yokken yanıt çevrimdışı motordan gelir ve bu ekranda yazar.
 - [ ] **Tetkikler** sekmesinde tetkik istenir, sonuç girilir; sınır dışı değer kırmızıdır ve grafik seçili tetkike göre değişir.
 - [ ] Tamamlanmış muayenede yeni tetkik istenemez, bekleyen sonuç girilebilir.
+- [ ] Menüdeki **Tetkikler** ekranı bütün hastaların sonuçlarını listeler; **Yalnızca sonuç bekleyenler** gelmeyenleri bırakır.
 - [ ] Reçete ve epikriz PDF'i açılır; Türkçe harfler ve tablo doğrudur.
 - [ ] Tamamlanmamış kaydın epikriz PDF'i "Epikriz Taslağı" başlığı ve TASLAK damgası taşır.
 - [ ] Tedavi planında **Seanslar** sekmesi sıradaki seans seçili açılır.
@@ -73,7 +74,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 
 ### 2.4 Yönetici (`admin`)
 
-- [ ] Menüde **Muayene ve Tedavi** ile **AI Rapor Geçmişi** yoktur.
+- [ ] Menüde **Muayene ve Tedavi**, **Tetkikler** ve **AI Rapor Geçmişi** yoktur.
 - [ ] Yeni hekim, çalışma saati ve giriş hesabı eklenir; yeni hesapla giriş yapılır.
 - [ ] Giriş hesabı, parola boş bırakılarak düzenlenir ve eski parola çalışmaya devam eder.
 - [ ] Geçmişi olan hekim silinemez ve neden söylenir.

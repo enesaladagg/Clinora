@@ -36,6 +36,10 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 
 ![Muayene ve tedavi listesi](screenshots/08-muayene-ve-tedavi.png)
 
+### Tetkikler
+
+![Tetkikler](screenshots/15-tetkik-listesi.png)
+
 ### AI rapor geçmişi
 
 ![AI rapor geçmişi](screenshots/09-ai-rapor-gecmisi.png)
@@ -106,9 +110,9 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 
 ![Seans sonucu](screenshots/30-seans-sonucu.png)
 
-### Tetkikler ve değişim grafiği
+### Muayenede tetkikler ve değişim grafiği
 
-![Tetkikler ve değişim grafiği](screenshots/36-tetkikler.png)
+![Muayenede tetkikler ve değişim grafiği](screenshots/36-tetkikler.png)
 
 ### Tetkik isteme
 

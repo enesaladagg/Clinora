@@ -28,7 +28,7 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
   hastaya elektroterapi planlanamaz.
 - **Yapay zekâ önerir, hekim karar verir.** Gemini yanıt vermezse Groq, o da olmazsa çevrimdışı kural motoru devreye girer.
   Kuralların bulduğu riski yapay zekâ silemez.
-- **Tetkik sonucu tek başına kalmaz.** Sınır dışı değer kırmızıdır; aynı tetkikin önceki sonuçları grafikte yan yana durur.
+- **Tetkik sonucu tek başına kalmaz.** Sınır dışı değer kırmızıdır; aynı tetkikin önceki sonuçları grafikte yan yana durur. Bekleyen sonuçlar menüdeki Tetkikler ekranında listelenir.
 - **Çakışan randevu iki kez engellenir.** Uygulama boş saatleri gösterir, PostgreSQL kısıtı aynı anda gelen iki kaydı da reddeder.
 - **Kim ne yaptı, bellidir.** Girişler, kayıt görüntüleme ve değişiklikler işlem geçmişinde; tıbbi değerin kendisi yazılmaz.
 - **PDF çıktıları.** Reçete, epikriz ve listeler.
