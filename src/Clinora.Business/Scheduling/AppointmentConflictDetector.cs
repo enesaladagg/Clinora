@@ -47,13 +47,13 @@ internal sealed class AppointmentConflictDetector
             .ListAsync(h => h.DoctorId == doctorId, cancellationToken);
         if (!SchedulingRules.IsWithinWorkingHours(hours, startUtc, endUtc))
         {
-            conflicts.Add(new(ConflictKind.OutsideWorkingHours, "Seçilen saat doktorun çalışma saatleri dışında."));
+            conflicts.Add(new(ConflictKind.OutsideWorkingHours, "Seçilen saat hekimin çalışma saatleri dışında."));
         }
 
         if (await work.Appointments.HasDoctorOverlapAsync(
                 doctorId, startUtc, endUtc, excludedAppointmentId, cancellationToken))
         {
-            conflicts.Add(new(ConflictKind.DoctorBusy, "Doktorun bu saatte başka bir randevusu var."));
+            conflicts.Add(new(ConflictKind.DoctorBusy, "Hekimin bu saatte başka bir randevusu var."));
         }
 
         if (await work.Appointments.HasPatientOverlapAsync(

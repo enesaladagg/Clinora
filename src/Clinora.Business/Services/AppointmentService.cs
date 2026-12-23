@@ -139,7 +139,7 @@ internal sealed class AppointmentService : IAppointmentService
                 var linked = await work.ClinicalRecords.AnyAsync(r => r.AppointmentId == id, cancellationToken);
                 if (linked && (appointment.DoctorId != model.DoctorId || appointment.PatientId != model.PatientId))
                 {
-                    throw new DomainException("Muayenesi açılmış randevunun hastası veya doktoru değiştirilemez.");
+                    throw new DomainException("Muayenesi açılmış randevunun hastası veya hekimi değiştirilemez.");
                 }
 
                 await _conflicts.EnsureBookableAsync(
@@ -284,7 +284,7 @@ internal sealed class AppointmentService : IAppointmentService
 
         if (session.Plan!.DoctorId != appointment.DoctorId || session.Plan.PatientId != appointment.PatientId)
         {
-            throw new DomainException("Tedavi seansının hastası veya doktoru değiştirilemez.");
+            throw new DomainException("Tedavi seansının hastası veya hekimi değiştirilemez.");
         }
 
         session.PlannedAt = appointment.StartAt;

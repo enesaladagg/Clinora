@@ -141,7 +141,7 @@ internal sealed class DepartmentService : IDepartmentService
         if (await work.Repository<Doctor>().AnyAsync(d => d.DepartmentId == id, cancellationToken)
             || await work.ClinicalRecords.AnyAsync(r => r.DepartmentId == id, cancellationToken))
         {
-            throw new DomainException("Doktoru veya tıbbi kaydı olan bölüm silinemez.");
+            throw new DomainException("Hekimi veya tıbbi kaydı olan bölüm silinemez.");
         }
 
         work.Repository<Department>().Remove(department);

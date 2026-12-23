@@ -58,7 +58,7 @@ internal sealed class EfUnitOfWork : IUnitOfWork
     {
         PostgresErrorCodes.ExclusionViolation when postgres.ConstraintName == "ex_appointments_patient_overlap"
             => "Hastanın bu saatte başka bir randevusu var.",
-        PostgresErrorCodes.ExclusionViolation => "Doktorun bu saatte başka bir randevusu var.",
+        PostgresErrorCodes.ExclusionViolation => "Hekimin bu saatte başka bir randevusu var.",
         PostgresErrorCodes.UniqueViolation => "Aynı bilgilerle bir kayıt zaten var.",
         PostgresErrorCodes.ForeignKeyViolation => "Kayıt başka kayıtlarla bağlantılı olduğu için bu işlem yapılamaz.",
         PostgresErrorCodes.CheckViolation => "Girilen değerlerden biri izin verilen aralıkta değil.",

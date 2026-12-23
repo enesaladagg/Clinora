@@ -115,7 +115,7 @@ internal sealed class AppointmentValidator : AbstractValidator<AppointmentEditMo
     public AppointmentValidator()
     {
         RuleFor(m => m.PatientId).NotEmpty().WithMessage("Hasta seçin.");
-        RuleFor(m => m.DoctorId).NotEmpty().WithMessage("Doktor seçin.");
+        RuleFor(m => m.DoctorId).NotEmpty().WithMessage("Hekim seçin.");
         RuleFor(m => m.StartAt).Must(d => d.Kind == DateTimeKind.Utc).WithMessage("Başlangıç zamanı UTC olmalıdır.");
         RuleFor(m => m.EndAt)
             .Must((model, end) => end.Kind == DateTimeKind.Utc && end > model.StartAt)
