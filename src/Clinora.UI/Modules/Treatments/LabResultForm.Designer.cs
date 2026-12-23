@@ -139,7 +139,7 @@ partial class LabResultForm
         this.errorProvider.ContainerControl = this;
         this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-        this.ClientSize = new System.Drawing.Size(640, 420);
+        this.ClientSize = new System.Drawing.Size(640, 360);
         this.Controls.Add(this.layoutMain);
         this.Name = "LabResultForm";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;

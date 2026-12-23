@@ -382,6 +382,8 @@ public partial class TreatmentForm : BaseEditForm
             diagram.AxisX.Label.Font = diagram.AxisY.Label.Font = ClinoraTheme.Meta;
             diagram.AxisX.Label.TextColor = diagram.AxisY.Label.TextColor = ClinoraTheme.Muted;
             diagram.DefaultPane.BorderVisible = false;
+            // The chart hides its axes by itself when it is small; the dates and scores must stay readable.
+            diagram.AxisX.Visibility = diagram.AxisY.Visibility = DefaultBoolean.True;
         }
     }
 

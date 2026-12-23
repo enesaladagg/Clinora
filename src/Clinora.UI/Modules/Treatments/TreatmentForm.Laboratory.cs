@@ -121,6 +121,7 @@ public partial class TreatmentForm
         series.Label.TextPattern = "{V:0.##}";
         series.Label.Font = ClinoraTheme.MetaStrong;
         series.Label.TextColor = ClinoraTheme.Ink;
+        series.Label.EnableAntialiasing = DefaultBoolean.True;
         series.Label.BackColor = Color.Transparent;
         series.Label.Border.Visibility = DefaultBoolean.False;
         series.Label.LineVisibility = DefaultBoolean.False;
@@ -155,5 +156,7 @@ public partial class TreatmentForm
         diagram.AxisX.Label.Font = axis.Label.Font = ClinoraTheme.Meta;
         diagram.AxisX.Label.TextColor = axis.Label.TextColor = ClinoraTheme.Muted;
         diagram.DefaultPane.BorderVisible = false;
+        // The chart hides its axes by itself when it is small; the dates and scores must stay readable.
+        diagram.AxisX.Visibility = diagram.AxisY.Visibility = DefaultBoolean.True;
     }
 }
