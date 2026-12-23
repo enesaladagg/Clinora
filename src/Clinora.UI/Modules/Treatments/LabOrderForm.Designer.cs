@@ -1,0 +1,187 @@
+﻿namespace Clinora.UI.Modules.Treatments;
+
+partial class LabOrderForm
+{
+    private System.ComponentModel.IContainer components = null;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && components != null)
+        {
+            components.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void InitializeComponent()
+    {
+        this.components = new System.ComponentModel.Container();
+        this.layoutMain = new DevExpress.XtraLayout.LayoutControl();
+        this.layoutMainRoot = new DevExpress.XtraLayout.LayoutControlGroup();
+        this.gridTests = new DevExpress.XtraGrid.GridControl();
+        this.viewTests = new DevExpress.XtraGrid.Views.Grid.GridView();
+        this.colTestsPanel = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colTestsName = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colTestsUnit = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.colTestsRange = new DevExpress.XtraGrid.Columns.GridColumn();
+        this.itemGridTests = new DevExpress.XtraLayout.LayoutControlItem();
+        this.labelSelection = new DevExpress.XtraEditors.LabelControl();
+        this.itemLabelSelection = new DevExpress.XtraLayout.LayoutControlItem();
+        this.txtNotes = new DevExpress.XtraEditors.TextEdit();
+        this.itemTxtNotes = new DevExpress.XtraLayout.LayoutControlItem();
+        this.btnSave = new DevExpress.XtraEditors.SimpleButton();
+        this.itemBtnSave = new DevExpress.XtraLayout.LayoutControlItem();
+        this.btnCancel = new DevExpress.XtraEditors.SimpleButton();
+        this.itemBtnCancel = new DevExpress.XtraLayout.LayoutControlItem();
+        this.errorProvider = new DevExpress.XtraEditors.DXErrorProvider.DXErrorProvider(this.components);
+        ((System.ComponentModel.ISupportInitialize)(this.layoutMain)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.layoutMainRoot)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.gridTests)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.viewTests)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemGridTests)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemLabelSelection)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.txtNotes.Properties)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemTxtNotes)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnSave)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnCancel)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.errorProvider)).BeginInit();
+        this.layoutMain.SuspendLayout();
+        this.SuspendLayout();
+        this.gridTests.Name = "gridTests";
+        this.gridTests.MainView = this.viewTests;
+        this.gridTests.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { this.viewTests });
+        this.viewTests.GridControl = this.gridTests;
+        this.viewTests.Name = "viewTests";
+        this.viewTests.OptionsView.ShowGroupPanel = false;
+        this.colTestsPanel.Caption = "Grup";
+        this.colTestsPanel.FieldName = "Panel";
+        this.colTestsPanel.Name = "colTestsPanel";
+        this.colTestsPanel.Visible = true;
+        this.colTestsPanel.VisibleIndex = 0;
+        this.colTestsPanel.Width = 150;
+        this.colTestsName.Caption = "Tetkik";
+        this.colTestsName.FieldName = "Name";
+        this.colTestsName.Name = "colTestsName";
+        this.colTestsName.Visible = true;
+        this.colTestsName.VisibleIndex = 1;
+        this.colTestsName.Width = 230;
+        this.colTestsUnit.Caption = "Birim";
+        this.colTestsUnit.FieldName = "Unit";
+        this.colTestsUnit.Name = "colTestsUnit";
+        this.colTestsUnit.Visible = true;
+        this.colTestsUnit.VisibleIndex = 2;
+        this.colTestsUnit.Width = 90;
+        this.colTestsRange.Caption = "Referans";
+        this.colTestsRange.FieldName = "Range";
+        this.colTestsRange.Name = "colTestsRange";
+        this.colTestsRange.Visible = true;
+        this.colTestsRange.VisibleIndex = 3;
+        this.colTestsRange.Width = 120;
+        this.viewTests.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { this.colTestsPanel, this.colTestsName, this.colTestsUnit, this.colTestsRange });
+        this.layoutMain.Controls.Add(this.gridTests);
+        this.labelSelection.Name = "labelSelection";
+        this.labelSelection.Text = " ";
+        this.labelSelection.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+        this.labelSelection.StyleController = this.layoutMain;
+        this.layoutMain.Controls.Add(this.labelSelection);
+        this.txtNotes.Name = "txtNotes";
+        this.txtNotes.Properties.MaxLength = 300;
+        this.txtNotes.StyleController = this.layoutMain;
+        this.layoutMain.Controls.Add(this.txtNotes);
+        this.btnSave.Name = "btnSave";
+        this.btnSave.Text = "Tetkik İste";
+        this.btnSave.StyleController = this.layoutMain;
+        this.layoutMain.Controls.Add(this.btnSave);
+        this.btnCancel.Name = "btnCancel";
+        this.btnCancel.Text = "Vazgeç";
+        this.btnCancel.StyleController = this.layoutMain;
+        this.layoutMain.Controls.Add(this.btnCancel);
+        this.itemGridTests.Control = this.gridTests;
+        this.itemGridTests.Name = "itemGridTests";
+        this.itemGridTests.TextVisible = false;
+        this.itemGridTests.OptionsTableLayoutItem.RowIndex = 0;
+        this.itemGridTests.OptionsTableLayoutItem.ColumnIndex = 0;
+        this.itemGridTests.OptionsTableLayoutItem.ColumnSpan = 3;
+        this.itemLabelSelection.Control = this.labelSelection;
+        this.itemLabelSelection.Name = "itemLabelSelection";
+        this.itemLabelSelection.TextVisible = false;
+        this.itemLabelSelection.OptionsTableLayoutItem.RowIndex = 1;
+        this.itemLabelSelection.OptionsTableLayoutItem.ColumnIndex = 0;
+        this.itemLabelSelection.OptionsTableLayoutItem.ColumnSpan = 3;
+        this.itemTxtNotes.Control = this.txtNotes;
+        this.itemTxtNotes.Name = "itemTxtNotes";
+        this.itemTxtNotes.Text = "İstem notu";
+        this.itemTxtNotes.OptionsTableLayoutItem.RowIndex = 2;
+        this.itemTxtNotes.OptionsTableLayoutItem.ColumnIndex = 0;
+        this.itemTxtNotes.OptionsTableLayoutItem.ColumnSpan = 3;
+        this.itemBtnSave.Control = this.btnSave;
+        this.itemBtnSave.Name = "itemBtnSave";
+        this.itemBtnSave.TextVisible = false;
+        this.itemBtnSave.OptionsTableLayoutItem.RowIndex = 3;
+        this.itemBtnSave.OptionsTableLayoutItem.ColumnIndex = 1;
+        this.itemBtnCancel.Control = this.btnCancel;
+        this.itemBtnCancel.Name = "itemBtnCancel";
+        this.itemBtnCancel.TextVisible = false;
+        this.itemBtnCancel.OptionsTableLayoutItem.RowIndex = 3;
+        this.itemBtnCancel.OptionsTableLayoutItem.ColumnIndex = 2;
+        this.layoutMainRoot.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
+        this.layoutMainRoot.GroupBordersVisible = false;
+        this.layoutMainRoot.Name = "layoutMainRoot";
+        this.layoutMainRoot.TextVisible = false;
+        this.layoutMainRoot.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Clear();
+        this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Clear();
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 130D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 130D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 100D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 26D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 30D });
+        this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 36D });
+        this.layoutMainRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemGridTests, this.itemLabelSelection, this.itemTxtNotes, this.itemBtnSave, this.itemBtnCancel });
+        this.layoutMain.Dock = System.Windows.Forms.DockStyle.Fill;
+        this.layoutMain.Name = "layoutMain";
+        this.layoutMain.Root = this.layoutMainRoot;
+        this.errorProvider.ContainerControl = this;
+        this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+        this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+        this.ClientSize = new System.Drawing.Size(640, 620);
+        this.Controls.Add(this.layoutMain);
+        this.Name = "LabOrderForm";
+        this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+        this.Text = "Tetkik İste";
+        ((System.ComponentModel.ISupportInitialize)(this.layoutMain)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.layoutMainRoot)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.gridTests)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.viewTests)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemGridTests)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemLabelSelection)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.txtNotes.Properties)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemTxtNotes)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnSave)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.itemBtnCancel)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.errorProvider)).EndInit();
+        this.layoutMain.ResumeLayout(false);
+        this.ResumeLayout(false);
+    }
+
+    private DevExpress.XtraLayout.LayoutControl layoutMain;
+    private DevExpress.XtraLayout.LayoutControlGroup layoutMainRoot;
+    private DevExpress.XtraGrid.GridControl gridTests;
+    private DevExpress.XtraGrid.Views.Grid.GridView viewTests;
+    private DevExpress.XtraGrid.Columns.GridColumn colTestsPanel;
+    private DevExpress.XtraGrid.Columns.GridColumn colTestsName;
+    private DevExpress.XtraGrid.Columns.GridColumn colTestsUnit;
+    private DevExpress.XtraGrid.Columns.GridColumn colTestsRange;
+    private DevExpress.XtraLayout.LayoutControlItem itemGridTests;
+    private DevExpress.XtraEditors.LabelControl labelSelection;
+    private DevExpress.XtraLayout.LayoutControlItem itemLabelSelection;
+    private DevExpress.XtraEditors.TextEdit txtNotes;
+    private DevExpress.XtraLayout.LayoutControlItem itemTxtNotes;
+    private DevExpress.XtraEditors.SimpleButton btnSave;
+    private DevExpress.XtraLayout.LayoutControlItem itemBtnSave;
+    private DevExpress.XtraEditors.SimpleButton btnCancel;
+    private DevExpress.XtraLayout.LayoutControlItem itemBtnCancel;
+    private DevExpress.XtraEditors.DXErrorProvider.DXErrorProvider errorProvider;
+}

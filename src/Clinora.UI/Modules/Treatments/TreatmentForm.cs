@@ -33,6 +33,7 @@ public partial class TreatmentForm : BaseEditForm
         IAiReportService reports,
         IMedicationService medications,
         IUserSessionContext session,
+        ILabService laboratory,
         IDialogFactory dialogs,
         UserPreferences preferences,
         ExceptionPresenter presenter,
@@ -44,6 +45,7 @@ public partial class TreatmentForm : BaseEditForm
         _reports = reports;
         _medications = medications;
         _session = session;
+        _laboratory = laboratory;
         _dialogs = dialogs;
         _presenter = presenter;
         _treatmentId = target.TreatmentId;
@@ -106,6 +108,7 @@ public partial class TreatmentForm : BaseEditForm
         btnEpicrisisPdf.Click += (_, _) => SaveEpicrisisPdf();
 
         richEpicrisis.Unit = DevExpress.Office.DocumentUnit.Centimeter;
+        InitializeLaboratory();
         InitializeCopilot();
         TrackChanges();
         StyleClosingActions();
@@ -180,10 +183,12 @@ public partial class TreatmentForm : BaseEditForm
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
         _detail = await _treatments.GetAsync(_treatmentId, cancellationToken);
+        var laboratory = await _laboratory.ListForPatientOfAsync(_treatmentId, cancellationToken);
         _showing = true;
         try
         {
             Show(_detail);
+            ShowLaboratory(laboratory);
             _changed = false;
             richEpicrisis.Modified = false;
         }
@@ -401,6 +406,7 @@ public partial class TreatmentForm : BaseEditForm
         UpdateSessionButtons();
         btnSessionCount.Enabled = _canEdit && detail.IsTherapyPlan;
         btnPrescribe.Enabled = inProgress;
+        _canOrderTests = inProgress;
         btnDraft.Enabled = _canEdit;
         btnCopilot.Enabled = owner && _session.Has(Permission.UseAi);
         btnAiApply.Enabled = false;

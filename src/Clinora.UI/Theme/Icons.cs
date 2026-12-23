@@ -55,6 +55,7 @@ internal static class Icons
         ["search"] = "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16 16l4.500 4.500",
         ["menu"] = "M4 7h16 M4 12h16 M4 17h16",
         ["export"] = "M12 15V4 M8 8l4-4 4 4 M5 13v7h14v-7",
+        ["flask"] = "M10 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L14 9V3 M8.500 3h7 M7.500 15h9",
         ["inbox"] = "M4 13l3-8h10l3 8v6H4z M4 13h5l1.500 2.500h3L15 13h5",
     };
 
@@ -63,6 +64,9 @@ internal static class Icons
         ["btnNew"] = ("plus", Accent),
         ["btnNewPlan"] = ("plus", Accent),
         ["btnPrescribe"] = ("plus", Accent),
+        ["btnLabOrder"] = ("plus", Accent),
+        ["btnLabResult"] = ("flask", Accent),
+        ["btnLabCancel"] = ("ban", Danger),
         ["btnSchedule"] = ("calendar", Accent),
         ["btnEdit"] = ("edit", Neutral),
         ["btnOpen"] = ("open", Neutral),
