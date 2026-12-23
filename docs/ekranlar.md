@@ -138,6 +138,10 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 
 ![Görüntüleme raporu](screenshots/44-goruntuleme-raporu.png)
 
+### Çekim görüntüsünü büyütme
+
+![Çekim görüntüsünü büyütme](screenshots/46-goruntu-buyutme.png)
+
 ### Hekim kartı
 
 ![Hekim kartı](screenshots/31-hekim-karti.png)

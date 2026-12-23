@@ -391,7 +391,11 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
         var imaging = services.GetRequiredService<IImagingService>();
         var order = (await imaging.ListForPatientOfAsync(planId)).First(o => o.ImageCount > 0);
         await CaptureAsync(_dialogs.Create<ImagingReportForm>(new ImagingTarget(order.Id)), "44-goruntuleme-raporu");
-        using (var report = new ImagingResultReport(await imaging.GetAsync(order.Id)))
+        var detail = await imaging.GetAsync(order.Id);
+        await CaptureAsync(
+            _dialogs.Create<ImagingViewerForm>(new PictureTarget(detail.Images[0].FileName, detail.Images[0].Content)),
+            "46-goruntu-buyutme");
+        using (var report = new ImagingResultReport(detail))
         {
             SavePage(report, "45-pdf-goruntuleme", "1-2");
         }
