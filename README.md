@@ -10,7 +10,7 @@
 ![DevExpress WinForms 26.1](https://img.shields.io/badge/DevExpress_WinForms-26.1-FF7200)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![EF Core 10](https://img.shields.io/badge/EF_Core-10-6DB33F)
-![Testler: 175](https://img.shields.io/badge/testler-175_ge%C3%A7ti-0F766E)
+![Testler: 189](https://img.shields.io/badge/testler-189_ge%C3%A7ti-0F766E)
 
 [Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Diyagramlar](#diyagramlar) · [Belgeler](#belgeler)
 
@@ -28,6 +28,7 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
   hastaya elektroterapi planlanamaz.
 - **Yapay zekâ önerir, hekim karar verir.** Gemini yanıt vermezse Groq, o da olmazsa çevrimdışı kural motoru devreye girer.
   Kuralların bulduğu riski yapay zekâ silemez.
+- **Tetkik sonucu tek başına kalmaz.** Sınır dışı değer kırmızıdır; aynı tetkikin önceki sonuçları grafikte yan yana durur.
 - **Çakışan randevu iki kez engellenir.** Uygulama boş saatleri gösterir, PostgreSQL kısıtı aynı anda gelen iki kaydı da reddeder.
 - **Kim ne yaptı, bellidir.** Girişler, kayıt görüntüleme ve değişiklikler işlem geçmişinde; tıbbi değerin kendisi yazılmaz.
 - **PDF çıktıları.** Reçete, epikriz ve listeler.
@@ -39,6 +40,7 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
 | ![Randevu takvimi](docs/screenshots/07-randevu-takvimi.png)<br>**Randevu takvimi:** hekimler yan yana, sürükleyerek taşıma | ![Muayene](docs/screenshots/23-muayene.png)<br>**Muayene:** alerji hep üstte, süreç çubuğu altında |
 | ![Reçete uyarısı](docs/screenshots/25-recete-uyarisi.png)<br>**Reçete:** alerji uyarısı ilaç seçilir seçilmez | ![Yapay zekâ paneli](docs/screenshots/24-ai-copilot.png)<br>**Yapay zekâ paneli:** yanıtı hangi motorun verdiği yazar |
 | ![Tedavi planı](docs/screenshots/28-tedavi-plani.png)<br>**Seanslı tedavi:** seanslar ve ağrı düzeyi | ![İşlem geçmişi](docs/screenshots/13-islem-gecmisi.png)<br>**İşlem geçmişi:** yalnızca yöneticiye açık |
+| ![Tetkikler](docs/screenshots/36-tetkikler.png)<br>**Tetkikler:** sınır dışı değerler ve zaman içindeki değişim | ![Epikriz](docs/screenshots/26-epikriz.png)<br>**Epikriz:** taslağı hazır gelir, PDF olarak kaydedilir |
 
 Bütün pencereler: [ekranlar](docs/ekranlar.md).
 
@@ -48,7 +50,7 @@ Bütün pencereler: [ekranlar](docs/ekranlar.md).
 |---|:---:|:---:|:---:|
 | Hasta kaydı ve randevu | ✓ | ✓ | ✓ |
 | Alerji, hastalık, ilaç bilgisi | | ✓ | |
-| Muayene, tedavi, reçete | | ✓ | |
+| Muayene, tetkik, tedavi, reçete | | ✓ | |
 | Yapay zekâ ve AI raporları | | ✓ | |
 | Özet paneli | ✓ | ✓ (kendi hastaları) | |
 | Hekim, bölüm, personel, hesaplar | ✓ | | |
@@ -83,7 +85,7 @@ Arayüz veritabanına doğrudan erişemez; bunu derleyici engeller. Tedavi durum
 | Formlar | `LayoutControl`, `SearchLookUpEdit`, `DateEdit` |
 | Randevu takvimi | `SchedulerControl`, `DateNavigator` |
 | Tedavi süreci ve epikriz | `StepProgressBar`, `RichEditControl` |
-| Özet paneli | `ChartControl`, `GaugeControl` |
+| Özet paneli ve değişim grafikleri | `ChartControl`, `GaugeControl` |
 | Yapay zekâ paneli | `FlyoutPanel`, `ProgressPanel` |
 | PDF çıktıları | `XtraReport` |
 

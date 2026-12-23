@@ -12,6 +12,7 @@ flowchart LR
         uc5(["Muayene aç ve kaydet"])
         uc6(["Seanslı tedavi planı yönet"])
         uc7(["Reçete yaz"])
+        uc19(["Tetkik iste, sonuç gir"])
         uc8(["Alerji ve etkileşim kontrolü"])
         uc9(["Yapay zekâdan öneri al"])
         uc10(["AI raporunu onayla"])
@@ -29,7 +30,7 @@ flowchart LR
     groq(["⚙️<br/>Groq API"])
 
     kabul --- uc1 & uc2 & uc3 & uc4 & uc17
-    hekim --- uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc7 & uc9 & uc10 & uc11 & uc12 & uc13
+    hekim --- uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc19 & uc7 & uc9 & uc10 & uc11 & uc12 & uc13
     uc1 & uc2 & uc3 & uc4 & uc13 & uc14 & uc15 & uc17 & uc18 --- yonetici
     uc9 --- gemini & groq
 
@@ -43,5 +44,5 @@ flowchart LR
     classDef uc fill:#FFFFFF,stroke:#0E6470,color:#1E293B
     class kabul,hekim,yonetici actor
     class gemini,groq outside
-    class uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8,uc9,uc10,uc11,uc12,uc13,uc14,uc15,uc16,uc17,uc18 uc
+    class uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8,uc9,uc10,uc11,uc12,uc13,uc14,uc15,uc16,uc17,uc18,uc19 uc
     style sistem fill:#F6F8FA,stroke:#CBD5E1,color:#0F172A

@@ -22,6 +22,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 | Maskeleme | `MaskingTests` | Ad (ekli ve Türkçe harfsiz), T.C. no, cep ve sabit telefon, e-posta; klinik değerlerin bozulmaması |
 | Yapay zekâ zinciri | `AiPipelineTests` | Yedeğe geçiş, zaman aşımı, bozuk yanıt, devre kesici |
 | Klinik akış | `ServiceTests`, `ClinicalFlowTests` | Randevudan reçeteye, seanslar, çakışma, ileri tarihli randevu kuralı |
+| Laboratuvar | `LaboratoryTests`, `LaboratoryFlowTests` | Referans sınırları, cinsiyete göre aralık, parça parça gelen sonuç, muayene bittikten sonra giriş, yetki, eşzamanlı değişiklik |
 | Alan kuralları | `DomainRulesTests`, `TreatmentLifecycleTests`, `RulesTests` | Durum geçişleri, risk kuralları, T.C. no |
 | Özet paneli | `DashboardTests` | Oranlar, hekime göre daralma |
 | Veritabanı | `PersistenceTests`, `SeedCalendarTests` | Kısıtlar, silme, sürüm denetimi; örnek verinin farklı tarihlerde kurulması ve ikinci açılışta değişmemesi |
@@ -62,6 +63,8 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] Not yazarken canlı öneri gelir; açılmadıkça AI Rapor Geçmişi'nde görünmez.
 - [ ] **Ayarlar**'da otomatik öneri kapatılınca yazarken istek gitmez; düğmeyle istenen analiz çalışır.
 - [ ] İnternet yokken yanıt çevrimdışı motordan gelir ve bu ekranda yazar.
+- [ ] **Tetkikler** sekmesinde tetkik istenir, sonuç girilir; sınır dışı değer kırmızıdır ve grafik seçili tetkike göre değişir.
+- [ ] Tamamlanmış muayenede yeni tetkik istenemez, bekleyen sonuç girilebilir.
 - [ ] Reçete ve epikriz PDF'i açılır; Türkçe harfler ve tablo doğrudur.
 - [ ] Tamamlanmamış kaydın epikriz PDF'i "Epikriz Taslağı" başlığı ve TASLAK damgası taşır.
 - [ ] Tedavi planında **Seanslar** sekmesi sıradaki seans seçili açılır.
@@ -95,6 +98,8 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 ## 3. Bilinen sınırlar
 
 - Risk kuralları örnek düzeydedir, bir hekim tarafından doğrulanmamıştır.
+- Tetkik listesi ve erişkin referans aralıkları örnektir; sonuçlar elle girilir, laboratuvar cihazına bağlantı yoktur.
+- Örnek tetkik sonuçları yalnızca yeni kurulan veritabanında bulunur; eski veritabanına tablolar boş eklenir.
 - Notta geçen üçüncü kişilerin adları güvenle maskelenemez; yapay zekâya yalnızca kurgusal veri gönderilmelidir.
 - Reçete çıktısı örnektir, resmî e-reçete değildir. DevExpress değerlendirme sürümü PDF'lere kırmızı bir bildirim ekler.
 - DevExpress değerlendirme süresi sınırlıdır ve uygulama dağıtılamaz.

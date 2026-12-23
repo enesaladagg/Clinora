@@ -12,6 +12,8 @@ erDiagram
     prescriptions ||--o{ prescription_items : "içerir"
     medications ||--o{ prescription_items : "yer alır"
     treatments ||--o{ prescriptions : "içerir"
+    treatments ||--o{ lab_orders : "içerir"
+    lab_orders ||--|{ lab_results : "içerir"
     treatments ||--o{ treatment_sessions : "içerir"
     appointments |o--o| treatment_sessions : "karşılığıdır"
     patients ||--o{ treatments : "sahiptir"
@@ -92,6 +94,24 @@ erDiagram
         varchar gender
         varchar phone
         varchar email
+    }
+    lab_orders {
+        uuid id PK
+        uuid treatment_id FK
+        timestamptz ordered_at
+        timestamptz resulted_at
+        varchar status
+        varchar notes
+    }
+    lab_results {
+        uuid id PK
+        uuid lab_order_id FK
+        varchar test_code
+        varchar test_name
+        varchar unit
+        numeric value
+        numeric reference_low
+        numeric reference_high
     }
     medications {
         uuid id PK

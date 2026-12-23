@@ -60,6 +60,7 @@ classDiagram
         +Complete(DateTime)
         +Cancel(string)
         +IssuePrescription() Prescription
+        +OrderLabTests() LabOrder
         +GetProgressPercentage()* int
         +GetProcessSteps()* IReadOnlyList
         #EnsureCanComplete()*
@@ -97,6 +98,19 @@ classDiagram
         +string TradeName
         +string ActiveIngredient
         +DrugClass DrugClass
+    }
+    class LabOrder {
+        +DateTime OrderedAt
+        +LabOrderStatus Status
+        +EnterResults()
+        +Cancel()
+    }
+    class LabResult {
+        +string TestName
+        +decimal? Value
+        +decimal? ReferenceLow
+        +decimal? ReferenceHigh
+        +LabFlag? Flag
     }
     class AiAnalysisReport {
         +AiAnalysisType AnalysisType
@@ -176,5 +190,7 @@ classDiagram
     ClinicalRecord "1" *-- "*" Prescription
     Prescription "1" *-- "1..*" PrescriptionItem
     PrescriptionItem "*" --> "1" Medication
+    ClinicalRecord "1" *-- "*" LabOrder
+    LabOrder "1" *-- "1..*" LabResult
     ClinicalRecord "0..1" --> "*" AiAnalysisReport
     AiFallbackChain o-- "3" IClinicalAiProvider : sırayla dener
