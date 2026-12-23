@@ -195,3 +195,26 @@ internal sealed class PrescriptionValidator : AbstractValidator<PrescriptionRequ
         });
     }
 }
+
+internal sealed class LabOrderValidator : AbstractValidator<LabOrderRequest>
+{
+    public LabOrderValidator()
+    {
+        RuleFor(m => m.TreatmentId).NotEmpty().WithMessage("Tedavi kaydı seçin.");
+        RuleFor(m => m.TestCodes).NotEmpty().WithMessage("En az bir tetkik seçin.");
+        RuleForEach(m => m.TestCodes).Must(code => LabTestCatalog.All.Any(t => t.Code == code))
+            .WithMessage("Seçilen tetkiklerden biri listede yok.");
+        RuleFor(m => m.Notes).MaximumLength(300).WithMessage("İstem notu en fazla 300 karakter olabilir.");
+    }
+}
+
+internal sealed class LabResultsValidator : AbstractValidator<LabResultsModel>
+{
+    public LabResultsValidator()
+    {
+        RuleFor(m => m.OrderId).NotEmpty().WithMessage("Tetkik istemi seçin.");
+        RuleFor(m => m.Values).Must(values => values.Values.Any(v => v is not null)).WithMessage("En az bir sonuç girin.");
+        RuleFor(m => m.Values).Must(values => values.Values.All(v => v is null or (>= 0 and <= LabResult.MaxValue)))
+            .WithMessage($"Sonuçlar 0 ile {LabResult.MaxValue:0} arasında olmalıdır.");
+    }
+}

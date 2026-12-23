@@ -29,6 +29,8 @@ internal static class AuditTexts
         ["TreatmentSession"] = "Tedavi seansı",
         ["Prescription"] = "Reçete",
         ["PrescriptionItem"] = "Reçete kalemi",
+        ["LabOrder"] = "Tetkik istemi",
+        ["LabResult"] = "Tetkik sonucu",
         ["AiAnalysisReport"] = "Yapay zekâ raporu",
     };
 
@@ -77,6 +79,8 @@ internal static class AuditTexts
         ["PainScore"] = "ağrı skoru",
         ["PlannedSessionCount"] = "planlanan seans",
         ["TherapyGoal"] = "tedavi hedefi",
+        ["Value"] = "sonuç",
+        ["ResultedAt"] = "sonuç zamanı",
         ["Role"] = "rol",
         ["Username"] = "kullanıcı adı",
         ["PasswordHash"] = "parola",

@@ -49,6 +49,12 @@ public sealed class SeedCalendarTests
                 && !context.Treatments.Any(t => t.AppointmentId == a.Id), cancellationToken));
         Assert.True(await context.Prescriptions.AnyAsync(p => p.Items.Count > 1, cancellationToken));
 
+        // Laboratory values never come from the future, and one patient has enough of them for a trend.
+        Assert.False(await context.LabOrders.AnyAsync(o => o.OrderedAt > utc || o.ResultedAt > utc, cancellationToken));
+        Assert.True(await context.Treatments.AnyAsync(
+            t => t.Status == TreatmentStatus.InProgress && t.LabOrders.Count(o => o.Status == LabOrderStatus.Completed) == 3,
+            cancellationToken));
+
         // Running the start-up again changes nothing.
         var before = await context.Appointments.CountAsync(cancellationToken) + await context.Patients.CountAsync(cancellationToken);
         await database.Services.GetRequiredService<IDatabaseInitializer>().InitializeAsync(cancellationToken: cancellationToken);

@@ -174,3 +174,31 @@ public sealed class PrescriptionRequest
     /// <summary>Required when the rule engine reports a high or critical risk.</summary>
     public string? RiskAcknowledgementReason { get; set; }
 }
+
+/// <summary>One laboratory value of a patient, from any visit.</summary>
+public sealed record LabResultDto(
+    Guid Id, Guid OrderId, DateTime OrderedAt, LabOrderStatus OrderStatus, string TestCode, string TestName, string Unit,
+    decimal? Value, decimal? ReferenceLow, decimal? ReferenceHigh, LabFlag? Flag, string DoctorName,
+    bool CanEnter, bool CanCancel);
+
+public sealed record LabOrderDto(
+    Guid Id, Guid TreatmentId, DateTime OrderedAt, string? Notes, IReadOnlyList<LabResultDto> Results, uint Version);
+
+public sealed class LabOrderRequest
+{
+    public Guid TreatmentId { get; set; }
+
+    public List<string> TestCodes { get; set; } = [];
+
+    public string? Notes { get; set; }
+}
+
+public sealed class LabResultsModel
+{
+    public Guid OrderId { get; set; }
+
+    /// <summary>Values by test code; a missing value stays empty.</summary>
+    public Dictionary<string, decimal?> Values { get; set; } = [];
+
+    public uint Version { get; set; }
+}

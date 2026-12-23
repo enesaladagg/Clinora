@@ -77,6 +77,8 @@ internal sealed class AuditService : IAuditService
         await AddAsync<TreatmentSession>(s => s.Plan?.Patient?.DisplayName, s => s.Plan!.Patient);
         await AddAsync<Prescription>(p => p.Treatment?.Patient?.DisplayName, p => p.Treatment!.Patient);
         await AddAsync<PrescriptionItem>(i => i.Prescription?.Treatment?.Patient?.DisplayName, i => i.Prescription!.Treatment!.Patient);
+        await AddAsync<LabOrder>(o => o.Treatment?.Patient?.DisplayName, o => o.Treatment!.Patient);
+        await AddAsync<LabResult>(r => r.LabOrder?.Treatment?.Patient?.DisplayName, r => r.LabOrder!.Treatment!.Patient);
         await AddAsync<AiAnalysisReport>(r => r.Patient?.DisplayName, r => r.Patient);
         await AddAsync<UserAccount>(u => u.Username);
         await AddAsync<Doctor>(d => d.DisplayName);
