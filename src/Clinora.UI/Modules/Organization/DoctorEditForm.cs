@@ -21,6 +21,7 @@ public partial class DoctorEditForm : BaseEditForm
         _departments = departments;
         _target = target;
         InitializeComponent();
+        MarkRequired(txtFirstName, txtLastName, txtNationalId, dateBirth, lookGender, lookDepartment, txtTitle, txtDiploma);
         Attach(presenter);
 
         Captions.Bind(lookGender, Captions.OptionsOf<Gender>());

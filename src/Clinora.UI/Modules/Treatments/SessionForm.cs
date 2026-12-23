@@ -22,6 +22,7 @@ public partial class SessionForm : BaseEditForm
         _treatments = treatments;
         _target = target;
         InitializeComponent();
+        MarkRequired(dateDay, timeStart, comboProcedure);
         Attach(presenter);
 
         Prompts.UseHourMinute(timeStart);
@@ -31,6 +32,7 @@ public partial class SessionForm : BaseEditForm
         btnSave.Click += OnSave;
         btnCancel.DialogResult = DialogResult.Cancel;
         CancelButton = btnCancel;
+        AcceptButton = btnSave;
     }
 
     protected override string HeaderHint => "Seans, hekimin takvimine randevu olarak eklenir";

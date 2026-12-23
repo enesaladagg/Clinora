@@ -14,6 +14,15 @@ public partial class DepartmentEditForm : BaseEditForm
         _departments = departments;
         _model = model;
         InitializeComponent();
+        MarkRequired(txtCode, txtName, spinMinutes);
+        // "46; 134; 222" tells nobody anything; the square beside the text already shows the colour.
+        colorPick.CustomDisplayText += (_, e) =>
+        {
+            if (e.Value is Color color)
+            {
+                e.DisplayText = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+            }
+        };
         Attach(presenter);
 
         bindingSource.DataSource = model;

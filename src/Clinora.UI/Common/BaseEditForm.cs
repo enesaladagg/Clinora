@@ -90,6 +90,12 @@ public class BaseEditForm : XtraForm
             (save.Left, cancel.Left) = (cancel.Right - save.Width, save.Left);
         }
 
+        // On the left the error sign would push the typed text aside.
+        foreach (var editor in Descendants(this).OfType<BaseEdit>())
+        {
+            editor.ErrorIconAlignment = ErrorIconAlignment.MiddleRight;
+        }
+
         Grow(added);
 
         if (HasHeader && !DesignMode)
@@ -98,6 +104,18 @@ public class BaseEditForm : XtraForm
         }
 
         base.OnLoad(e);
+    }
+
+    /// <summary>Puts a star beside the fields that cannot be left empty, before anybody has to find out by saving.</summary>
+    protected static void MarkRequired(params Control[] editors)
+    {
+        foreach (var editor in editors)
+        {
+            if ((editor.Parent as DevExpress.XtraLayout.LayoutControl)?.GetItemByControl(editor) is { } item)
+            {
+                item.Text += " *";
+            }
+        }
     }
 
     private void AddHeader()

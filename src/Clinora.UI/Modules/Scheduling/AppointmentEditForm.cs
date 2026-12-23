@@ -35,6 +35,7 @@ public partial class AppointmentEditForm : BaseEditForm
         _departments = departments;
         _draft = draft;
         InitializeComponent();
+        MarkRequired(searchPatient, lookDoctor, dateDay, timeStart, spinMinutes, lookType);
         Attach(presenter);
         _picker = new PatientPicker(searchPatient, searchPatientView, patients, showNationalId: true);
         FormClosed += (_, _) => _picker.Dispose();
@@ -45,6 +46,7 @@ public partial class AppointmentEditForm : BaseEditForm
         btnSave.Click += OnSave;
         btnCancel.DialogResult = DialogResult.Cancel;
         CancelButton = btnCancel;
+        AcceptButton = btnSave;
         lookDoctor.EditValueChanged += OnDoctorChanged;
         dateDay.EditValueChanged += (_, _) => _ = RefreshAdviceAsync();
         timeStart.EditValueChanged += (_, _) => _ = RefreshAdviceAsync();

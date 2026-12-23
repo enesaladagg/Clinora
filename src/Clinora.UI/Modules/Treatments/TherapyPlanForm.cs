@@ -13,6 +13,7 @@ public partial class TherapyPlanForm : BaseEditForm
     {
         _treatments = treatments;
         InitializeComponent();
+        MarkRequired(searchPatient, spinSessions, txtGoal);
         Attach(presenter);
         _picker = new PatientPicker(searchPatient, searchPatientView, patients);
         FormClosed += (_, _) => _picker.Dispose();
@@ -21,6 +22,7 @@ public partial class TherapyPlanForm : BaseEditForm
         btnSave.Click += OnSave;
         btnCancel.DialogResult = DialogResult.Cancel;
         CancelButton = btnCancel;
+        AcceptButton = btnSave;
     }
 
     public Guid? CreatedId { get; private set; }

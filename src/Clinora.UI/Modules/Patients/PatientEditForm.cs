@@ -30,6 +30,7 @@ public partial class PatientEditForm : BaseEditForm
         _target = target;
         _showMedicalProfile = session.Has(Permission.ViewClinical);
         InitializeComponent();
+        MarkRequired(txtFirstName, txtLastName, txtNationalId, dateBirth, lookGender);
         Attach(presenter);
 
         Captions.Bind(lookGender, Captions.OptionsOf<Gender>());

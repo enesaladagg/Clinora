@@ -21,6 +21,7 @@ public partial class SessionResultForm : BaseEditForm
         btnSave.Click += OnSave;
         btnCancel.DialogResult = DialogResult.Cancel;
         CancelButton = btnCancel;
+        AcceptButton = btnSave;
     }
 
     protected override string HeaderHint => "Yapılan işlemi ve hastanın durumunu kaydedin";

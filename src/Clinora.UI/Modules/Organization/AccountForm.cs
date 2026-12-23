@@ -19,6 +19,7 @@ public partial class AccountForm : BaseEditForm
         _accounts = accounts;
         _draft = draft;
         InitializeComponent();
+        MarkRequired(txtUsername, lookRole);
         Attach(presenter);
 
         var isDoctor = draft.Owner.DoctorId is not null;
@@ -32,6 +33,7 @@ public partial class AccountForm : BaseEditForm
         btnSave.Click += OnSave;
         btnCancel.DialogResult = DialogResult.Cancel;
         CancelButton = btnCancel;
+        AcceptButton = btnSave;
     }
 
     protected override string HeaderHint => "Kullanıcı adı, rol ve parola";
@@ -46,6 +48,7 @@ public partial class AccountForm : BaseEditForm
         {
             txtUsername.Text = Suggest(_draft.PersonName, _draft.Owner.DoctorId is not null);
             labelState.Text = "Yeni hesap açılacak.";
+            MarkRequired(txtPassword, txtRepeat);
         }
         else
         {

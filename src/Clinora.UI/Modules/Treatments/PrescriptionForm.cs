@@ -173,7 +173,7 @@ public partial class PrescriptionForm : BaseEditForm
             var extra = response.Result.Findings.Where(f => f.Source == FindingSource.Ai).ToList();
             _aiFindings = extra;
             _aiOpinion = response.IsOfflineFallback
-                ? "Yapay zekaya ulaşılamadı; yalnızca güvenlik kuralları geçerli."
+                ? "Yapay zekâya ulaşılamadı; yalnızca güvenlik kuralları geçerli."
                 : extra.Count == 0
                     ? $"AI ikinci görüş ({response.ProviderUsed}): kuralların dışında ek bir risk bildirmedi."
                     : $"AI ikinci görüş ({response.ProviderUsed}):" + Environment.NewLine

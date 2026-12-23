@@ -16,6 +16,7 @@ public partial class StaffEditForm : BaseEditForm
         _staff = staff;
         _target = target;
         InitializeComponent();
+        MarkRequired(txtFirstName, txtLastName, txtNationalId, dateBirth, lookGender, lookPosition, dateHire);
         Attach(presenter);
 
         Captions.Bind(lookGender, Captions.OptionsOf<Gender>());

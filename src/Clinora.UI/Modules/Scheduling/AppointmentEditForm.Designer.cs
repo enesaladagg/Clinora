@@ -158,7 +158,7 @@ partial class AppointmentEditForm
         this.itemMemoReason.OptionsTableLayoutItem.RowSpan = 2;
         this.itemListSlots.Control = this.listSlots;
         this.itemListSlots.Name = "itemListSlots";
-        this.itemListSlots.Text = "Boş saatler (çift tıklayın)";
+        this.itemListSlots.Text = "Boş saatler (seçmek için tıklayın)";
         this.itemListSlots.OptionsTableLayoutItem.RowIndex = 0;
         this.itemListSlots.OptionsTableLayoutItem.ColumnIndex = 2;
         this.itemListSlots.OptionsTableLayoutItem.RowSpan = 6;
@@ -201,6 +201,8 @@ partial class AppointmentEditForm
         this.layoutMain.Name = "layoutMain";
         this.layoutMain.Root = this.layoutMainRoot;
         this.itemListSlots.TextLocation = DevExpress.Utils.Locations.Top;
+        this.itemListSlots.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.AutoSize;
+        this.itemMemoReason.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.AutoSize;
         this.errorProvider.ContainerControl = this;
         this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
