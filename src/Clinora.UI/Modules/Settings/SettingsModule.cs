@@ -19,6 +19,10 @@ public partial class SettingsModule : BaseModuleControl
         "Hastanın kendi adı, kimlik numarası, telefonu ve adresi gönderilmeden önce gizlenir.\n" +
         "Notta geçen başka kişilerin adları gizlenemeyebilir; bu yüzden ücretsiz servislerle yalnızca kurgusal veri kullanın.";
 
+    private const string OfflinePrivacy =
+        "Şu an çevrimdışı motor kullanılıyor: hesaplama bu bilgisayarda yapılır, hiçbir hasta bilgisi dışarı gönderilmez.\n" +
+        "Otomatik öneri yalnızca bir yapay zekâ servisi bağlandığında çalışır.";
+
     private readonly IAccountSettingsService _settings;
     private readonly IAuthenticationService _authentication;
     private readonly IAIAnalysisService _ai;
@@ -42,7 +46,14 @@ public partial class SettingsModule : BaseModuleControl
         Attach(presenter);
 
         labelRules.Text = PasswordRules;
-        labelPrivacy.Text = Privacy;
+        var remote = ai.PreferredProvider != Entities.Enums.AiProviderKind.Offline;
+        labelPrivacy.Text = remote ? Privacy : OfflinePrivacy;
+        checkAutomaticAi.Enabled = remote;
+        if (!remote)
+        {
+            checkAutomaticAi.Properties.Caption = "Ben yazarken otomatik öneri hazırla (yapay zekâ servisi bağlı değil)";
+        }
+
         checkAutomaticAi.Checked = preferences.AutomaticAi;
         checkAutomaticAi.CheckedChanged += (_, _) => _preferences.AutomaticAi = checkAutomaticAi.Checked;
         btnSaveContact.Click += (_, _) => SaveContact();

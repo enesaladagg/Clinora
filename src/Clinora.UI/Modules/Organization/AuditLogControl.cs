@@ -25,6 +25,14 @@ public partial class AuditLogControl : BaseModuleControl
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
+        if (dateFrom.DateTime.Date > dateTo.DateTime.Date)
+        {
+            gridView.Tag = "Başlangıç tarihi bitişten sonra. Tarihleri düzeltin.";
+            gridControl.DataSource = null;
+            return;
+        }
+
+        gridView.Tag = "Bu tarihlerde kayıtlı işlem yok.";
         var rows = await _audit.ListAsync(
             DateOnly.FromDateTime(dateFrom.DateTime), DateOnly.FromDateTime(dateTo.DateTime), cancellationToken);
         gridControl.DataSource = rows.Select(r => new Line(

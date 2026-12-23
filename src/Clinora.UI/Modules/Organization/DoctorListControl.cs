@@ -24,12 +24,20 @@ public partial class DoctorListControl : BaseModuleControl
         btnDelete.Click += OnDelete;
         btnAccount.Click += OnAccount;
         btnRevoke.Click += OnRevoke;
+        // Without an account there is nothing to close.
+        gridView.FocusedRowObjectChanged += (_, _) => UpdateRevoke();
+        UpdateRevoke();
         btnRefresh.Click += (_, _) => Reload();
         gridView.DoubleClick += (_, _) => EditFocused();
     }
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
-        => gridControl.DataSource = (await _doctors.ListAsync(cancellationToken)).ToList();
+    {
+        gridControl.DataSource = (await _doctors.ListAsync(cancellationToken)).ToList();
+        UpdateRevoke();
+    }
+
+    private void UpdateRevoke() => btnRevoke.Enabled = gridView.Focused<DoctorDto>()?.HasAccount == true;
 
     private void EditFocused()
     {
@@ -51,7 +59,7 @@ public partial class DoctorListControl : BaseModuleControl
     private void OnDelete(object? sender, EventArgs e)
     {
         if (gridView.Focused<DoctorDto>() is { } doctor
-            && GridHelpers.Confirm(this, $"{doctor.DisplayName} silinsin mi?"))
+            && GridHelpers.Confirm(this, $"{doctor.DisplayName} silinsin mi? Çalışma saatleri" + (doctor.HasAccount ? " ve giriş hesabı" : string.Empty) + " da silinir."))
         {
             Apply(token => _doctors.DeleteAsync(doctor.Id, token));
         }
@@ -75,7 +83,7 @@ public partial class DoctorListControl : BaseModuleControl
     private void OnRevoke(object? sender, EventArgs e)
     {
         if (gridView.Focused<DoctorDto>() is { HasAccount: true } doctor
-            && GridHelpers.Confirm(this, $"{doctor.DisplayName} için giriş hesabı kapatılsın mı?"))
+            && GridHelpers.Confirm(this, $"{doctor.DisplayName} için giriş hesabı kapatılsın mı? Kişinin kaydı kalır, yalnızca giriş yapamaz."))
         {
             Apply(token => _doctors.RevokeAccountAsync(doctor.Id, token));
         }

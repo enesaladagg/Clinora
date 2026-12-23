@@ -34,7 +34,7 @@ public partial class AccountForm : BaseEditForm
         CancelButton = btnCancel;
     }
 
-    protected override string HeaderHint => "Kullanıcı adı ve ilk parola";
+    protected override string HeaderHint => "Kullanıcı adı, rol ve parola";
 
     protected override string SavedText => "Giriş hesabı kaydedildi";
 
@@ -51,7 +51,7 @@ public partial class AccountForm : BaseEditForm
         {
             txtUsername.Text = account.Username;
             lookRole.EditValue = account.Role;
-            labelState.Text = "Hesap var. Kaydedince parola değişir.";
+            labelState.Text = "Hesap var. Parola aynı kalacaksa iki parola kutusunu da boş bırakın.";
         }
     }
 

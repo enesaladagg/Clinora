@@ -1,9 +1,11 @@
+using System.Linq.Expressions;
 using Clinora.Business.Common;
 using Clinora.Business.Security;
 using Clinora.DataAccess.UnitOfWork;
 using Clinora.Entities.Clinical;
 using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
+using Clinora.Entities.Medical;
 using Clinora.Entities.Organization;
 using Clinora.Entities.People;
 using Clinora.Entities.Scheduling;
@@ -66,44 +68,31 @@ internal sealed class AuditService : IAuditService
     {
         var ids = lines.Where(l => l.SubjectId is not null).Select(l => l.SubjectId!.Value).Distinct().ToList();
         var names = new Dictionary<Guid, string>();
-        foreach (var patient in await work.Repository<Patient>().ListAsync(p => ids.Contains(p.Id), cancellationToken))
-        {
-            names[patient.Id] = patient.DisplayName;
-        }
-
-        foreach (var record in await work.Repository<ClinicalRecord>()
-                     .ListWithAsync(r => ids.Contains(r.Id), cancellationToken, r => r.Patient))
-        {
-            names[record.Id] = record.Patient?.DisplayName ?? string.Empty;
-        }
-
-        foreach (var appointment in await work.Repository<Appointment>()
-                     .ListWithAsync(a => ids.Contains(a.Id), cancellationToken, a => a.Patient))
-        {
-            names[appointment.Id] = appointment.Patient?.DisplayName ?? string.Empty;
-        }
-
-        foreach (var account in await work.Repository<UserAccount>().ListAsync(u => ids.Contains(u.Id), cancellationToken))
-        {
-            names[account.Id] = account.Username;
-        }
-
-        foreach (var doctor in await work.Repository<Doctor>().ListAsync(d => ids.Contains(d.Id), cancellationToken))
-        {
-            names[doctor.Id] = doctor.DisplayName;
-        }
-
-        foreach (var staff in await work.Repository<ClinicStaff>().ListAsync(s => ids.Contains(s.Id), cancellationToken))
-        {
-            names[staff.Id] = staff.DisplayName;
-        }
-
-        foreach (var department in await work.Repository<Department>().ListAsync(d => ids.Contains(d.Id), cancellationToken))
-        {
-            names[department.Id] = department.Name;
-        }
-
+        await AddAsync<Patient>(p => p.DisplayName);
+        await AddAsync<PatientAllergy>(a => a.Patient?.DisplayName, a => a.Patient);
+        await AddAsync<PatientChronicCondition>(c => c.Patient?.DisplayName, c => c.Patient);
+        await AddAsync<PatientMedication>(m => m.Patient?.DisplayName, m => m.Patient);
+        await AddAsync<Appointment>(a => a.Patient?.DisplayName, a => a.Patient);
+        await AddAsync<ClinicalRecord>(r => r.Patient?.DisplayName, r => r.Patient);
+        await AddAsync<TreatmentSession>(s => s.Plan?.Patient?.DisplayName, s => s.Plan!.Patient);
+        await AddAsync<Prescription>(p => p.Treatment?.Patient?.DisplayName, p => p.Treatment!.Patient);
+        await AddAsync<PrescriptionItem>(i => i.Prescription?.Treatment?.Patient?.DisplayName, i => i.Prescription!.Treatment!.Patient);
+        await AddAsync<AiAnalysisReport>(r => r.Patient?.DisplayName, r => r.Patient);
+        await AddAsync<UserAccount>(u => u.Username);
+        await AddAsync<Doctor>(d => d.DisplayName);
+        await AddAsync<DoctorWorkingHour>(h => h.Doctor?.DisplayName, h => h.Doctor);
+        await AddAsync<ClinicStaff>(s => s.DisplayName);
+        await AddAsync<Department>(d => d.Name);
         return names;
+
+        async Task AddAsync<T>(Func<T, string?> nameOf, params Expression<Func<T, object?>>[] includes)
+            where T : BaseEntity
+        {
+            foreach (var entity in await work.Repository<T>().ListWithAsync(e => ids.Contains(e.Id), cancellationToken, includes))
+            {
+                names[entity.Id] = nameOf(entity) ?? string.Empty;
+            }
+        }
     }
 
     /// <summary>Notes that somebody looked at a patient or a clinical record.</summary>

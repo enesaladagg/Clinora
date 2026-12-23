@@ -29,6 +29,9 @@ internal static class StatusTones
         RiskSeverity.Low or AllergySeverity.Mild => Tone.Success,
         RiskSeverity.Moderate or AllergySeverity.Moderate => Tone.Warning,
         RiskSeverity.High or RiskSeverity.Critical or AllergySeverity.Severe => Tone.Danger,
+        // Only what an administrator should notice; the everyday lines of the log stay plain.
+        AuditAction.SignInFailed => Tone.Danger,
+        AuditAction.Deleted => Tone.Warning,
         _ => null,
     };
 

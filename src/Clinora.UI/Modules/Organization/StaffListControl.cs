@@ -27,6 +27,9 @@ public partial class StaffListControl : BaseModuleControl
         btnDelete.Click += OnDelete;
         btnAccount.Click += OnAccount;
         btnRevoke.Click += OnRevoke;
+        // Without an account there is nothing to close.
+        gridView.FocusedRowObjectChanged += (_, _) => UpdateRevoke();
+        UpdateRevoke();
         btnRefresh.Click += (_, _) => Reload();
         gridView.DoubleClick += (_, _) => EditFocused();
     }
@@ -49,7 +52,7 @@ public partial class StaffListControl : BaseModuleControl
     private void OnRevoke(object? sender, EventArgs e)
     {
         if (gridView.Focused<StaffDto>() is { HasAccount: true } member
-            && GridHelpers.Confirm(this, $"{member.FullName} için giriş hesabı kapatılsın mı?"))
+            && GridHelpers.Confirm(this, $"{member.FullName} için giriş hesabı kapatılsın mı? Kişinin kaydı kalır, yalnızca giriş yapamaz."))
         {
             Execute(async cancellationToken =>
             {
@@ -60,7 +63,12 @@ public partial class StaffListControl : BaseModuleControl
     }
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
-        => gridControl.DataSource = (await _staff.ListAsync(cancellationToken)).ToList();
+    {
+        gridControl.DataSource = (await _staff.ListAsync(cancellationToken)).ToList();
+        UpdateRevoke();
+    }
+
+    private void UpdateRevoke() => btnRevoke.Enabled = gridView.Focused<StaffDto>()?.HasAccount == true;
 
     private void EditFocused()
     {
@@ -82,7 +90,7 @@ public partial class StaffListControl : BaseModuleControl
     private void OnDelete(object? sender, EventArgs e)
     {
         if (gridView.Focused<StaffDto>() is { } member
-            && GridHelpers.Confirm(this, $"{member.FullName} ve giriş hesabı silinsin mi?"))
+            && GridHelpers.Confirm(this, $"{member.FullName} silinsin mi?" + (member.HasAccount ? " Giriş hesabı da silinir." : string.Empty)))
         {
             Execute(async cancellationToken =>
             {

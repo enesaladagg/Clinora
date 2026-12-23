@@ -106,6 +106,8 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
 
         var model = new AccountEditModel { DoctorId = doctorId, Username = " DR.IRMAK ", Password = "kisa", Role = UserRole.Doctor };
         await Assert.ThrowsAsync<ValidationException>(() => accounts.SaveAsync(model, Ct));
+        model.Password = string.Empty;
+        await Assert.ThrowsAsync<ValidationException>(() => accounts.SaveAsync(model, Ct));
         model.Password = "Deneme123";
         model.Role = UserRole.Admin;
         await Assert.ThrowsAsync<ValidationException>(() => accounts.SaveAsync(model, Ct));
@@ -128,6 +130,16 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         await accounts.SaveAsync(model, Ct);
         await Assert.ThrowsAsync<DomainException>(() => authentication.SignInAsync("dr.irmak", "Deneme123", Ct));
         await authentication.SignInAsync("dr.irmak", "Yenisi456", Ct);
+
+        // An empty password keeps the old one, so a username can change alone.
+        await SignInAsync(SeedCredentials.AdminUsername);
+        model.Username = "dr.isil";
+        model.Password = string.Empty;
+        await accounts.SaveAsync(model, Ct);
+        await authentication.SignInAsync("dr.isil", "Yenisi456", Ct);
+        await SignInAsync(SeedCredentials.AdminUsername);
+        model.Username = "dr.irmak";
+        await accounts.SaveAsync(model, Ct);
 
         var admin = await SignInAsync(SeedCredentials.AdminUsername);
         await Assert.ThrowsAsync<DomainException>(() => accounts.RevokeAsync(new AccountOwner(null, admin.StaffId), Ct));

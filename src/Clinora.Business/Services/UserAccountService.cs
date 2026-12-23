@@ -6,6 +6,7 @@ using Clinora.Entities.Exceptions;
 using Clinora.Entities.People;
 using Clinora.Entities.Security;
 using FluentValidation;
+using FluentValidation.Results;
 
 namespace Clinora.Business.Services;
 
@@ -20,7 +21,7 @@ public sealed class AccountEditModel
 
     public string Username { get; set; } = string.Empty;
 
-    /// <summary>New password; it replaces the old one of an existing account.</summary>
+    /// <summary>New password. Empty keeps the password of an existing account; a new account needs one.</summary>
     public string Password { get; set; } = string.Empty;
 
     public UserRole Role { get; set; }
@@ -33,7 +34,7 @@ public interface IUserAccountService
     /// <summary>The account of a doctor or staff member, or null when there is none.</summary>
     Task<AccountDto?> GetAsync(AccountOwner owner, CancellationToken cancellationToken = default);
 
-    /// <summary>Opens an account, or changes the username, password and role of the existing one.</summary>
+    /// <summary>Opens an account, or changes the username, role and (when given) the password of the existing one.</summary>
     Task SaveAsync(AccountEditModel model, CancellationToken cancellationToken = default);
 
     Task RevokeAsync(AccountOwner owner, CancellationToken cancellationToken = default);
@@ -60,7 +61,8 @@ internal sealed class AccountValidator : AbstractValidator<AccountEditModel>
             .WithMessage("Kullanıcı adı 3-40 karakter olmalı; küçük İngilizce harf, rakam, nokta, tire içerebilir.");
         RuleFor(m => m.Password)
             .Must(PasswordPolicy.IsAcceptable)
-            .WithMessage(PasswordPolicy.Message);
+            .WithMessage(PasswordPolicy.Message)
+            .When(m => m.Password.Length > 0);
         RuleFor(m => m.Role)
             .Must((model, role) => model.DoctorId is not null
                 ? role == UserRole.Doctor
@@ -121,6 +123,11 @@ internal sealed class UserAccountService : IUserAccountService
 
         if (account is null)
         {
+            if (model.Password.Length == 0)
+            {
+                throw new ValidationException([new ValidationFailure(nameof(model.Password), "Yeni hesap için parola girin.")]);
+            }
+
             account = new UserAccount { DoctorId = model.DoctorId, StaffId = model.StaffId };
             accounts.Add(account);
         }
@@ -131,8 +138,11 @@ internal sealed class UserAccountService : IUserAccountService
 
         account.Username = model.Username;
         account.Role = model.Role;
-        account.PasswordHash = PasswordHasher.Hash(model.Password);
-        account.RegisterSuccessfulLogin(); // A new password also lifts a lockout.
+        if (model.Password.Length > 0)
+        {
+            account.PasswordHash = PasswordHasher.Hash(model.Password);
+            account.RegisterSuccessfulLogin(); // A new password also lifts a lockout.
+        }
 
         await work.CommitAsync(cancellationToken);
     }
