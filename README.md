@@ -138,9 +138,16 @@ Komut satırından derleme, testler ve yerel ayarlar: [Geliştirme](docs/gelisti
 
 ## Demo hesapları
 
-Kullanıcı adları: `admin`, `kabul`, `kabul2`, `dr.aydin`, `dr.sahin`, `dr.arslan`. Ortak parola,
-kurulumda sizin belirlediğiniz demo parolasıdır; yalnızca boş veritabanı ilk kez doldurulurken kullanılır.
-Tüm kişi verileri kurgusaldır.
+**Örnek parola:** `Klinik2026!` (bütün demo hesapları için ortak)
+
+| Kullanıcı adı | Rol |
+|---|---|
+| `admin` | Yönetici |
+| `kabul`, `kabul2` | Hasta kabul |
+| `dr.aydin`, `dr.sahin`, `dr.arslan` | Hekim |
+
+Uygulama hazır bir parolayla gelmez: ilk kurulumda sorulduğunda bu parolayı veya kendi belirlediğiniz bir parolayı yazın.
+Parola yalnızca boş veritabanı ilk kez doldurulurken kullanılır. Tüm kişi verileri kurgusaldır.
 
 ## Demo senaryo hastaları
 
