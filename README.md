@@ -107,6 +107,7 @@ Gantt, use-case, aktivite, sıralama ve etkileşim diyagramları: [bütün diyag
 | [Ekranlar](docs/ekranlar.md) | Bütün pencerelerin görüntüsü |
 | [Kurulum](docs/kurulum.md) | Setup ile resimli kurulum, sorun giderme |
 | [Geliştirme](docs/gelistirme.md) | Adım adım derleme, yerel ayarlar, migration |
+| [Sunum](docs/sunum/Clinora-Sunum.pdf) | 25 slayt, PDF; [PowerPoint dosyası](docs/sunum/Clinora-Sunum.pptx) |
 | [Test listesi](docs/test-listesi.md) | Otomatik testler, elle denetim, bilinen sınırlar |
 
 ## Gereksinimler
