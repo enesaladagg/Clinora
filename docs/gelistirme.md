@@ -71,6 +71,17 @@ Yeni hekim veya personelin sisteme girebilmesi için yönetici, ilgili listede k
 parolasını başlık çubuğunda adına tıklayınca açılan menüdeki **Hesap Ayarları**'ndan (ya da soldaki
 Hesap menüsünden) değiştirebilir. Oturumu kapatma da aynı menüdedir.
 
+## Örnek verileri yenileme
+
+Örnek randevular veritabanının ilk kurulduğu güne göre üretilir ve zamanla geçmişte kalır. Bugüne göre yeniden kurmak
+için Clinora'yı kapatıp `scripts/Ornek-Veriyi-Yenile.cmd` dosyasını çift tıklayın. Bütün kayıtlar silinir; elle eklenen
+hasta varsa betik önce uyarır. Öncesinde `yedek/` klasörüne yedek alınır (son beşi tutulur), kurulum başarısız olursa
+eski kayıtlar kendiliğinden geri gelir. Son yedeğe dönmek için:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/refresh-demo-data.ps1 -Restore
+```
+
 ## Migration
 
 Yeni migration eklemek için:

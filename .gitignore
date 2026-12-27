@@ -20,3 +20,6 @@ installer/cikti/
 # Yerelde duran, depoya girmeyen dosyalar
 /*.pdf
 /Clinora-Setup-*.exe
+
+# Veritabanı yedekleri hasta kaydı içerebilir
+yedek/
