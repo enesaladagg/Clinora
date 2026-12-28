@@ -39,7 +39,7 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
 | | |
 |---|---|
 | ![Randevu takvimi](docs/screenshots/07-randevu-takvimi.png)<br>**Randevu takvimi:** hekimler yan yana, sürükleyerek taşıma | ![Muayene](docs/screenshots/23-muayene.png)<br>**Muayene:** alerji hep üstte, süreç çubuğu altında |
-| ![Reçete uyarısı](docs/screenshots/25-recete-uyarisi.png)<br>**Reçete:** alerji uyarısı ilaç seçilir seçilmez | ![Yapay zekâ paneli](docs/screenshots/24-ai-copilot.png)<br>**Yapay zekâ paneli:** yanıtı hangi motorun verdiği yazar |
+| ![Reçete uyarısı](docs/screenshots/25-recete-uyarisi.png)<br>**Reçete:** alerji uyarısı ilaç seçilir seçilmez | ![Yapay zekâ paneli](docs/screenshots/24-ai-copilot.png)<br>**Yapay zekâ paneli:** öneri hekim onaylamadan kayda girmez |
 | ![Tedavi planı](docs/screenshots/28-tedavi-plani.png)<br>**Seanslı tedavi:** seanslar ve ağrı düzeyi | ![İşlem geçmişi](docs/screenshots/13-islem-gecmisi.png)<br>**İşlem geçmişi:** yalnızca yöneticiye açık |
 | ![Tetkikler](docs/screenshots/36-tetkikler.png)<br>**Tetkikler:** sınır dışı değerler ve zaman içindeki değişim | ![Epikriz](docs/screenshots/26-epikriz.png)<br>**Epikriz:** taslağı hazır gelir, PDF olarak kaydedilir |
 | ![Görüntüleme raporu](docs/screenshots/44-goruntuleme-raporu.png)<br>**Görüntüleme raporu:** bulgular, sonuç ve çekim görüntüsü bir arada | ![Görüntüleme istemi](docs/screenshots/43-goruntuleme-iste.png)<br>**Görüntüleme istemi:** uyarıya rağmen istenecekse gerekçe zorunlu |
