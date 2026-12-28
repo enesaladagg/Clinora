@@ -26,6 +26,7 @@ public partial class MainForm : RibbonForm
         ["calendar"] = "calendar",
         ["treatments"] = "clipboard",
         ["laboratory"] = "flask",
+        ["imaging"] = "scan",
         ["aireports"] = "sparkle",
         ["doctors"] = "doctor",
         ["departments"] = "building",

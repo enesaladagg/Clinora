@@ -56,6 +56,7 @@ internal static class Icons
         ["search"] = "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16 16l4.500 4.500",
         ["menu"] = "M4 7h16 M4 12h16 M4 17h16",
         ["export"] = "M12 15V4 M8 8l4-4 4 4 M5 13v7h14v-7",
+        ["scan"] = "M4 4h16v16H4z M12 7v10 M9 9h6 M8 12h8 M9 15h6",
         ["flask"] = "M10 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L14 9V3 M8.500 3h7 M7.500 15h9",
         ["minus"] = "M5 12h14",
         ["fit"] = "M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5",

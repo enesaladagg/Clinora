@@ -116,7 +116,12 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
             // After the consultation, so that the patient has a fresh report to show.
             await CaptureModulesAsync(("aireports", "09-ai-rapor-gecmisi"));
         });
-        await AsAsync("dr.arslan", CaptureTherapyAsync);
+        await AsAsync("dr.arslan", async () =>
+        {
+            // The physiotherapist's sample patients always have imaging reports; other lists may be empty.
+            await CaptureModulesAsync(("imaging", "16-goruntuleme-listesi"));
+            await CaptureTherapyAsync();
+        });
         await AsAsync("kabul", async () =>
         {
             await CaptureModulesAsync(("today", "05-bugun"), ("patients", "06-hastalar"), ("calendar", "07-randevu-takvimi"));
@@ -221,12 +226,6 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
             }
 
             Save(main, name);
-            if (main.OpenModule(key) is ExaminationsModule examinations)
-            {
-                Part<XtraTabControl>(examinations, "tabs").SelectedTabPage = Part<XtraTabPage>(examinations, "pageImaging");
-                await Task.Delay(1100);
-                Save(main, "16-goruntuleme-listesi");
-            }
         }
 
         main.Close();
