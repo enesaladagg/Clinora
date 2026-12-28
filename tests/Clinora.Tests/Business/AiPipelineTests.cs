@@ -37,7 +37,7 @@ public sealed class AiPipelineTests
         choices = new[] { new { finish_reason = finishReason, message = new { content } } },
     });
 
-    private static AiFallbackChain Chain(FakeHandler gemini, FakeHandler groq, string? geminiKey = "k1", string? groqKey = "k2")
+    private static AiFallbackChain Chain(FakeHandler gemini, FakeHandler groq, string? geminiKey = "k1", string? groqKey = "k2", TimeProvider? time = null)
     {
         var options = new AiOptions();
         options.Gemini.ApiKey = geminiKey;
@@ -51,7 +51,7 @@ public sealed class AiPipelineTests
                 new GroqClinicalProvider(new HttpClient(groq), wrapped),
                 new GeminiClinicalProvider(new HttpClient(gemini), wrapped),
             ],
-            new ProviderHealthTracker(TimeProvider.System),
+            new ProviderHealthTracker(time ?? TimeProvider.System),
             NullLogger<AiFallbackChain>.Instance);
     }
 
@@ -178,11 +178,29 @@ public sealed class AiPipelineTests
         var slow = new FakeHandler(HttpStatusCode.OK, "{}") { Delay = TimeSpan.FromSeconds(30) };
         var broken = new FakeHandler(HttpStatusCode.OK, "{}") { Failure = new HttpRequestException("down") };
 
-        var response = await RunAsync(Chain(slow, broken), Ct);
+        var time = new MovableTime();
+        var chain = Chain(slow, broken, time: time);
+
+        var response = await RunAsync(chain, Ct);
 
         Assert.True(response.IsOfflineFallback);
         Assert.Contains("zaman aşımı", response.FallbackTrail[0], StringComparison.Ordinal);
         Assert.Contains("ağ hatası", response.FallbackTrail[1], StringComparison.Ordinal);
+
+        // The silent service is left alone for five minutes, so later clicks do not wait for it.
+        time.Now += TimeSpan.FromMinutes(4);
+        await RunAsync(chain, Ct);
+        Assert.Equal(1, slow.Calls);
+        time.Now += TimeSpan.FromMinutes(2);
+        await RunAsync(chain, Ct);
+        Assert.Equal(2, slow.Calls);
+    }
+
+    private sealed class MovableTime : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 12, 31, 9, 0, 0, TimeSpan.Zero);
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     [Fact]

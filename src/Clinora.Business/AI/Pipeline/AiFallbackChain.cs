@@ -12,6 +12,9 @@ internal sealed partial class AiFallbackChain
 {
     private static readonly TimeSpan DefaultPause = TimeSpan.FromSeconds(60);
 
+    // A service that kept silent once usually stays slow for a while; the next tier answers at once instead.
+    private static readonly TimeSpan SilencePause = TimeSpan.FromMinutes(5);
+
     // A wrong key or model name does not fix itself; asking again on every click only adds delay.
     private static readonly TimeSpan ConfigurationPause = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan NetworkPause = TimeSpan.FromSeconds(30);
@@ -69,7 +72,7 @@ internal sealed partial class AiFallbackChain
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 // Otherwise every following click would wait for the same silent service again.
-                _health.Block(provider.Kind, DefaultPause);
+                _health.Block(provider.Kind, SilencePause);
                 Skip(provider, "zaman aşımı", trail);
             }
             catch (AiProviderException exception)

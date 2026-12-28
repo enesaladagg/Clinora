@@ -167,7 +167,7 @@ derlemeyi durdurmaz. Trial 30 gündür, uygulama dağıtılamaz (<https://devexp
 ## AI anahtarları (isteğe bağlı)
 
 Anahtar yoksa çevrimdışı kural motoru çalışır. Anahtarlar dosyaya değil, ortam değişkenine yazılır: `Ai__Gemini__ApiKey`
-ve `Ai__Groq__ApiKey`. Ücretsiz katmanlara yalnızca kurgusal veri gönderin. Zaman sınırları (Gemini 30, Groq 15 saniye)
+ve `Ai__Groq__ApiKey`. Ücretsiz katmanlara yalnızca kurgusal veri gönderin. Zaman sınırları (Gemini 5, Groq 15 saniye)
 `src/Clinora.UI/appsettings.json` içindedir.
 
 ---
