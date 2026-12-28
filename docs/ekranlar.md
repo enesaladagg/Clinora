@@ -36,13 +36,13 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 
 ![Muayene ve tedavi listesi](screenshots/08-muayene-ve-tedavi.png)
 
-### Tetkikler: laboratuvar
+### Laboratuvar
 
-![Tetkikler: laboratuvar](screenshots/15-tetkik-listesi.png)
+![Laboratuvar listesi](screenshots/15-tetkik-listesi.png)
 
-### Tetkikler: görüntüleme
+### Röntgen ve MR
 
-![Tetkikler: görüntüleme](screenshots/16-goruntuleme-listesi.png)
+![Röntgen ve MR listesi](screenshots/16-goruntuleme-listesi.png)
 
 ### AI rapor geçmişi
 

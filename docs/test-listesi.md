@@ -66,7 +66,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 - [ ] İnternet yokken yanıt çevrimdışı motordan gelir ve bu ekranda yazar.
 - [ ] **Laboratuvar** sekmesinde tetkik istenir, sonuç girilir; sınır dışı değer kırmızıdır ve grafik seçili tetkike göre değişir.
 - [ ] Tamamlanmış muayenede yeni tetkik istenemez, bekleyen sonuç girilebilir.
-- [ ] Menüdeki **Tetkikler** ekranı laboratuvarı ve görüntülemeleri ayrı sekmelerde listeler; **Sonuç bekleyenler** ve **Rapor bekleyenler** gelmeyenleri bırakır.
+- [ ] Menüde **Laboratuvar** tetkikleri, **Röntgen ve MR** görüntülemeleri listeler; **Sonuç bekleyenler** ve **Rapor bekleyenler** gelmeyenleri bırakır.
 - [ ] **Görüntüleme** sekmesinde Ali Çelik için MR istenirken kalp pili uyarısı çıkar; gerekçe yazılmadan kaydedilmez.
 - [ ] Doğurganlık çağındaki kadın hastada röntgen ve tomografi gebelik olasılığını sorar; ultrason ve MR sormaz.
 - [ ] Görüntüleme raporuna JPG ve PNG eklenir, büyütülür ve çıkarılır; 10 MB üstü ya da bozuk dosya adıyla birlikte reddedilir.
@@ -80,7 +80,7 @@ Docker'da PostgreSQL çalışıyor olmalıdır. Testler geçici bir veritabanı 
 
 ### 2.4 Yönetici (`admin`)
 
-- [ ] Menüde **Muayene ve Tedavi**, **Tetkikler** ve **AI Rapor Geçmişi** yoktur.
+- [ ] Menüde **Muayene ve Tedavi**, **Laboratuvar**, **Röntgen ve MR** ve **AI Rapor Geçmişi** yoktur.
 - [ ] Yeni hekim, çalışma saati ve giriş hesabı eklenir; yeni hesapla giriş yapılır.
 - [ ] Giriş hesabı, parola boş bırakılarak düzenlenir ve eski parola çalışmaya devam eder.
 - [ ] Geçmişi olan hekim silinemez ve neden söylenir.
