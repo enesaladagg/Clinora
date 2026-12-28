@@ -84,8 +84,8 @@ public partial class SettingsModule : BaseModuleControl
             : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
         txtAi.Text = _ai.PreferredProvider switch
         {
-            Entities.Enums.AiProviderKind.Gemini => "Gemini AI (yedek: Groq, çevrimdışı kurallar)",
-            Entities.Enums.AiProviderKind.Groq => "Groq AI (yedek: çevrimdışı kurallar)",
+            Entities.Enums.AiProviderKind.Gemini => "Clinora Asistan (Gemini, yedek: Groq ve çevrimdışı kurallar)",
+            Entities.Enums.AiProviderKind.Groq => "Clinora Asistan (Groq, yedek: çevrimdışı kurallar)",
             _ => "Çevrimdışı demo motoru (internet ve anahtar gerekmez)",
         };
     }

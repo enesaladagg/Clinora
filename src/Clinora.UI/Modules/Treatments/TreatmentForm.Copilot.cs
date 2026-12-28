@@ -157,9 +157,8 @@ public partial class TreatmentForm
     {
         labelProvider.Text = _ai.PreferredProvider switch
         {
-            AiProviderKind.Gemini => "Motor: Gemini AI",
-            AiProviderKind.Groq => "Motor: Groq AI",
-            _ => "Çevrimdışı Demo Motoru Aktif",
+            AiProviderKind.Offline => "Çevrimdışı Demo Motoru Aktif",
+            _ => "Clinora Asistan",
         };
 
         checkedDrugs.Properties.Items.Clear();
@@ -229,7 +228,7 @@ public partial class TreatmentForm
         {
             { Provider: null } => "Kural tabanlı ön bakış (yapay zekâ değil)",
             { Provider: AiProviderKind.Offline, CreatedAt: { } at } => $"Kural tabanlı özet · {ClinicTime.ToLocal(at):dd.MM.yyyy HH:mm}",
-            { CreatedAt: { } at } => $"AI özeti · {Captions.Of(preview.Provider!.Value)} · {ClinicTime.ToLocal(at):dd.MM.yyyy HH:mm}",
+            { CreatedAt: { } at } => $"Asistan özeti · {ClinicTime.ToLocal(at):dd.MM.yyyy HH:mm}",
             _ => "Ön bakış",
         };
         _ruleSummary = string.Join("  ·  ", preview.Summary.FollowUps.Take(2).Prepend(preview.Summary.Overview));
@@ -244,7 +243,7 @@ public partial class TreatmentForm
         {
             _ = RunBackgroundAsync(async token =>
             {
-                ShowStrip("AI özeti hazırlanıyor…", _ruleSummary);
+                ShowStrip("Asistan özeti hazırlanıyor…", _ruleSummary);
                 var response = await _ai.SummarizePatientAsync(_treatmentId, token);
                 if (!response.IsOfflineFallback && !IsDisposed)
                 {
@@ -426,12 +425,12 @@ public partial class TreatmentForm
     /// <param name="apply">Writes the suggestion into the record; null when there is only something to read.</param>
     private void Present<T>(AiResponse<T> response, string text, Action? apply)
     {
-        // The doctor sees which engine replied; why another one was skipped stays in the tooltip
-        // and in the report history, where it is technical detail rather than noise.
+        // Why an engine was skipped stays in the tooltip and in the report history,
+        // where it is technical detail rather than noise.
         var seconds = (response.LatencyMs / 1000.0).ToString("0.0", TurkishText.Culture);
         labelProvider.Text = response.IsOfflineFallback
             ? "Çevrimdışı Demo Motoru Aktif · kural tabanlı yanıt"
-            : $"Yanıtlayan: {response.ProviderUsed} · {seconds} sn" + (response.FallbackTrail.Count > 0 ? " · yedek motor" : string.Empty);
+            : $"Yanıtlayan: {response.ProviderUsed} · {seconds} sn";
         labelProvider.ToolTip = response.FallbackTrail.Count == 0 ? string.Empty : Ai.FallbackTexts.Readable(string.Join("; ", response.FallbackTrail));
         memoAiResult.Text = text;
         // The button says what it will really do: a closed record cannot be written to.

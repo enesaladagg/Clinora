@@ -109,12 +109,14 @@ public sealed record AiResponse<T>(
     /// <summary>Stored report, used to record the doctor's review.</summary>
     public Guid? ReportId { get; init; }
 
-    /// <summary>Provider caption shown in the user interface.</summary>
+    /// <summary>
+    /// Caption shown while working. The doctor talks to one assistant; which engine answered is kept
+    /// in the report history and in the settings.
+    /// </summary>
     public string ProviderUsed => Provider switch
     {
-        AiProviderKind.Gemini => "Gemini AI",
-        AiProviderKind.Groq => "Groq AI",
-        _ => "Offline Demo Motoru",
+        AiProviderKind.Offline => "Offline Demo Motoru",
+        _ => "Clinora Asistan",
     };
 }
 

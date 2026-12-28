@@ -382,9 +382,8 @@ public partial class MainForm : RibbonForm
 
         (pillAi.Caption, pillAi.Tone) = _ai.PreferredProvider switch
         {
-            AiProviderKind.Gemini => ("Yapay zekâ: Gemini AI", Tone.Success),
-            AiProviderKind.Groq => ("Yapay zekâ: Groq AI", Tone.Success),
-            _ => ("Çevrimdışı Demo Motoru Aktif", Tone.Neutral),
+            AiProviderKind.Offline => ("Çevrimdışı Demo Motoru Aktif", Tone.Neutral),
+            _ => ("Clinora Asistan çevrimiçi", Tone.Success),
         };
         ShowActive();
     }
