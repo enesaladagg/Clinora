@@ -106,6 +106,7 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
 
         // Rows of a quarter of an hour: the shortest visit is still tall enough for the name of the patient.
         schedulerControl.DayView.TimeScale = TimeSpan.FromMinutes(15);
+        schedulerControl.WorkWeekView.TimeScale = TimeSpan.FromMinutes(15);
         schedulerControl.DayView.ShowDayHeaders = false;
         schedulerControl.ResourceNavigator.Visibility = ResourceNavigatorVisibility.Never;
         schedulerControl.OptionsView.ResourceHeaders.Height = LogicalToDeviceUnits(46);
