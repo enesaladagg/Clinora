@@ -15,6 +15,7 @@ namespace Clinora.Business.Services;
 
 public interface IAppointmentService
 {
+    /// <summary>The calendar of the given doctors. A doctor always gets only the own one.</summary>
     Task<IReadOnlyList<AppointmentDto>> GetCalendarAsync(
         DateTime fromUtc,
         DateTime toUtc,
@@ -25,10 +26,14 @@ public interface IAppointmentService
     Task<IReadOnlyList<AppointmentConflict>> CheckAsync(
         AppointmentEditModel model, CancellationToken cancellationToken = default);
 
+    /// <summary>Free times of any doctor; says nothing about who has the other ones.</summary>
     Task<IReadOnlyList<TimeSlot>> FindFreeSlotsAsync(
         Guid doctorId, DateOnly date, CancellationToken cancellationToken = default);
 
-    /// <summary>Creates an appointment or changes its time and details.</summary>
+    /// <summary>
+    /// Creates an appointment or changes its time and details. A doctor may book a follow-up or a referral
+    /// for a patient they have examined, and change only the own appointments.
+    /// </summary>
     Task<Guid> SaveAsync(AppointmentEditModel model, CancellationToken cancellationToken = default);
 
     Task ConfirmAsync(Guid id, CancellationToken cancellationToken = default);
@@ -70,7 +75,12 @@ internal sealed class AppointmentService : IAppointmentService
         IReadOnlyCollection<Guid>? doctorIds = null,
         CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.ManageAppointments);
+        var session = _session.Demand(Permission.ViewAppointments);
+        if (!_session.Has(Permission.ManageAppointments))
+        {
+            doctorIds = [session.DoctorId ?? Guid.Empty];
+        }
+
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var appointments = await work.Appointments.GetInRangeAsync(fromUtc, toUtc, doctorIds, cancellationToken);
 
@@ -84,7 +94,7 @@ internal sealed class AppointmentService : IAppointmentService
     public async Task<IReadOnlyList<AppointmentConflict>> CheckAsync(
         AppointmentEditModel model, CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.ManageAppointments);
+        _session.Demand(Permission.ViewAppointments);
         await _validator.ValidateAndThrowAsync(model, cancellationToken);
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         return await _conflicts.CheckAsync(
@@ -94,7 +104,7 @@ internal sealed class AppointmentService : IAppointmentService
     public async Task<IReadOnlyList<TimeSlot>> FindFreeSlotsAsync(
         Guid doctorId, DateOnly date, CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.ManageAppointments);
+        _session.Demand(Permission.ViewAppointments);
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var doctor = await work.Repository<Doctor>()
             .FindWithAsync(d => d.Id == doctorId, cancellationToken, d => d.Department)
@@ -114,7 +124,7 @@ internal sealed class AppointmentService : IAppointmentService
 
     public async Task<Guid> SaveAsync(AppointmentEditModel model, CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.ManageAppointments);
+        var session = _session.Demand(Permission.ViewAppointments);
         await _validator.ValidateAndThrowAsync(model, cancellationToken);
 
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
@@ -125,6 +135,12 @@ internal sealed class AppointmentService : IAppointmentService
         if (model.Id is { } id)
         {
             appointment = await work.Appointments.RequireAsync(id, cancellationToken);
+            EnsureMayChange(session, appointment.DoctorId);
+            if (appointment.DoctorId != model.DoctorId || appointment.PatientId != model.PatientId)
+            {
+                _session.Demand(Permission.ManageAppointments);
+            }
+
             work.Appointments.SetExpectedVersion(appointment, model.Version);
             if (appointment.Type != model.Type)
             {
@@ -156,6 +172,7 @@ internal sealed class AppointmentService : IAppointmentService
         else
         {
             RefuseHandMadeSession(model.Type);
+            await EnsureMayBookAsync(work, session, model.PatientId, cancellationToken);
             await _conflicts.EnsureBookableAsync(
                 work, model.DoctorId, model.PatientId, model.StartAt, model.EndAt, null, cancellationToken);
             appointment = new Appointment(
@@ -230,9 +247,10 @@ internal sealed class AppointmentService : IAppointmentService
         CancellationToken cancellationToken,
         Action<IUnitOfWork, Entities.Clinical.MultiSessionTherapyPlan, Entities.Clinical.TreatmentSession>? onSession = null)
     {
-        _session.Demand(Permission.ManageAppointments);
+        var session = _session.Demand(Permission.ViewAppointments);
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var appointment = await work.Appointments.RequireAsync(id, cancellationToken);
+        EnsureMayChange(session, appointment.DoctorId);
 
         // A planned session is kept in step with its appointment; the front desk may cancel it or
         // record that the patient did not come, but its result is entered on the plan.
@@ -261,6 +279,27 @@ internal sealed class AppointmentService : IAppointmentService
         }
 
         await work.CommitAsync(cancellationToken);
+    }
+
+    private void EnsureMayChange(UserSession session, Guid doctorId)
+    {
+        if (!_session.Has(Permission.ManageAppointments) && session.DoctorId != doctorId)
+        {
+            throw new AccessDeniedException("Yalnızca kendi randevularınızı değiştirebilirsiniz.");
+        }
+    }
+
+    /// <summary>A follow-up or a referral comes out of an examination, so there has to be one.</summary>
+    private async Task EnsureMayBookAsync(
+        IUnitOfWork work, UserSession session, Guid patientId, CancellationToken cancellationToken)
+    {
+        if (!_session.Has(Permission.ManageAppointments) && !await work.ClinicalRecords.AnyAsync(
+                r => r.PatientId == patientId && r.DoctorId == session.DoctorId
+                    && r.Status != TreatmentStatus.Cancelled, cancellationToken))
+        {
+            throw new AccessDeniedException(
+                "Yalnızca muayene ettiğiniz hastaya randevu verebilirsiniz; diğer randevuları hasta kabul verir.");
+        }
     }
 
     /// <summary>A session appointment without a therapy plan could never be opened or closed.</summary>

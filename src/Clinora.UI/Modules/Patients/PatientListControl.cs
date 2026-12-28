@@ -66,6 +66,11 @@ public partial class PatientListControl : BaseModuleControl, ICreatesRecords
             ? LayoutVisibility.Always
             : LayoutVisibility.Never;
         btnAppointment.Click += OnGiveAppointment;
+        if (!session.Has(Permission.ManageAppointments))
+        {
+            // The next button moves up, so that a doctor's toolbar has no gap.
+            itemBtnExamine.OptionsTableLayoutItem.ColumnIndex = itemBtnAppointment.OptionsTableLayoutItem.ColumnIndex;
+        }
 
         // A past record opens from the patient's own history; the detail views are templates of every row's clone.
         viewTreatments.DoubleClick += OnTreatmentDoubleClick;

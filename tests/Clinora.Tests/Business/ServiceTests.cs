@@ -214,6 +214,8 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
             StartAt = start,
             EndAt = start.AddMinutes(20),
         };
+        // The front desk books the first visit; the doctor takes over from there.
+        await SignInAsync(SeedCredentials.ReceptionUsername);
         var appointmentId = await appointments.SaveAsync(model, Ct);
 
         var conflicts = await appointments.CheckAsync(model, Ct);
@@ -222,6 +224,7 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         var slots = await appointments.FindFreeSlotsAsync(
             doctor.DoctorId.Value, DateOnly.FromDateTime(ClinicTime.ToLocal(start)), Ct);
         Assert.DoesNotContain(slots, s => s.StartAt == start);
+        await SignInAsync(SeedCredentials.InternalMedicineUsername);
 
         // Opening the record marks the arrival, which is refused before the day of the appointment.
         var early = await Assert.ThrowsAsync<DomainException>(() => treatments.OpenConsultationAsync(appointmentId, Ct));

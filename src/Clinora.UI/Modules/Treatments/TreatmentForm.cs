@@ -97,11 +97,17 @@ public partial class TreatmentForm : BaseEditForm
         // The follow-up date becomes a real appointment in one step.
         dateFollowUp.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(
             DevExpress.XtraEditors.Controls.ButtonPredefines.Glyph) { Caption = "Randevu ver", Tag = FollowUpButton, ToolTip = "Bu tarihe kontrol randevusu ver" });
+        dateFollowUp.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(
+            DevExpress.XtraEditors.Controls.ButtonPredefines.Glyph) { Caption = "Yönlendir", Tag = ReferralButton, ToolTip = "Hastaya başka bir hekimden randevu ver" });
         dateFollowUp.ButtonClick += (_, e) =>
         {
             if (Equals(e.Button.Tag, FollowUpButton))
             {
                 BookFollowUp();
+            }
+            else if (Equals(e.Button.Tag, ReferralButton))
+            {
+                Refer();
             }
         };
         btnPrescribe.Click += (_, _) => OpenChild(() => _dialogs.Create<PrescriptionForm>(new TreatmentTarget(_treatmentId)));
@@ -217,6 +223,11 @@ public partial class TreatmentForm : BaseEditForm
     {
         var owner = _session.Has(Permission.EditClinical) && _session.Current?.DoctorId == detail.DoctorId;
         _canEdit = owner && !detail.Abilities.IsClosed;
+        // Appointments come out of the own examination; a colleague's record is only read.
+        foreach (DevExpress.XtraEditors.Controls.EditorButton button in dateFollowUp.Properties.Buttons)
+        {
+            button.Visible = button.Tag is null || owner;
+        }
 
         Text = $"{detail.RecordType} - {detail.PatientName}";
         // The patient comes first; the rest of the line is context.
@@ -597,6 +608,7 @@ public partial class TreatmentForm : BaseEditForm
     }
 
     private const string FollowUpButton = "follow-up";
+    private const string ReferralButton = "referral";
 
     private void BookFollowUp()
     {
@@ -612,6 +624,19 @@ public partial class TreatmentForm : BaseEditForm
         {
             Toast.Success(this, "Kontrol randevusu verildi");
         }
+    }
+
+    /// <summary>Sends the patient to a colleague; only the free times of that doctor are shown.</summary>
+    private void Refer()
+    {
+        if (_detail is null)
+        {
+            return;
+        }
+
+        using var form = _dialogs.Create<Scheduling.AppointmentEditForm>(new Scheduling.AppointmentDraft(
+            null, null, null, _detail.PatientId, AppointmentType.Consultation, Referral: true));
+        form.ShowDialog(this);
     }
 
     /// <summary>Ends a plan early or adds sessions; the plan itself refuses fewer than already booked.</summary>

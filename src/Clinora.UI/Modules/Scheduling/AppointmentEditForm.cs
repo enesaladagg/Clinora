@@ -1,4 +1,5 @@
 using Clinora.Business.Dtos;
+using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
@@ -6,15 +7,20 @@ using Clinora.UI.Common;
 
 namespace Clinora.UI.Modules.Scheduling;
 
-/// <summary>What the appointment dialog starts with. Times are clinic local.</summary>
+/// <summary>
+/// What the appointment dialog starts with. Times are clinic local. A referral sends the patient of an
+/// examination to another doctor.
+/// </summary>
 public sealed record AppointmentDraft(
-    AppointmentDto? Existing, Guid? DoctorId, DateTime? Start, Guid? PatientId = null, AppointmentType? Type = null);
+    AppointmentDto? Existing, Guid? DoctorId, DateTime? Start, Guid? PatientId = null, AppointmentType? Type = null,
+    bool Referral = false);
 
 public partial class AppointmentEditForm : BaseEditForm
 {
     private readonly IAppointmentService _appointments;
     private readonly IDoctorService _doctors;
     private readonly IDepartmentService _departments;
+    private readonly IUserSessionContext _session;
     private readonly AppointmentDraft _draft;
     private readonly Dictionary<Guid, int> _durations = [];
     private IReadOnlyList<TimeSlot> _slots = [];
@@ -27,12 +33,14 @@ public partial class AppointmentEditForm : BaseEditForm
         IPatientService patients,
         IDoctorService doctors,
         IDepartmentService departments,
+        IUserSessionContext session,
         ExceptionPresenter presenter,
         AppointmentDraft draft)
     {
         _appointments = appointments;
         _doctors = doctors;
         _departments = departments;
+        _session = session;
         _draft = draft;
         InitializeComponent();
         MarkRequired(searchPatient, lookDoctor, dateDay, timeStart, spinMinutes, lookType);
@@ -55,9 +63,11 @@ public partial class AppointmentEditForm : BaseEditForm
         listSlots.SelectedIndexChanged += OnSlotPicked;
     }
 
-    protected override string HeaderHint => "Çakışma ve çalışma saati siz seçerken denetlenir";
+    protected override string HeaderHint => _draft.Referral
+        ? "Hekimin yalnızca boş saatleri görünür"
+        : "Çakışma ve çalışma saati siz seçerken denetlenir";
 
-    protected override string SavedText => "Randevu kaydedildi";
+    protected override string SavedText => _draft.Referral ? "Yönlendirme randevusu verildi" : "Randevu kaydedildi";
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
@@ -71,7 +81,17 @@ public partial class AppointmentEditForm : BaseEditForm
             _durations[doctor.Id] = departments[doctor.DepartmentId].DefaultAppointmentMinutes;
         }
 
-        Captions.Bind(lookDoctor, doctors.Select(d => new Option(d.Id, d.DisplayName)).ToList());
+        // A doctor books only for the patient of the examination: with themselves, or as a referral with a colleague.
+        var restricted = !_session.Has(Permission.ManageAppointments);
+        var own = _session.Current?.DoctorId;
+        searchPatient.ReadOnly = restricted;
+        lookDoctor.ReadOnly = restricted && !_draft.Referral;
+        var byName = StringComparer.Create(TurkishText.Culture, ignoreCase: true);
+        Captions.Bind(lookDoctor, _draft.Referral
+            ? doctors.Where(d => d.Id != own)
+                .OrderBy(d => d.DepartmentName, byName).ThenBy(d => d.FullName, byName)
+                .Select(d => new Option(d.Id, $"{d.DepartmentName} · {d.DisplayName}")).ToList()
+            : doctors.Where(d => !restricted || d.Id == own).Select(d => new Option(d.Id, d.DisplayName)).ToList());
 
         var existing = _draft.Existing;
         var start = existing is not null
@@ -86,13 +106,13 @@ public partial class AppointmentEditForm : BaseEditForm
             .ToList());
         lookType.ReadOnly = isSession;
         lookType.EditValue = existing?.Type ?? _draft.Type ?? AppointmentType.Consultation;
-        memoReason.Text = existing?.Reason;
+        memoReason.Text = _draft.Referral ? $"Yönlendiren: {_session.Current?.DisplayName}" : existing?.Reason;
         dateDay.EditValue = start.Date;
         timeStart.EditValue = start;
         spinMinutes.EditValue = existing is not null
             ? (int)(existing.EndAt - existing.StartAt).TotalMinutes
             : DurationOfSelectedDoctor();
-        Text = existing is null ? "Yeni Randevu" : "Randevu Düzenle";
+        Text = _draft.Referral ? "Başka Hekime Yönlendir" : existing is null ? "Yeni Randevu" : "Randevu Düzenle";
 
         _ready = true;
         await RefreshAdviceAsync();

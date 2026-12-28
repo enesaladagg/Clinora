@@ -8,13 +8,17 @@ using Clinora.UI.Common;
 using Clinora.UI.Modules.Treatments;
 using DevExpress.Utils.Menu;
 using DevExpress.XtraEditors.Controls;
+using DevExpress.XtraLayout.Utils;
 using DevExpress.XtraScheduler;
 using AppointmentStatus = Clinora.Entities.Enums.AppointmentStatus;
 using AppointmentType = Clinora.Entities.Enums.AppointmentType;
 
 namespace Clinora.UI.Modules.Scheduling;
 
-/// <summary>Calendar of all appointments. Every change goes through the conflict checks.</summary>
+/// <summary>
+/// Calendar of the clinic for the front desk and of the own appointments for a doctor.
+/// Every change goes through the conflict checks.
+/// </summary>
 public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
 {
     private const string IdField = "ClinicId";
@@ -59,6 +63,22 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         btnRefresh.Click += (_, _) => Reload();
         listDoctors.ItemCheck += (_, _) => ReloadIfReady();
         itemListDoctors.TextLocation = DevExpress.Utils.Locations.Top;
+        if (!WholeClinic)
+        {
+            ShowOwnCalendarOnly();
+        }
+    }
+
+    /// <summary>The front desk books for every doctor; a doctor books from the examination instead.</summary>
+    private bool WholeClinic => _session.Has(Permission.ManageAppointments);
+
+    private void ShowOwnCalendarOnly()
+    {
+        itemBtnNew.Visibility = LayoutVisibility.Never;
+        itemListDoctors.Visibility = LayoutVisibility.Never;
+        itemDateNavigator.OptionsTableLayoutItem.RowIndex = 0;
+        itemDateNavigator.OptionsTableLayoutItem.RowSpan = 2;
+        schedulerControl.OptionsCustomization.AllowAppointmentCreate = UsedAppointmentType.None;
     }
 
     private void ConfigureScheduler()
@@ -136,20 +156,18 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
     {
         if (!_ready)
         {
-            _doctorList = await _doctors.ListAsync(cancellationToken);
-            _departmentColors = (await _departments.ListAsync(cancellationToken)).ToDictionary(d => d.Id, d => d.ColorArgb);
             var own = _session.Current?.DoctorId;
+            _doctorList = (await _doctors.ListAsync(cancellationToken)).Where(d => WholeClinic || d.Id == own).ToList();
+            _departmentColors = (await _departments.ListAsync(cancellationToken)).ToDictionary(d => d.Id, d => d.ColorArgb);
             foreach (var doctor in _doctorList)
             {
-                // A doctor starts with the own calendar, everyone else sees all.
-                listDoctors.Items.Add(
-                    doctor.Id, doctor.DisplayName, own is null || own == doctor.Id ? CheckState.Checked : CheckState.Unchecked, true);
+                listDoctors.Items.Add(doctor.Id, doctor.DisplayName, CheckState.Checked, true);
             }
 
             // The work week has no weekend: on a Saturday or Sunday the day itself is shown, so today's
             // appointments are not hidden behind last week.
             // Side by side doctors are only readable in the day view, so the front desk starts there.
-            SwitchView(own is null || DateTime.Today.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
+            SwitchView(WholeClinic || DateTime.Today.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
                 ? SchedulerViewType.Day
                 : SchedulerViewType.WorkWeek);
             schedulerControl.Start = DateTime.Today;
@@ -208,13 +226,24 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
     {
         e.Handled = true;
         var existing = Find(e.Appointment);
+        if (existing is null && !WholeClinic)
+        {
+            return;
+        }
+
         OpenEditor(existing is not null
             ? new AppointmentDraft(existing, null, null)
             : new AppointmentDraft(
                 null, e.Appointment.ResourceId as Guid? ?? CurrentDoctor(), e.Appointment.Start));
     }
 
-    public void CreateNew() => OpenEditor(new AppointmentDraft(null, CurrentDoctor(), null));
+    public void CreateNew()
+    {
+        if (WholeClinic)
+        {
+            OpenEditor(new AppointmentDraft(null, CurrentDoctor(), null));
+        }
+    }
 
     private void OpenEditor(AppointmentDraft draft)
     {
@@ -252,9 +281,13 @@ public partial class SchedulerModule : BaseModuleControl, ICreatesRecords
         e.Menu.Items.Clear();
         if (e.Menu.Id != SchedulerMenuItemId.AppointmentMenu || Selected() is not { } appointment)
         {
-            e.Menu.Items.Add(new DXMenuItem("Yeni randevu", (_, _) => OpenEditor(new AppointmentDraft(
-                null, schedulerControl.SelectedResource.Id as Guid? ?? CurrentDoctor(),
-                schedulerControl.SelectedInterval.Start))));
+            if (WholeClinic)
+            {
+                e.Menu.Items.Add(new DXMenuItem("Yeni randevu", (_, _) => OpenEditor(new AppointmentDraft(
+                    null, schedulerControl.SelectedResource.Id as Guid? ?? CurrentDoctor(),
+                    schedulerControl.SelectedInterval.Start))));
+            }
+
             return;
         }
 

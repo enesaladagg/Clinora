@@ -12,6 +12,11 @@ public enum Permission
     ManageOrganization,
     ViewPatients,
     EditPatients,
+
+    /// <summary>Sees and handles appointments; without <see cref="ManageAppointments"/> only the own ones.</summary>
+    ViewAppointments,
+
+    /// <summary>Books and changes appointments of every doctor.</summary>
     ManageAppointments,
     ViewClinical,
     EditClinical,
@@ -41,17 +46,20 @@ internal sealed class UserSessionContext : IUserSessionContext
         [UserRole.Admin] =
         [
             Permission.ManageOrganization, Permission.ViewPatients, Permission.EditPatients,
-            Permission.ManageAppointments, Permission.ViewDashboard, Permission.ManageOwnAccount, Permission.ViewAuditLog,
+            Permission.ViewAppointments, Permission.ManageAppointments, Permission.ViewDashboard,
+            Permission.ManageOwnAccount, Permission.ViewAuditLog,
         ],
+        // Booking is the front desk's work: a doctor sees the own calendar and books only for own patients.
         [UserRole.Doctor] =
         [
-            Permission.ViewPatients, Permission.EditPatients, Permission.ManageAppointments,
+            Permission.ViewPatients, Permission.EditPatients, Permission.ViewAppointments,
             Permission.ViewClinical, Permission.EditClinical, Permission.UseAi,
             Permission.ViewAiReports, Permission.ViewDashboard, Permission.ManageOwnAccount,
         ],
         [UserRole.Receptionist] =
         [
-            Permission.ViewPatients, Permission.EditPatients, Permission.ManageAppointments, Permission.ManageOwnAccount,
+            Permission.ViewPatients, Permission.EditPatients, Permission.ViewAppointments,
+            Permission.ManageAppointments, Permission.ManageOwnAccount,
         ],
     };
 

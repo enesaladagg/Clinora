@@ -17,9 +17,9 @@ internal static class ModuleCatalog
     public static IReadOnlyList<ModuleDescriptor> All { get; } =
     [
         new("dashboard", "Özet Paneli", "Randevular ve oranlar", "Klinik", Permission.ViewDashboard, typeof(DashboardModule)),
-        new("today", "Bugün", "Hasta kabul ve günlük akış", "Klinik", Permission.ManageAppointments, typeof(TodayListControl)),
+        new("today", "Bugün", "Hasta kabul ve günlük akış", "Klinik", Permission.ViewAppointments, typeof(TodayListControl)),
         new("patients", "Hastalar", "Hasta kayıtları ve geçmişleri", "Klinik", Permission.ViewPatients, typeof(PatientListControl)),
-        new("calendar", "Randevu Takvimi", "Klinik randevuları", "Klinik", Permission.ManageAppointments, typeof(SchedulerModule)),
+        new("calendar", "Randevu Takvimi", "Klinik randevuları", "Klinik", Permission.ViewAppointments, typeof(SchedulerModule)),
         new("treatments", "Muayene ve Tedavi", "Kayıtlar ve planlar", "Klinik", Permission.ViewClinical, typeof(TreatmentListControl)),
         new("laboratory", "Tetkikler", "Laboratuvar ve görüntüleme", "Klinik", Permission.ViewClinical, typeof(ExaminationsModule)),
         new("aireports", "AI Rapor Geçmişi", "Analizler ve onaylar", "Klinik", Permission.ViewAiReports, typeof(AiReportListControl)),

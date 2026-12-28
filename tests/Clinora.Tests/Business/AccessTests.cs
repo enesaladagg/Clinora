@@ -1,5 +1,6 @@
 using Clinora.Business.Common;
 using Clinora.Business.Dtos;
+using Clinora.Business.Scheduling;
 using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.DataAccess.Seed;
@@ -30,7 +31,8 @@ public sealed class AccessTests : IClassFixture<BusinessFixture>
     [InlineData(Permission.ManageOrganization, true, false, false)]
     [InlineData(Permission.ViewPatients, true, true, true)]
     [InlineData(Permission.EditPatients, true, true, true)]
-    [InlineData(Permission.ManageAppointments, true, true, true)]
+    [InlineData(Permission.ViewAppointments, true, true, true)]
+    [InlineData(Permission.ManageAppointments, true, false, true)]
     [InlineData(Permission.ViewClinical, false, true, false)]
     [InlineData(Permission.EditClinical, false, true, false)]
     [InlineData(Permission.UseAi, false, true, false)]
@@ -139,6 +141,78 @@ public sealed class AccessTests : IClassFixture<BusinessFixture>
         var failures = await context.AuditEntries.Where(a => a.Action == AuditAction.SignInFailed).ToListAsync(Ct);
         Assert.True(failures.Count >= UserAccount.MaxFailedLogins + 2);
         Assert.DoesNotContain(failures, f => f.Detail!.Contains("boyle", StringComparison.Ordinal));
+    }
+
+    private async Task<TimeSlot> FreeSlotAsync(Guid doctorId, int daysAhead)
+    {
+        var date = ClinicTime.Today(TimeProvider.System).AddDays(daysAhead);
+        for (; ; date = date.AddDays(1))
+        {
+            if (await _app.Get<IAppointmentService>().FindFreeSlotsAsync(doctorId, date, Ct) is [var slot, ..])
+            {
+                return slot;
+            }
+        }
+    }
+
+    private static AppointmentEditModel Visit(Guid patient, Guid doctor, TimeSlot slot)
+        => new() { PatientId = patient, DoctorId = doctor, StartAt = slot.StartAt, EndAt = slot.EndAt };
+
+    [Fact]
+    public async Task A_doctor_sees_and_changes_only_the_own_appointments()
+    {
+        var appointments = _app.Get<IAppointmentService>();
+        var own = (await SignInAsync(SeedCredentials.CardiologyUsername)).DoctorId!.Value;
+        await SignInAsync(SeedCredentials.ReceptionUsername);
+        var colleague = (await _app.Get<IDoctorService>().ListAsync(Ct)).First(d => d.Id != own).Id;
+        var patient = (await _app.Get<IPatientService>().SearchAsync("Mehmet Kaya", cancellationToken: Ct))[0].Id;
+        var slot = await FreeSlotAsync(colleague, 170);
+        var model = Visit(patient, colleague, slot);
+        model.Id = await appointments.SaveAsync(model, Ct);
+        var booked = (await appointments.GetCalendarAsync(slot.StartAt, slot.EndAt, [colleague], Ct)).Single();
+        model.Version = booked.Version;
+
+        await SignInAsync(SeedCredentials.CardiologyUsername);
+        Assert.DoesNotContain(await appointments.GetCalendarAsync(slot.StartAt, slot.EndAt, [colleague], Ct), a => a.DoctorId != own);
+        Assert.DoesNotContain(await appointments.GetCalendarAsync(slot.StartAt, slot.EndAt, cancellationToken: Ct), a => a.DoctorId != own);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => appointments.CancelAsync(booked.Id, "x", Ct));
+        await Assert.ThrowsAsync<AccessDeniedException>(() => appointments.ConfirmAsync(booked.Id, Ct));
+        await Assert.ThrowsAsync<AccessDeniedException>(() => appointments.SaveAsync(model, Ct));
+    }
+
+    [Fact]
+    public async Task A_doctor_books_and_refers_only_patients_they_have_examined()
+    {
+        var appointments = _app.Get<IAppointmentService>();
+        await SignInAsync(SeedCredentials.ReceptionUsername);
+        var patient = await _app.Get<IPatientService>().SaveAsync(
+            new PatientEditModel
+            {
+                FirstName = "Yönlendirme",
+                LastName = "Sınaması",
+                NationalId = NationalIdNumber.Complete("300000077"),
+                BirthDate = new DateOnly(1980, 1, 1),
+            }, Ct);
+
+        var own = (await SignInAsync(SeedCredentials.CardiologyUsername)).DoctorId!.Value;
+        var colleague = (await _app.Get<IDoctorService>().ListAsync(Ct)).First(d => d.Id != own).Id;
+        var slot = await FreeSlotAsync(colleague, 180);
+        var followUp = await FreeSlotAsync(own, 190);
+        var refused = await Assert.ThrowsAsync<AccessDeniedException>(
+            () => appointments.SaveAsync(Visit(patient, colleague, slot), Ct));
+        Assert.Contains("hasta kabul", refused.Message, StringComparison.Ordinal);
+
+        await _app.Get<ITreatmentService>().OpenWalkInConsultationAsync(patient, Ct);
+        var referral = await appointments.SaveAsync(Visit(patient, colleague, slot), Ct);
+        var mine = Visit(patient, own, followUp);
+        mine.Id = await appointments.SaveAsync(mine, Ct);
+
+        // The referral belongs to the colleague from now on, and an own appointment is not handed over by editing it.
+        await Assert.ThrowsAsync<AccessDeniedException>(() => appointments.CancelAsync(referral, "x", Ct));
+        mine.Version = (await appointments.GetCalendarAsync(followUp.StartAt, followUp.EndAt, cancellationToken: Ct)).Single().Version;
+        mine.DoctorId = colleague;
+        await Assert.ThrowsAsync<AccessDeniedException>(() => appointments.SaveAsync(mine, Ct));
+        await appointments.CancelAsync(mine.Id.Value, "Hasta isteği", Ct);
     }
 
     [Fact]
