@@ -838,6 +838,8 @@ partial class TreatmentForm
         this.progressAi.Name = "progressAi";
         this.progressAi.Caption = "Analiz ediliyor";
         this.progressAi.Description = "";
+        this.progressAi.ShowDescription = false;
+        this.progressAi.AutoHeight = true;
         this.layoutFlyout.Controls.Add(this.progressAi);
         this.btnAiClose.Name = "btnAiClose";
         this.btnAiClose.Text = "Paneli Kapat";
@@ -1388,7 +1390,7 @@ partial class TreatmentForm
         this.layoutFlyoutRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 32D });
         this.layoutFlyoutRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 32D });
         this.layoutFlyoutRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 100D });
-        this.layoutFlyoutRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 26D });
+        this.layoutFlyoutRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 46D });
         this.layoutFlyoutRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 32D });
         this.layoutFlyoutRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 32D });
         this.layoutFlyoutRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemLabelProvider, this.itemLabelDisclaimer, this.itemBtnAiSummary, this.itemMemoAiNote, this.itemCheckedDrugs, this.itemBtnAiParse, this.itemBtnAiRisk, this.itemBtnAiCare, this.itemBtnAiCancel, this.itemBtnAiApply, this.itemMemoAiResult, this.itemProgressAi, this.itemBtnAiClose });

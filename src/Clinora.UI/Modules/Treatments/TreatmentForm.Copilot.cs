@@ -48,6 +48,7 @@ public partial class TreatmentForm
         btnAiApply.Click += (_, _) => _ = ApplyAsync();
         memoAiResult.Properties.ReadOnly = true;
         ClinoraTheme.Use(labelProvider.Appearance, ClinoraTheme.MetaStrong, ClinoraTheme.Primary);
+        ClinoraTheme.Use(progressAi.AppearanceCaption, ClinoraTheme.MetaStrong, ClinoraTheme.Primary);
         ClinoraTheme.Use(labelDisclaimer.Appearance, ClinoraTheme.Meta, ClinoraTheme.Muted);
         SetBusy(false);
 
