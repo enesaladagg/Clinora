@@ -11,7 +11,7 @@ public sealed class AiOptions
     public ProviderOptions Gemini { get; set; } = new()
     {
         BaseUrl = "https://generativelanguage.googleapis.com/",
-        Model = "gemini-3.5-flash-lite",
+        Model = "gemini-3.1-flash-lite",
         ApiRevision = "2026-05-20",
     };
 
