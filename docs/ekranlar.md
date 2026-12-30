@@ -40,9 +40,9 @@ Görüntüler çalışan uygulamadan, kurgusal örnek verilerle alındı.
 
 ![Laboratuvar listesi](screenshots/15-tetkik-listesi.png)
 
-### Röntgen ve MR
+### Görüntüleme
 
-![Röntgen ve MR listesi](screenshots/16-goruntuleme-listesi.png)
+![Görüntüleme listesi](screenshots/16-goruntuleme-listesi.png)
 
 ### AI rapor geçmişi
 

@@ -10,7 +10,7 @@
 ![DevExpress WinForms 26.1](https://img.shields.io/badge/DevExpress_WinForms-26.1-FF7200)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![EF Core 10](https://img.shields.io/badge/EF_Core-10-6DB33F)
-![Testler: 219](https://img.shields.io/badge/testler-219_ge%C3%A7ti-0F766E)
+![Testler: 221](https://img.shields.io/badge/testler-221_ge%C3%A7ti-0F766E)
 
 [Ekranlar](#ekranlar) · [Çalıştırma](#çalıştırma) · [Mimari](#mimari) · [Diyagramlar](#diyagramlar) · [Belgeler](#belgeler)
 
@@ -28,7 +28,7 @@ uygulama gerçek hastalarla kullanılmak için hazırlanmadı.
   hastaya elektroterapi planlanamaz.
 - **Yapay zekâ önerir, hekim karar verir.** Gemini yanıt vermezse Groq, o da olmazsa çevrimdışı kural motoru devreye girer.
   Kuralların bulduğu riski yapay zekâ silemez.
-- **Tetkik sonucu tek başına kalmaz.** Sınır dışı değer kırmızıdır; aynı tetkikin önceki sonuçları grafikte yan yana durur. Bekleyen sonuçlar menüdeki **Laboratuvar** ve **Röntgen ve MR** ekranlarında listelenir.
+- **Tetkik sonucu tek başına kalmaz.** Sınır dışı değer kırmızıdır; aynı tetkikin önceki sonuçları grafikte yan yana durur. Hekimin bekleyen sonuçları menüdeki **Laboratuvar** ve **Görüntüleme** ekranlarında listelenir.
 - **Görüntüleme istemi güvenlik sorusuyla başlar.** Kalp pili olan hastaya MR, gebelik olasılığında röntgen veya tomografi ancak yazılı gerekçeyle istenir. Rapor ve çekim görüntüleri muayenenin içindedir.
 - **Çakışan randevu iki kez engellenir.** Uygulama boş saatleri gösterir, PostgreSQL kısıtı aynı anda gelen iki kaydı da reddeder.
 - **Kim ne yaptı, bellidir.** Girişler, kayıt görüntüleme ve değişiklikler işlem geçmişinde; tıbbi değerin kendisi yazılmaz.
@@ -50,7 +50,9 @@ Bütün pencereler: [ekranlar](docs/ekranlar.md).
 
 | Yetki | Yönetici | Hekim | Hasta Kabul |
 |---|:---:|:---:|:---:|
-| Hasta kaydı ve randevu | ✓ | ✓ | ✓ |
+| Yeni hasta kaydı | ✓ | | ✓ |
+| Hasta kartını düzenleme | ✓ | ✓ | ✓ |
+| Randevu | ✓ | ✓ (kendi hastaları) | ✓ |
 | Alerji, hastalık, ilaç bilgisi | | ✓ | |
 | Muayene, tetkik, görüntüleme, tedavi, reçete | | ✓ | |
 | Yapay zekâ ve AI raporları | | ✓ | |

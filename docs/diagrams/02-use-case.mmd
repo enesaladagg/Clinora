@@ -6,7 +6,8 @@ flowchart LR
     subgraph sistem["Clinora"]
         direction TB
         uc1(["Oturum aç / parola değiştir"])
-        uc2(["Hasta kaydet ve ara"])
+        uc2(["Yeni hasta kaydet"])
+        uc22(["Hasta ara, kartını düzenle"])
         uc3(["Randevu ver, taşı, iptal et"])
         uc21(["Kontrol randevusu ver, başka hekime yönlendir"])
         uc4(["Hasta geldi / gelmedi işaretle"])
@@ -31,9 +32,9 @@ flowchart LR
     gemini(["⚙️<br/>Gemini API"])
     groq(["⚙️<br/>Groq API"])
 
-    kabul --- uc1 & uc2 & uc3 & uc4 & uc17
-    hekim --- uc1 & uc2 & uc21 & uc4 & uc5 & uc6 & uc19 & uc20 & uc7 & uc9 & uc10 & uc11 & uc12 & uc13
-    uc1 & uc2 & uc3 & uc4 & uc13 & uc14 & uc15 & uc17 & uc18 --- yonetici
+    kabul --- uc1 & uc2 & uc22 & uc3 & uc4 & uc17
+    hekim --- uc1 & uc22 & uc21 & uc4 & uc5 & uc6 & uc19 & uc20 & uc7 & uc9 & uc10 & uc11 & uc12 & uc13
+    uc1 & uc2 & uc22 & uc3 & uc4 & uc13 & uc14 & uc15 & uc17 & uc18 --- yonetici
     uc9 --- gemini & groq
 
     uc3 -. "«include»" .-> uc16
@@ -48,5 +49,5 @@ flowchart LR
     classDef uc fill:#FFFFFF,stroke:#0E6470,color:#1E293B
     class kabul,hekim,yonetici actor
     class gemini,groq outside
-    class uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8,uc9,uc10,uc11,uc12,uc13,uc14,uc15,uc16,uc17,uc18,uc19,uc20,uc21 uc
+    class uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8,uc9,uc10,uc11,uc12,uc13,uc14,uc15,uc16,uc17,uc18,uc19,uc20,uc21,uc22 uc
     style sistem fill:#F6F8FA,stroke:#CBD5E1,color:#0F172A
