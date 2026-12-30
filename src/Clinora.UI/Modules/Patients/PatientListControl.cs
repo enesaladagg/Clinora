@@ -133,17 +133,22 @@ public partial class PatientListControl : BaseModuleControl, ICreatesRecords
         }
     }
 
-    /// <summary>A column keeps its room when its button is hidden, so it is closed.</summary>
+    /// <summary>A column keeps its room when its button is hidden, so the hidden ones move behind the others.</summary>
     private void CloseGaps()
     {
+        var order = new[] { itemBtnNew, itemBtnEdit, itemBtnDelete, itemBtnRefresh, itemBtnAppointment, itemBtnExamine }
+            .OrderBy(i => i.Visibility == LayoutVisibility.Never)
+            .ToArray();
         var columns = rootGroup.OptionsTableLayoutGroup.ColumnDefinitions;
-        foreach (var item in new[] { itemBtnNew, itemBtnDelete, itemBtnAppointment, itemBtnExamine })
+        var widths = order.Select(i => columns[i.OptionsTableLayoutItem.ColumnIndex].Width).ToArray();
+        layoutControl.BeginUpdate();
+        for (var i = 0; i < order.Length; i++)
         {
-            if (item.Visibility == LayoutVisibility.Never)
-            {
-                columns[item.OptionsTableLayoutItem.ColumnIndex].Width = 0;
-            }
+            order[i].OptionsTableLayoutItem.ColumnIndex = i;
+            columns[i].Width = widths[i];
         }
+
+        layoutControl.EndUpdate();
     }
 
     /// <summary>Lists the patients matching a text typed elsewhere, such as the main window search box.</summary>

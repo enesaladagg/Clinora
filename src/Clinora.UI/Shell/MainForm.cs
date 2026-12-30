@@ -199,12 +199,16 @@ public partial class MainForm : RibbonForm
 
     private void BuildQuickActions()
     {
-        btnQuickPatient.Visible = _session.Has(Permission.RegisterPatients);
-        btnQuickAppointment.Visible = _session.Has(Permission.ManageAppointments);
-        // A column keeps its room when its button is hidden, so it is closed too.
-        header.Columns[header.GetColumn(btnQuickPatient)].Visible = btnQuickPatient.Visible;
-        header.Columns[header.GetColumn(btnQuickAppointment)].Visible = btnQuickAppointment.Visible;
+        Show(btnQuickPatient, _session.Has(Permission.RegisterPatients));
+        Show(btnQuickAppointment, _session.Has(Permission.ManageAppointments));
         editSearch.Visible = _session.Has(Permission.ViewPatients);
+
+        // A column keeps its room when its button is hidden, so it is closed too.
+        void Show(Control button, bool allowed)
+        {
+            button.Visible = allowed;
+            header.Columns[header.GetColumn(button)].Visible = allowed;
+        }
     }
 
     /// <summary>Colours and fonts of the frame around the screens.</summary>
