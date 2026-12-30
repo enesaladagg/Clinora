@@ -3,7 +3,6 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Clinora.Business.Dtos;
-using Clinora.Business.Security;
 using Clinora.Business.Services;
 using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
