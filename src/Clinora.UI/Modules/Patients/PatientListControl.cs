@@ -66,11 +66,11 @@ public partial class PatientListControl : BaseModuleControl, ICreatesRecords
             ? LayoutVisibility.Always
             : LayoutVisibility.Never;
         btnAppointment.Click += OnGiveAppointment;
-        if (!session.Has(Permission.ManageAppointments))
-        {
-            // The next button moves up, so that a doctor's toolbar has no gap.
-            itemBtnExamine.OptionsTableLayoutItem.ColumnIndex = itemBtnAppointment.OptionsTableLayoutItem.ColumnIndex;
-        }
+
+        itemBtnNew.Visibility = itemBtnDelete.Visibility = session.Has(Permission.RegisterPatients)
+            ? LayoutVisibility.Always
+            : LayoutVisibility.Never;
+        CloseGaps();
 
         // A past record opens from the patient's own history; the detail views are templates of every row's clone.
         viewTreatments.DoubleClick += OnTreatmentDoubleClick;
@@ -124,7 +124,27 @@ public partial class PatientListControl : BaseModuleControl, ICreatesRecords
         }
     }
 
-    public void CreateNew() => Edit(null);
+    public void CreateNew()
+    {
+        // Ctrl+N reaches this without the button.
+        if (_session.Has(Permission.RegisterPatients))
+        {
+            Edit(null);
+        }
+    }
+
+    /// <summary>A column keeps its room when its button is hidden, so it is closed.</summary>
+    private void CloseGaps()
+    {
+        var columns = rootGroup.OptionsTableLayoutGroup.ColumnDefinitions;
+        foreach (var item in new[] { itemBtnNew, itemBtnDelete, itemBtnAppointment, itemBtnExamine })
+        {
+            if (item.Visibility == LayoutVisibility.Never)
+            {
+                columns[item.OptionsTableLayoutItem.ColumnIndex].Width = 0;
+            }
+        }
+    }
 
     /// <summary>Lists the patients matching a text typed elsewhere, such as the main window search box.</summary>
     public void Search(string text)

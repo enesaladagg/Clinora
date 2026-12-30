@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Clinora.Business.Dtos;
 using Clinora.Business.Security;
 using Clinora.Business.Services;
+using Clinora.Entities.Common;
 using Clinora.Entities.Enums;
 using Clinora.Entities.Json;
 using Clinora.UI.Bootstrap;
@@ -355,9 +356,11 @@ public partial class TreatmentForm : BaseEditForm
     /// <summary>Only a planned session can get a result; a finished one offers no buttons that would be refused.</summary>
     private void UpdateSessionButtons()
     {
-        var planned = viewSessions.Focused<SessionDto>()?.Status == SessionStatus.Planned;
-        btnSessionDone.Enabled = _sessionWork && planned;
-        btnSessionMissed.Enabled = _sessionWork && planned;
+        var session = viewSessions.Focused<SessionDto>();
+        var planned = session?.Status == SessionStatus.Planned;
+        // A session of another day has no result yet, and nobody has missed an hour that is still to come.
+        btnSessionDone.Enabled = _sessionWork && planned && ClinicTime.ToLocal(session!.PlannedAt).Date <= DateTime.Today;
+        btnSessionMissed.Enabled = _sessionWork && planned && session!.PlannedAt <= DateTime.UtcNow;
         btnSessionCancel.Enabled = _canEdit && planned;
     }
 

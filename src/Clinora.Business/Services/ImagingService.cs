@@ -15,8 +15,8 @@ public interface IImagingService
     Task<IReadOnlyList<ImagingOrderDto>> ListForPatientOfAsync(
         Guid treatmentId, CancellationToken cancellationToken = default);
 
-    /// <summary>Examinations of all patients, newest first; of one doctor when an id is given.</summary>
-    Task<IReadOnlyList<ImagingOrderDto>> ListAsync(Guid? doctorId = null, CancellationToken cancellationToken = default);
+    /// <summary>Examinations the signed-in doctor asked for, newest first.</summary>
+    Task<IReadOnlyList<ImagingOrderDto>> ListAsync(CancellationToken cancellationToken = default);
 
     /// <summary>One examination with its report and pictures.</summary>
     Task<ImagingDetail> GetAsync(Guid orderId, CancellationToken cancellationToken = default);
@@ -65,13 +65,12 @@ internal sealed class ImagingService : IImagingService
         return orders.OrderByDescending(o => o.OrderedAt).Select(Describe).ToList();
     }
 
-    public async Task<IReadOnlyList<ImagingOrderDto>> ListAsync(
-        Guid? doctorId = null, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ImagingOrderDto>> ListAsync(CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.ViewClinical);
+        var doctorId = _session.Demand(Permission.ViewClinical).DoctorId;
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var orders = await work.Repository<ImagingOrder>().ListWithAsync(
-            o => doctorId == null || o.Treatment!.DoctorId == doctorId, cancellationToken,
+            o => o.Treatment!.DoctorId == doctorId, cancellationToken,
             o => o.Treatment!.Doctor, o => o.Treatment!.Patient);
         return orders.OrderByDescending(o => o.OrderedAt).Select(Describe).ToList();
     }

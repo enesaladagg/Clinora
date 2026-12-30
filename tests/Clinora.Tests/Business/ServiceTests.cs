@@ -36,6 +36,17 @@ public sealed class BusinessFixture : IAsyncLifetime
         return start;
     }
 
+    /// <summary>Moves a therapy session and its booking to the small hours of today.</summary>
+    public async Task<DateTime> MoveSessionToTodayAsync(Guid sessionId, int hour, CancellationToken cancellationToken)
+    {
+        await using var context = await _database.CreateContextAsync(cancellationToken);
+        var session = await context.Set<Clinora.Entities.Clinical.TreatmentSession>().AsNoTracking().SingleAsync(s => s.Id == sessionId, cancellationToken);
+        var start = await MoveToTodayAsync(session.AppointmentId!.Value, hour, cancellationToken);
+        await context.Database.ExecuteSqlAsync(
+            $"UPDATE treatment_sessions SET planned_at = {start} WHERE id = {sessionId}", cancellationToken);
+        return start;
+    }
+
     public Task<ClinicDbContext> CreateContextAsync(CancellationToken cancellationToken)
         => _database.CreateContextAsync(cancellationToken);
 
@@ -391,6 +402,9 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         // The released slot can be booked again.
         var again = await treatments.ScheduleSessionAsync(session, Ct);
         Assert.NotEqual(firstSession, again);
+        var early = await Assert.ThrowsAsync<DomainException>(() => treatments.CompleteSessionAsync(planId, again, 4, "İyi", Ct));
+        Assert.Contains("İleri tarihli", early.Message, StringComparison.Ordinal);
+        await _app.MoveSessionToTodayAsync(again, 1, Ct);
         await treatments.CompleteSessionAsync(planId, again, 4, "İyi", Ct);
         Assert.Equal(33, (await treatments.GetAsync(planId, Ct)).Progress);
 
@@ -427,7 +441,7 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
     [Fact]
     public async Task Patient_profile_is_synchronised_and_history_protects_against_deletion()
     {
-        await SignInAsync(SeedCredentials.InternalMedicineUsername);
+        await SignInAsync(SeedCredentials.ReceptionUsername);
         var patients = _app.Get<IPatientService>();
 
         var model = new PatientEditModel
@@ -436,13 +450,21 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
             LastName = "Kişi",
             NationalId = NationalIdNumber.Complete("300000001"),
             BirthDate = new DateOnly(1970, 5, 5),
-            Allergies = [new AllergyModel { AllergenCode = AllergenCodes.Latex, AllergenName = "Lateks" }],
         };
         var id = await patients.SaveAsync(model, Ct);
         await Assert.ThrowsAsync<ValidationException>(() => patients.SaveAsync(new PatientEditModel(), Ct));
         await Assert.ThrowsAsync<DomainException>(() => patients.SaveAsync(model, Ct));
 
+        // A doctor neither registers nor removes patients, but keeps the medical part of the card.
+        await SignInAsync(SeedCredentials.InternalMedicineUsername);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => patients.SaveAsync(model, Ct));
+        await Assert.ThrowsAsync<AccessDeniedException>(() => patients.DeleteAsync(id, Ct));
+        var card = await patients.GetAsync(id, Ct);
+        card.Allergies.Add(new AllergyModel { AllergenCode = AllergenCodes.Latex, AllergenName = "Lateks" });
+        await patients.SaveAsync(card, Ct);
+
         var edit = await patients.GetAsync(id, Ct);
+        Assert.Single(edit.Allergies);
         edit.Allergies.Clear();
         edit.Medications.Add(new CurrentMedicationModel { FreeTextName = "Varfarin 5mg (dış merkez)" });
         edit.ChronicConditions.Add(new ChronicConditionModel { Icd10Code = "I48", Name = "Atriyal fibrilasyon" });
@@ -453,6 +475,7 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         Assert.Single(reloaded.Medications);
         Assert.Single(reloaded.ChronicConditions);
 
+        await SignInAsync(SeedCredentials.ReceptionUsername);
         await patients.DeleteAsync(id, Ct);
         await Assert.ThrowsAsync<EntityNotFoundException>(() => patients.GetAsync(id, Ct));
 
@@ -585,6 +608,8 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
             }, Ct);
         Assert.Equal(later, (await treatments.GetAsync(planId, Ct)).Sessions.Single().PlannedAt);
 
+        await Assert.ThrowsAsync<DomainException>(() => treatments.MarkSessionMissedAsync(planId, sessionId, Ct));
+        later = await _app.MoveSessionToTodayAsync(sessionId, 0, Ct);
         await treatments.MarkSessionMissedAsync(planId, sessionId, Ct);
         Assert.Equal(AppointmentStatus.NoShow, (await AtAsync(later)).Status);
 
@@ -607,7 +632,7 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
             .Single(a => a.Id == visitId);
         Assert.Equal(AppointmentStatus.Cancelled, ended.Status);
 
-        var listed = await treatments.ListAsync(doctor.DoctorId, TreatmentStatus.InProgress, Ct);
+        var listed = await treatments.ListAsync(TreatmentStatus.InProgress, Ct);
         Assert.Contains(listed, t => t.Id == planId);
         Assert.All(listed, t => Assert.Equal(TreatmentStatus.InProgress, t.Status));
     }

@@ -5,36 +5,28 @@ using Clinora.UI.Common;
 
 namespace Clinora.UI.Modules.Treatments;
 
-/// <summary>Imaging examinations of all patients: which reports are still awaited and what the others found.</summary>
+/// <summary>Imaging examinations of the doctor's own patients: which reports are still awaited and what the others found.</summary>
 public partial class ImagingListControl : BaseModuleControl
 {
     private readonly IImagingService _imaging;
-    private readonly IUserSessionContext _session;
     private readonly IDialogFactory _dialogs;
 
     public ImagingListControl(
         IImagingService imaging,
-        IUserSessionContext session,
         IDialogFactory dialogs,
         ExceptionPresenter presenter)
     {
         _imaging = imaging;
-        _session = session;
         _dialogs = dialogs;
         InitializeComponent();
         Attach(presenter);
         ListToolbar.Attach(layoutMain, viewControl, "Görüntülemeler");
         GridHelpers.TranslateCells(viewControl);
 
-        var isDoctor = session.Current?.DoctorId is not null;
-        checkMine.Checked = isDoctor;
-        checkMine.Enabled = isDoctor;
-
         btnOpen.Click += (_, _) => OpenRecord();
         btnImagingReport.Click += (_, _) => OpenReport();
         btnImagingPdf.Click += (_, _) => SavePdf();
         btnRefresh.Click += (_, _) => Reload();
-        checkMine.CheckedChanged += (_, _) => Reload();
         checkWaiting.CheckedChanged += (_, _) => Reload();
         viewControl.DoubleClick += (_, _) => OpenRecord();
         viewControl.FocusedRowObjectChanged += (_, _) => UpdateButtons();
@@ -42,13 +34,10 @@ public partial class ImagingListControl : BaseModuleControl
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
-        var doctorId = checkMine.Checked ? _session.Current?.DoctorId : null;
-        // In the own list the doctor column would repeat one name on every row.
-        colControlDoctorName.Visible = doctorId is null;
         viewControl.Tag = checkWaiting.Checked
             ? "Rapor bekleyen görüntüleme yok."
             : "Henüz görüntüleme yok. Bir muayeneyi açıp Görüntüleme sekmesinden isteyebilirsiniz.";
-        gridControl.DataSource = (await _imaging.ListAsync(doctorId, cancellationToken))
+        gridControl.DataSource = (await _imaging.ListAsync(cancellationToken))
             .Where(o => !checkWaiting.Checked || o.Status == ImagingStatus.Requested)
             .Select(o => new ImagingRow(o)).ToList();
         UpdateButtons();

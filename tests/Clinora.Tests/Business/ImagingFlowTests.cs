@@ -114,12 +114,11 @@ public sealed class ImagingFlowTests : IClassFixture<BusinessFixture>
         var visit = await VisitAsync("Mustafa Yıldız");
         var order = await OrderAsync(visit);
         var version = (await Imaging.GetAsync(order, Ct)).Version;
+        Assert.Contains(await Imaging.ListAsync(Ct), o => o.Id == order);
 
         await SignInAsync(SeedCredentials.PhysiotherapyUsername);
         Assert.False((await Imaging.GetAsync(order, Ct)).Order.CanReport);
-        Assert.False(Assert.Single(await Imaging.ListAsync(cancellationToken: Ct), o => o.Id == order).CanReport);
-        Assert.DoesNotContain(
-            await Imaging.ListAsync(_app.Get<IUserSessionContext>().Current!.DoctorId, Ct), o => o.Id == order);
+        Assert.DoesNotContain(await Imaging.ListAsync(Ct), o => o.Id == order);
         await Assert.ThrowsAsync<AccessDeniedException>(() => OrderAsync(visit));
         await Assert.ThrowsAsync<AccessDeniedException>(() => Imaging.ReportAsync(Report(order, version), Ct));
         await Assert.ThrowsAsync<AccessDeniedException>(() => Imaging.CancelAsync(order, Ct));
@@ -128,7 +127,7 @@ public sealed class ImagingFlowTests : IClassFixture<BusinessFixture>
         {
             await SignInAsync(username);
             await Assert.ThrowsAsync<AccessDeniedException>(() => Imaging.GetAsync(order, Ct));
-            await Assert.ThrowsAsync<AccessDeniedException>(() => Imaging.ListAsync(cancellationToken: Ct));
+            await Assert.ThrowsAsync<AccessDeniedException>(() => Imaging.ListAsync(Ct));
             await Assert.ThrowsAsync<AccessDeniedException>(() => Imaging.ListForPatientOfAsync(visit, Ct));
         }
     }

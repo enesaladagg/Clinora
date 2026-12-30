@@ -13,6 +13,9 @@ public enum Permission
     ViewPatients,
     EditPatients,
 
+    /// <summary>Opens a new patient record or removes one without history.</summary>
+    RegisterPatients,
+
     /// <summary>Sees and handles appointments; without <see cref="ManageAppointments"/> only the own ones.</summary>
     ViewAppointments,
 
@@ -46,10 +49,11 @@ internal sealed class UserSessionContext : IUserSessionContext
         [UserRole.Admin] =
         [
             Permission.ManageOrganization, Permission.ViewPatients, Permission.EditPatients,
-            Permission.ViewAppointments, Permission.ManageAppointments, Permission.ViewDashboard,
-            Permission.ManageOwnAccount, Permission.ViewAuditLog,
+            Permission.RegisterPatients, Permission.ViewAppointments, Permission.ManageAppointments,
+            Permission.ViewDashboard, Permission.ManageOwnAccount, Permission.ViewAuditLog,
         ],
-        // Booking is the front desk's work: a doctor sees the own calendar and books only for own patients.
+        // Registration and booking are the front desk's work: a doctor keeps the medical part of the card,
+        // sees the own calendar and books only for own patients.
         [UserRole.Doctor] =
         [
             Permission.ViewPatients, Permission.EditPatients, Permission.ViewAppointments,
@@ -58,8 +62,8 @@ internal sealed class UserSessionContext : IUserSessionContext
         ],
         [UserRole.Receptionist] =
         [
-            Permission.ViewPatients, Permission.EditPatients, Permission.ViewAppointments,
-            Permission.ManageAppointments, Permission.ManageOwnAccount,
+            Permission.ViewPatients, Permission.EditPatients, Permission.RegisterPatients,
+            Permission.ViewAppointments, Permission.ManageAppointments, Permission.ManageOwnAccount,
         ],
     };
 

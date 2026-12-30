@@ -44,8 +44,6 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
     private readonly IAuthenticationService _authentication = services.GetRequiredService<IAuthenticationService>();
     private readonly string _password = services.GetRequiredService<IConfiguration>()["Seed:DemoPassword"] ?? string.Empty;
 
-    private Guid? DoctorId => services.GetRequiredService<IUserSessionContext>().Current?.DoctorId;
-
     /// <summary>The folder given on the command line, or null in normal use.</summary>
     public static string? RequestedFolder(string[] args)
     {
@@ -287,7 +285,7 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
     private async Task CaptureDocumentsAsync(ITreatmentService treatments, Guid consultationId, string epicrisisText)
     {
         TreatmentDetail? best = null;
-        foreach (var item in (await treatments.ListAsync(DoctorId, TreatmentStatus.Completed)).Take(6))
+        foreach (var item in (await treatments.ListAsync(TreatmentStatus.Completed)).Take(6))
         {
             var detail = await treatments.GetAsync(item.Id);
             if (best?.Prescriptions[0].Items.Count > 1)
@@ -318,7 +316,7 @@ internal sealed class ScreenshotRunner(IServiceProvider services, string folder)
     {
         var treatments = services.GetRequiredService<ITreatmentService>();
         // The furthest plan of this doctor; another doctor's plan could only be read.
-        var open = await treatments.ListAsync(DoctorId, TreatmentStatus.InProgress);
+        var open = await treatments.ListAsync(TreatmentStatus.InProgress);
         var plan = await treatments.GetAsync(open
             .Where(t => t.RecordType == "Seanslı tedavi planı")
             .OrderByDescending(t => t.Progress)

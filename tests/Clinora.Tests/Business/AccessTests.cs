@@ -31,6 +31,7 @@ public sealed class AccessTests : IClassFixture<BusinessFixture>
     [InlineData(Permission.ManageOrganization, true, false, false)]
     [InlineData(Permission.ViewPatients, true, true, true)]
     [InlineData(Permission.EditPatients, true, true, true)]
+    [InlineData(Permission.RegisterPatients, true, false, true)]
     [InlineData(Permission.ViewAppointments, true, true, true)]
     [InlineData(Permission.ManageAppointments, true, false, true)]
     [InlineData(Permission.ViewClinical, false, true, false)]
@@ -105,14 +106,16 @@ public sealed class AccessTests : IClassFixture<BusinessFixture>
         await patients.GetAsync(id, Ct);
         model.Address = "Gizli Sokak 7";
         await patients.SaveAsync(model, Ct);
+        var other = (await patients.SearchAsync("Zeynep", cancellationToken: Ct))[0].Id;
+        await patients.GetHistoryAsync(other, Ct);
 
         var today = ClinicTime.Today(TimeProvider.System);
         await Assert.ThrowsAsync<AccessDeniedException>(() => _app.Get<IAuditService>().ListAsync(today, today, Ct));
 
         await SignInAsync(SeedCredentials.AdminUsername);
-        var lines = (await _app.Get<IAuditService>().ListAsync(today, today, Ct))
-            .Where(l => l.SubjectId == id && l.UserName == doctor.DisplayName)
-            .ToList();
+        var all = await _app.Get<IAuditService>().ListAsync(today, today, Ct);
+        Assert.Contains(all, l => l.SubjectId == other && l.UserName == doctor.DisplayName && l.Action == AuditAction.Viewed);
+        var lines = all.Where(l => l.SubjectId == id && l.UserName == doctor.DisplayName).ToList();
         // Two looks within a few minutes are one visit.
         Assert.Single(lines, l => l.Action == AuditAction.Viewed);
         var change = Assert.Single(lines, l => l.Action == AuditAction.Updated && l.Subject == nameof(Patient));

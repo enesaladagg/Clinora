@@ -124,7 +124,7 @@ internal sealed class PatientService : IPatientService
 
     public async Task<Guid> SaveAsync(PatientEditModel model, CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.EditPatients);
+        _session.Demand(model.Id is null ? Permission.RegisterPatients : Permission.EditPatients);
         await _validator.ValidateAndThrowAsync(model, cancellationToken);
 
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
@@ -167,7 +167,7 @@ internal sealed class PatientService : IPatientService
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.EditPatients);
+        _session.Demand(Permission.RegisterPatients);
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var patient = await work.Patients.GetWithMedicalProfileAsync(id, cancellationToken)
             ?? throw new EntityNotFoundException();
@@ -223,6 +223,7 @@ internal sealed class PatientService : IPatientService
                 r.DiagnosisName, r.Status, r.GetProgressPercentage()))
             .ToList();
 
+        await _audit.ViewedAsync(nameof(Patient), patientId, cancellationToken);
         return new PatientHistory(rows, treatments);
     }
 

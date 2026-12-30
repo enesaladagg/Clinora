@@ -10,17 +10,14 @@ namespace Clinora.UI.Modules.Treatments;
 public partial class TreatmentListControl : BaseModuleControl
 {
     private readonly ITreatmentService _treatments;
-    private readonly IUserSessionContext _session;
     private readonly IDialogFactory _dialogs;
 
     public TreatmentListControl(
         ITreatmentService treatments,
-        IUserSessionContext session,
         IDialogFactory dialogs,
         ExceptionPresenter presenter)
     {
         _treatments = treatments;
-        _session = session;
         _dialogs = dialogs;
         InitializeComponent();
         Attach(presenter);
@@ -28,25 +25,18 @@ public partial class TreatmentListControl : BaseModuleControl
         GridHelpers.TranslateCells(viewControl);
         GridHelpers.ShowAsProgress(colControlProgress);
 
-        var isDoctor = session.Current?.DoctorId is not null;
-        checkMine.Checked = isDoctor;
-        checkMine.Enabled = isDoctor;
         ShowNewPlan(false);
 
         btnOpen.Click += (_, _) => OpenFocused();
         btnNewPlan.Click += OnNewPlan;
         btnRefresh.Click += (_, _) => Reload();
-        checkMine.CheckedChanged += (_, _) => Reload();
         viewControl.DoubleClick += (_, _) => OpenFocused();
     }
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         ShowNewPlan(await _treatments.CanCreateTherapyPlanAsync(cancellationToken));
-        var doctorId = checkMine.Checked ? _session.Current?.DoctorId : null;
-        // In the own list the doctor column would repeat one name on every row.
-        colControlDoctorName.Visible = doctorId is null;
-        gridControl.DataSource = (await _treatments.ListAsync(doctorId, cancellationToken: cancellationToken)).ToList();
+        gridControl.DataSource = (await _treatments.ListAsync(cancellationToken: cancellationToken)).ToList();
     }
 
     /// <summary>Doctors of departments without session treatment never see the button, so no form is filled in vain.</summary>
@@ -60,8 +50,8 @@ public partial class TreatmentListControl : BaseModuleControl
 
         // A column keeps its room when its button is hidden, so the hidden one moves behind the others.
         BaseLayoutItem[] order = allowed
-            ? [itemBtnNewPlan, itemBtnOpen, itemBtnRefresh, itemCheckMine]
-            : [itemBtnOpen, itemBtnRefresh, itemCheckMine, itemBtnNewPlan];
+            ? [itemBtnNewPlan, itemBtnOpen, itemBtnRefresh]
+            : [itemBtnOpen, itemBtnRefresh, itemBtnNewPlan];
         var columns = layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions;
         var widths = order.Select(i => columns[i.OptionsTableLayoutItem.ColumnIndex].Width).ToArray();
         layoutMain.BeginUpdate();

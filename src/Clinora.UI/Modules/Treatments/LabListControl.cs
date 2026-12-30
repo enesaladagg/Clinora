@@ -5,22 +5,19 @@ using Clinora.UI.Common;
 
 namespace Clinora.UI.Modules.Treatments;
 
-/// <summary>Laboratory results of all patients: what is still awaited and which values are out of range.</summary>
+/// <summary>Laboratory results of the doctor's own patients: what is still awaited and which values are out of range.</summary>
 public partial class LabListControl : BaseModuleControl
 {
     private readonly ILabService _laboratory;
-    private readonly IUserSessionContext _session;
     private readonly IDialogFactory _dialogs;
     private List<LabListRow> _rows = [];
 
     public LabListControl(
         ILabService laboratory,
-        IUserSessionContext session,
         IDialogFactory dialogs,
         ExceptionPresenter presenter)
     {
         _laboratory = laboratory;
-        _session = session;
         _dialogs = dialogs;
         InitializeComponent();
         Attach(presenter);
@@ -28,15 +25,10 @@ public partial class LabListControl : BaseModuleControl
         GridHelpers.TranslateCells(viewControl);
         LabGrid.Emphasize(viewControl, colControlValue);
 
-        var isDoctor = session.Current?.DoctorId is not null;
-        checkMine.Checked = isDoctor;
-        checkMine.Enabled = isDoctor;
-
         btnOpen.Click += (_, _) => OpenRecord();
         btnLabResult.Click += (_, _) => EnterResults();
         btnLabPdf.Click += (_, _) => SavePdf();
         btnRefresh.Click += (_, _) => Reload();
-        checkMine.CheckedChanged += (_, _) => Reload();
         checkWaiting.CheckedChanged += (_, _) => Reload();
         viewControl.DoubleClick += (_, _) => OpenRecord();
         viewControl.FocusedRowObjectChanged += (_, _) => UpdateButtons();
@@ -44,13 +36,10 @@ public partial class LabListControl : BaseModuleControl
 
     protected override async Task LoadDataAsync(CancellationToken cancellationToken)
     {
-        var doctorId = checkMine.Checked ? _session.Current?.DoctorId : null;
-        // In the own list the doctor column would repeat one name on every row.
-        colControlDoctorName.Visible = doctorId is null;
         viewControl.Tag = checkWaiting.Checked
             ? "Sonuç bekleyen tetkik yok."
             : "Henüz tetkik yok. Bir muayeneyi açıp Laboratuvar sekmesinden isteyebilirsiniz.";
-        _rows = (await _laboratory.ListAsync(doctorId, cancellationToken)).Select(i => new LabListRow(i)).ToList();
+        _rows = (await _laboratory.ListAsync(cancellationToken)).Select(i => new LabListRow(i)).ToList();
         gridControl.DataSource = _rows.Where(r => !checkWaiting.Checked || r.IsWaiting).ToList();
         UpdateButtons();
     }

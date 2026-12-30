@@ -18,9 +18,9 @@ namespace Clinora.Business.Services;
 
 public interface ITreatmentService
 {
-    /// <summary>Records of one doctor, or of all doctors when no id is given.</summary>
+    /// <summary>The records of the signed-in doctor, newest first.</summary>
     Task<IReadOnlyList<TreatmentListItem>> ListAsync(
-        Guid? doctorId = null, TreatmentStatus? status = null, CancellationToken cancellationToken = default);
+        TreatmentStatus? status = null, CancellationToken cancellationToken = default);
 
     Task<TreatmentDetail> GetAsync(Guid id, CancellationToken cancellationToken = default);
 
@@ -107,12 +107,12 @@ internal sealed class TreatmentService : ITreatmentService
     private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
     public async Task<IReadOnlyList<TreatmentListItem>> ListAsync(
-        Guid? doctorId = null, TreatmentStatus? status = null, CancellationToken cancellationToken = default)
+        TreatmentStatus? status = null, CancellationToken cancellationToken = default)
     {
-        _session.Demand(Permission.ViewClinical);
+        var doctorId = _session.Demand(Permission.ViewClinical).DoctorId;
         await using var work = await _unitOfWork.CreateAsync(cancellationToken);
         var records = await work.ClinicalRecords.ListWithAsync(
-            r => (doctorId == null || r.DoctorId == doctorId) && (status == null || r.Status == status),
+            r => r.DoctorId == doctorId && (status == null || r.Status == status),
             cancellationToken,
             r => r.Patient,
             r => r.Doctor,
@@ -444,11 +444,20 @@ internal sealed class TreatmentService : ITreatmentService
         return sessionId;
     }
 
+    private static DateTime? PlannedAt(MultiSessionTherapyPlan plan, Guid sessionId)
+        => plan.Sessions.FirstOrDefault(s => s.Id == sessionId)?.PlannedAt;
+
     public Task CompleteSessionAsync(
         Guid treatmentId, Guid sessionId, int? painScore, string? notes, CancellationToken cancellationToken = default)
         => ChangeAsync(treatmentId, async (work, record) =>
         {
             var plan = AsPlan(record);
+            if (PlannedAt(plan, sessionId) is { } day
+                && DateOnly.FromDateTime(ClinicTime.ToLocal(day)) > ClinicTime.Today(_timeProvider))
+            {
+                throw new DomainException("İleri tarihli bir seans yapıldı olarak işaretlenemez; seans gününü bekleyin.");
+            }
+
             plan.CompleteSession(sessionId, Now, painScore, PersonMapping.Blank(notes));
 
             var appointment = await FindAppointmentAsync(work, plan, sessionId, cancellationToken);
@@ -471,6 +480,12 @@ internal sealed class TreatmentService : ITreatmentService
         => ChangeAsync(treatmentId, async (work, record) =>
         {
             var plan = AsPlan(record);
+            // It cannot be undone, so it is only accepted once the time of the session has passed.
+            if (PlannedAt(plan, sessionId) > Now)
+            {
+                throw new DomainException("Seans saati gelmeden gelmedi olarak işaretlenemez.");
+            }
+
             plan.MarkSessionMissed(sessionId);
 
             var appointment = await FindAppointmentAsync(work, plan, sessionId, cancellationToken);

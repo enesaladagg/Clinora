@@ -27,8 +27,6 @@ partial class LabListControl
         this.itemBtnLabPdf = new DevExpress.XtraLayout.LayoutControlItem();
         this.btnRefresh = new DevExpress.XtraEditors.SimpleButton();
         this.itemBtnRefresh = new DevExpress.XtraLayout.LayoutControlItem();
-        this.checkMine = new DevExpress.XtraEditors.CheckEdit();
-        this.itemCheckMine = new DevExpress.XtraLayout.LayoutControlItem();
         this.checkWaiting = new DevExpress.XtraEditors.CheckEdit();
         this.itemCheckWaiting = new DevExpress.XtraLayout.LayoutControlItem();
         this.gridControl = new DevExpress.XtraGrid.GridControl();
@@ -40,7 +38,6 @@ partial class LabListControl
         this.colControlUnit = new DevExpress.XtraGrid.Columns.GridColumn();
         this.colControlRange = new DevExpress.XtraGrid.Columns.GridColumn();
         this.colControlState = new DevExpress.XtraGrid.Columns.GridColumn();
-        this.colControlDoctorName = new DevExpress.XtraGrid.Columns.GridColumn();
         this.itemGridControl = new DevExpress.XtraLayout.LayoutControlItem();
         ((System.ComponentModel.ISupportInitialize)(this.layoutMain)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.layoutMainRoot)).BeginInit();
@@ -48,8 +45,6 @@ partial class LabListControl
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnLabResult)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnLabPdf)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnRefresh)).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)(this.checkMine.Properties)).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)(this.itemCheckMine)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.checkWaiting.Properties)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemCheckWaiting)).BeginInit();
         ((System.ComponentModel.ISupportInitialize)(this.gridControl)).BeginInit();
@@ -73,10 +68,6 @@ partial class LabListControl
         this.btnRefresh.Text = "Yenile";
         this.btnRefresh.StyleController = this.layoutMain;
         this.layoutMain.Controls.Add(this.btnRefresh);
-        this.checkMine.Name = "checkMine";
-        this.checkMine.Properties.Caption = "Kendi hastalarım";
-        this.checkMine.StyleController = this.layoutMain;
-        this.layoutMain.Controls.Add(this.checkMine);
         this.checkWaiting.Name = "checkWaiting";
         this.checkWaiting.Properties.Caption = "Sonuç bekleyenler";
         this.checkWaiting.StyleController = this.layoutMain;
@@ -130,13 +121,7 @@ partial class LabListControl
         this.colControlState.Visible = true;
         this.colControlState.VisibleIndex = 6;
         this.colControlState.Width = 100;
-        this.colControlDoctorName.Caption = "İsteyen hekim";
-        this.colControlDoctorName.FieldName = "DoctorName";
-        this.colControlDoctorName.Name = "colControlDoctorName";
-        this.colControlDoctorName.Visible = true;
-        this.colControlDoctorName.VisibleIndex = 7;
-        this.colControlDoctorName.Width = 170;
-        this.viewControl.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { this.colControlOrderedAt, this.colControlPatientName, this.colControlTestName, this.colControlValue, this.colControlUnit, this.colControlRange, this.colControlState, this.colControlDoctorName });
+        this.viewControl.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { this.colControlOrderedAt, this.colControlPatientName, this.colControlTestName, this.colControlValue, this.colControlUnit, this.colControlRange, this.colControlState });
         this.layoutMain.Controls.Add(this.gridControl);
         this.itemBtnOpen.Control = this.btnOpen;
         this.itemBtnOpen.Name = "itemBtnOpen";
@@ -158,22 +143,17 @@ partial class LabListControl
         this.itemBtnRefresh.TextVisible = false;
         this.itemBtnRefresh.OptionsTableLayoutItem.RowIndex = 0;
         this.itemBtnRefresh.OptionsTableLayoutItem.ColumnIndex = 3;
-        this.itemCheckMine.Control = this.checkMine;
-        this.itemCheckMine.Name = "itemCheckMine";
-        this.itemCheckMine.TextVisible = false;
-        this.itemCheckMine.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemCheckMine.OptionsTableLayoutItem.ColumnIndex = 4;
         this.itemCheckWaiting.Control = this.checkWaiting;
         this.itemCheckWaiting.Name = "itemCheckWaiting";
         this.itemCheckWaiting.TextVisible = false;
         this.itemCheckWaiting.OptionsTableLayoutItem.RowIndex = 0;
-        this.itemCheckWaiting.OptionsTableLayoutItem.ColumnIndex = 5;
+        this.itemCheckWaiting.OptionsTableLayoutItem.ColumnIndex = 4;
         this.itemGridControl.Control = this.gridControl;
         this.itemGridControl.Name = "itemGridControl";
         this.itemGridControl.TextVisible = false;
         this.itemGridControl.OptionsTableLayoutItem.RowIndex = 1;
         this.itemGridControl.OptionsTableLayoutItem.ColumnIndex = 0;
-        this.itemGridControl.OptionsTableLayoutItem.ColumnSpan = 7;
+        this.itemGridControl.OptionsTableLayoutItem.ColumnSpan = 6;
         this.layoutMainRoot.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
         this.layoutMainRoot.GroupBordersVisible = false;
         this.layoutMainRoot.Name = "layoutMainRoot";
@@ -185,12 +165,11 @@ partial class LabListControl
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 122D });
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 126D });
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 104D });
-        this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 148D });
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Width = 156D });
         this.layoutMainRoot.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Width = 100D });
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Absolute, Height = 34D });
         this.layoutMainRoot.OptionsTableLayoutGroup.RowDefinitions.Add(new DevExpress.XtraLayout.RowDefinition() { SizeType = System.Windows.Forms.SizeType.Percent, Height = 100D });
-        this.layoutMainRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemBtnOpen, this.itemBtnLabResult, this.itemBtnLabPdf, this.itemBtnRefresh, this.itemCheckMine, this.itemCheckWaiting, this.itemGridControl });
+        this.layoutMainRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.itemBtnOpen, this.itemBtnLabResult, this.itemBtnLabPdf, this.itemBtnRefresh, this.itemCheckWaiting, this.itemGridControl });
         this.layoutMain.Dock = System.Windows.Forms.DockStyle.Fill;
         this.layoutMain.Name = "layoutMain";
         this.layoutMain.Root = this.layoutMainRoot;
@@ -205,8 +184,6 @@ partial class LabListControl
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnLabResult)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnLabPdf)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemBtnRefresh)).EndInit();
-        ((System.ComponentModel.ISupportInitialize)(this.checkMine.Properties)).EndInit();
-        ((System.ComponentModel.ISupportInitialize)(this.itemCheckMine)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.checkWaiting.Properties)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.itemCheckWaiting)).EndInit();
         ((System.ComponentModel.ISupportInitialize)(this.gridControl)).EndInit();
@@ -226,8 +203,6 @@ partial class LabListControl
     private DevExpress.XtraLayout.LayoutControlItem itemBtnLabPdf;
     private DevExpress.XtraEditors.SimpleButton btnRefresh;
     private DevExpress.XtraLayout.LayoutControlItem itemBtnRefresh;
-    private DevExpress.XtraEditors.CheckEdit checkMine;
-    private DevExpress.XtraLayout.LayoutControlItem itemCheckMine;
     private DevExpress.XtraEditors.CheckEdit checkWaiting;
     private DevExpress.XtraLayout.LayoutControlItem itemCheckWaiting;
     private DevExpress.XtraGrid.GridControl gridControl;
@@ -239,6 +214,5 @@ partial class LabListControl
     private DevExpress.XtraGrid.Columns.GridColumn colControlUnit;
     private DevExpress.XtraGrid.Columns.GridColumn colControlRange;
     private DevExpress.XtraGrid.Columns.GridColumn colControlState;
-    private DevExpress.XtraGrid.Columns.GridColumn colControlDoctorName;
     private DevExpress.XtraLayout.LayoutControlItem itemGridControl;
 }

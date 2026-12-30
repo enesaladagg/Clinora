@@ -92,14 +92,12 @@ public sealed class LaboratoryFlowTests : IClassFixture<BusinessFixture>
         var visit = await VisitAsync("Fatma Demir");
         var order = await OrderAsync(visit, LabTestCatalog.Potassium);
         Assert.True((await Laboratory.ListForPatientOfAsync(visit, Ct))[0].CanEnter);
-        var mine = await Laboratory.ListAsync(_app.Get<IUserSessionContext>().Current!.DoctorId, Ct);
+        var mine = await Laboratory.ListAsync(Ct);
         Assert.Equal("Fatma Demir", Assert.Single(mine, i => i.Line.OrderId == order).PatientName);
 
         await SignInAsync(SeedCredentials.PhysiotherapyUsername);
         Assert.False((await Laboratory.ListForPatientOfAsync(visit, Ct))[0].CanEnter);
-        Assert.DoesNotContain(
-            await Laboratory.ListAsync(_app.Get<IUserSessionContext>().Current!.DoctorId, Ct), i => i.TreatmentId == visit);
-        Assert.False(Assert.Single(await Laboratory.ListAsync(cancellationToken: Ct), i => i.TreatmentId == visit).Line.CanEnter);
+        Assert.DoesNotContain(await Laboratory.ListAsync(Ct), i => i.TreatmentId == visit);
         await Assert.ThrowsAsync<AccessDeniedException>(() => OrderAsync(visit, LabTestCatalog.Potassium));
         await Assert.ThrowsAsync<AccessDeniedException>(() => EnterAsync(order, LabTestCatalog.Potassium, 4));
         await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.CancelOrderAsync(order, Ct));
@@ -110,7 +108,7 @@ public sealed class LaboratoryFlowTests : IClassFixture<BusinessFixture>
             await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.ListForPatientOfAsync(visit, Ct));
             await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.GetOrderAsync(order, Ct));
             await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.GetReportAsync(order, Ct));
-            await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.ListAsync(cancellationToken: Ct));
+            await Assert.ThrowsAsync<AccessDeniedException>(() => Laboratory.ListAsync(Ct));
         }
     }
 
