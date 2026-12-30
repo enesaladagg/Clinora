@@ -13,6 +13,7 @@ public partial class SessionForm : BaseEditForm
     private readonly PlanTarget _target;
     private readonly ExceptionPresenter _presenter;
     private IReadOnlyList<string> _known = [];
+    private bool _asking;
     private string _procedure = string.Empty;
     private bool _hasPacemaker;
 
@@ -125,6 +126,13 @@ public partial class SessionForm : BaseEditForm
 
     private async Task SaveAsync(SessionScheduleModel model, Dictionary<string, Control> fields)
     {
+        // A double click must not ask for the reason twice.
+        if (_asking)
+        {
+            return;
+        }
+
+        _asking = true;
         try
         {
             // Asked before the wait overlay of the save opens. A critical risk is refused by the save.
@@ -142,6 +150,10 @@ public partial class SessionForm : BaseEditForm
         {
             _presenter.Present(exception, this);
             return;
+        }
+        finally
+        {
+            _asking = false;
         }
 
         Save(errorProvider, fields, cancellationToken => _treatments.ScheduleSessionAsync(model, cancellationToken));

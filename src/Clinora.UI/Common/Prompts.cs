@@ -8,15 +8,25 @@ internal static class Prompts
     /// <summary>Asks for a mandatory text, usually a justification; null when the user gives up.</summary>
     public static string? AskReason(IWin32Window? owner, string title, string prompt = "Gerekçe")
     {
-        var answer = XtraInputBox.Show(new XtraInputBoxArgs
+        var hint = prompt;
+        while (true)
         {
-            Owner = owner,
-            Caption = title,
-            Prompt = prompt,
-            DefaultResponse = string.Empty,
-        })?.ToString();
+            var answer = XtraInputBox.Show(new XtraInputBoxArgs
+            {
+                Owner = owner,
+                Caption = title,
+                Prompt = hint,
+                DefaultResponse = string.Empty,
+            })?.ToString();
 
-        return string.IsNullOrWhiteSpace(answer) ? null : answer.Trim();
+            if (answer is null || !string.IsNullOrWhiteSpace(answer))
+            {
+                return answer?.Trim();
+            }
+
+            // An empty answer is not the same as giving up, so it is explained and asked again.
+            hint = $"{prompt} boş bırakılamaz.";
+        }
     }
 
     /// <summary>Shows and edits only hours and minutes.</summary>

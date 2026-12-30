@@ -408,9 +408,7 @@ internal sealed class TreatmentService : ITreatmentService
                 ?? throw new EntityNotFoundException();
             var endAt = model.StartAt.AddMinutes(doctor.Department!.DefaultAppointmentMinutes);
 
-            await _conflicts.EnsureBookableAsync(
-                work, plan.DoctorId, plan.PatientId, model.StartAt, endAt, null, cancellationToken);
-
+            // Safety first: a busy hour must not hide that the procedure is dangerous for the patient.
             var risk = await AssessProcedureAsync(work, plan.PatientId, model.ProcedureName, cancellationToken);
             if (risk.OverallSeverity == RiskSeverity.Critical)
             {
@@ -429,6 +427,9 @@ internal sealed class TreatmentService : ITreatmentService
                 reason = model.RiskAcknowledgementReason.Trim();
                 reason = reason[..Math.Min(reason.Length, 300)];
             }
+
+            await _conflicts.EnsureBookableAsync(
+                work, plan.DoctorId, plan.PatientId, model.StartAt, endAt, null, cancellationToken);
 
             // The appointment is seen by the front desk, so it carries only the procedure name;
             // the clinical reason stays with the session.

@@ -378,6 +378,12 @@ public sealed class ServiceTests : IClassFixture<BusinessFixture>
         Assert.Empty((await treatments.GetAsync(planId, Ct)).Sessions);
         firstSession = await treatments.ScheduleSessionAsync(session, Ct);
 
+        // On a busy hour the danger is named, not the calendar.
+        session.ProcedureName = "TENS uygulaması";
+        var danger = await Assert.ThrowsAsync<DomainException>(() => treatments.ScheduleSessionAsync(session, Ct));
+        Assert.Contains("uygulanamaz", danger.Message, StringComparison.Ordinal);
+        session.ProcedureName = "Egzersiz tedavisi";
+
         await treatments.SuspendAsync(planId, "Seyahat", Ct);
         Assert.Empty((await treatments.GetAsync(planId, Ct)).Sessions);
         await treatments.ResumeAsync(planId, Ct);

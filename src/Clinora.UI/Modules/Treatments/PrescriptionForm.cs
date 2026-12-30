@@ -21,6 +21,7 @@ public partial class PrescriptionForm : BaseEditForm
     private readonly IAIAnalysisService _ai;
     private readonly ITreatmentService _treatments;
     private Dictionary<Guid, MedicationDto> _drugs = [];
+    private bool _asking;
     private CancellationTokenSource? _aiRequest;
     private RiskAssessmentResult? _rules;
     private string? _aiOpinion;
@@ -305,6 +306,13 @@ public partial class PrescriptionForm : BaseEditForm
 
     private async Task SaveAsync()
     {
+        // A double click must not ask for the reason twice.
+        if (_asking)
+        {
+            return;
+        }
+
+        _asking = true;
         string? reason = null;
         try
         {
@@ -324,6 +332,10 @@ public partial class PrescriptionForm : BaseEditForm
         {
             _presenter.Present(exception, this);
             return;
+        }
+        finally
+        {
+            _asking = false;
         }
 
         var request = new PrescriptionRequest
