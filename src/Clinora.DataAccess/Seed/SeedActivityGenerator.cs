@@ -207,7 +207,7 @@ internal sealed class SeedActivityGenerator
         for (var offset = -PastDays; offset <= FutureDays; offset++)
         {
             var date = _today.AddDays(offset);
-            if (offset != 0 && IsWeekend(date))
+            if (offset != 0 && IsClosed(date))
             {
                 continue;
             }
@@ -457,11 +457,12 @@ internal sealed class SeedActivityGenerator
 
     private static DateTime Earliest(DateTime first, DateTime second) => first < second ? first : second;
 
-    private static bool IsWeekend(DateOnly date) => date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+    private static bool IsClosed(DateOnly date)
+        => date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday || date is { Month: 1, Day: 1 };
 
     private static DateOnly NextWeekday(DateOnly date)
     {
-        while (IsWeekend(date))
+        while (IsClosed(date))
         {
             date = date.AddDays(1);
         }

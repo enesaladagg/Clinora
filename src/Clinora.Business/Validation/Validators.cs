@@ -41,8 +41,10 @@ internal sealed class PatientValidator : PersonValidator<PatientEditModel>
             .WithMessage("Aynı alerji birden fazla kez eklenmiş.");
         RuleForEach(m => m.Allergies).ChildRules(allergy =>
         {
-            allergy.RuleFor(a => a.AllergenCode).NotEmpty().MaximumLength(40).WithMessage("Alerjen seçin.");
-            allergy.RuleFor(a => a.AllergenName).NotEmpty().MaximumLength(100).WithMessage("Alerjen adı zorunludur.");
+            allergy.RuleFor(a => a.AllergenCode).NotEmpty().WithMessage("Alerjen seçin.")
+                .MaximumLength(40).WithMessage("Alerjen seçin.");
+            allergy.RuleFor(a => a.AllergenName).NotEmpty().WithMessage("Alerjen adı zorunludur.")
+                .MaximumLength(100).WithMessage("Alerjen adı en fazla 100 karakter olabilir.");
             allergy.RuleFor(a => a.Reaction).MaximumLength(200).WithMessage("Reaksiyon açıklaması çok uzun.");
         });
 
@@ -53,7 +55,8 @@ internal sealed class PatientValidator : PersonValidator<PatientEditModel>
         {
             condition.RuleFor(c => c.Icd10Code).Matches(@"^[A-Z][0-9]{2}(\.[0-9]{1,2})?$")
                 .WithMessage("ICD-10 kodu geçerli değil (örnek: J45).");
-            condition.RuleFor(c => c.Name).NotEmpty().MaximumLength(150).WithMessage("Hastalık adı zorunludur.");
+            condition.RuleFor(c => c.Name).NotEmpty().WithMessage("Hastalık adı zorunludur.")
+                .MaximumLength(150).WithMessage("Hastalık adı en fazla 150 karakter olabilir.");
         });
 
         RuleForEach(m => m.Medications).ChildRules(medication =>
@@ -76,8 +79,10 @@ internal sealed class DoctorValidator : PersonValidator<DoctorEditModel>
         : base(timeProvider)
     {
         RuleFor(m => m.DepartmentId).NotEmpty().WithMessage("Bölüm seçin.");
-        RuleFor(m => m.Title).NotEmpty().MaximumLength(30).WithMessage("Unvan zorunludur.");
-        RuleFor(m => m.DiplomaNumber).NotEmpty().MaximumLength(30).WithMessage("Diploma numarası zorunludur.");
+        RuleFor(m => m.Title).NotEmpty().WithMessage("Unvan zorunludur.")
+            .MaximumLength(30).WithMessage("Unvan en fazla 30 karakter olabilir.");
+        RuleFor(m => m.DiplomaNumber).NotEmpty().WithMessage("Diploma numarası zorunludur.")
+            .MaximumLength(30).WithMessage("Diploma numarası en fazla 30 karakter olabilir.");
         RuleForEach(m => m.WorkingHours).Must(h => h.EndTime > h.StartTime)
             .WithMessage("Çalışma bitiş saati başlangıçtan sonra olmalıdır.");
         RuleFor(m => m.WorkingHours)
@@ -103,8 +108,10 @@ internal sealed class DepartmentValidator : AbstractValidator<DepartmentEditMode
 {
     public DepartmentValidator()
     {
-        RuleFor(m => m.Code).NotEmpty().MaximumLength(10).WithMessage("Bölüm kodu zorunludur (en fazla 10 karakter).");
-        RuleFor(m => m.Name).NotEmpty().MaximumLength(100).WithMessage("Bölüm adı zorunludur.");
+        RuleFor(m => m.Code).NotEmpty().WithMessage("Bölüm kodu zorunludur.")
+            .MaximumLength(10).WithMessage("Bölüm kodu en fazla 10 karakter olabilir.");
+        RuleFor(m => m.Name).NotEmpty().WithMessage("Bölüm adı zorunludur.")
+            .MaximumLength(100).WithMessage("Bölüm adı en fazla 100 karakter olabilir.");
         RuleFor(m => m.DefaultAppointmentMinutes).InclusiveBetween(5, 240)
             .WithMessage("Randevu süresi 5 ile 240 dakika arasında olmalıdır.");
     }
@@ -160,7 +167,8 @@ internal sealed class TherapyPlanValidator : AbstractValidator<TherapyPlanModel>
         RuleFor(m => m.PatientId).NotEmpty().WithMessage("Hasta seçin.");
         RuleFor(m => m.PlannedSessionCount).InclusiveBetween(1, MultiSessionTherapyPlan.MaxSessionCount)
             .WithMessage($"Seans sayısı 1 ile {MultiSessionTherapyPlan.MaxSessionCount} arasında olmalıdır.");
-        RuleFor(m => m.TherapyGoal).NotEmpty().MaximumLength(500).WithMessage("Tedavi hedefi zorunludur.");
+        RuleFor(m => m.TherapyGoal).NotEmpty().WithMessage("Tedavi hedefi zorunludur.")
+            .MaximumLength(500).WithMessage("Tedavi hedefi en fazla 500 karakter olabilir.");
         RuleFor(m => m.ChiefComplaint).MaximumLength(500).WithMessage("Şikâyet çok uzun.");
         RuleFor(m => m.DiagnosisCode).MaximumLength(10).WithMessage("Tanı kodu çok uzun.");
         RuleFor(m => m.DiagnosisName).MaximumLength(200).WithMessage("Tanı adı çok uzun.");
@@ -173,7 +181,8 @@ internal sealed class SessionScheduleValidator : AbstractValidator<SessionSchedu
     {
         RuleFor(m => m.TreatmentId).NotEmpty().WithMessage("Tedavi planı seçin.");
         RuleFor(m => m.StartAt).Must(d => d.Kind == DateTimeKind.Utc).WithMessage("Seans zamanı UTC olmalıdır.");
-        RuleFor(m => m.ProcedureName).NotEmpty().MaximumLength(150).WithMessage("İşlem adı zorunludur.");
+        RuleFor(m => m.ProcedureName).NotEmpty().WithMessage("İşlem adı zorunludur.")
+            .MaximumLength(150).WithMessage("İşlem adı en fazla 150 karakter olabilir.");
     }
 }
 
@@ -188,8 +197,10 @@ internal sealed class PrescriptionValidator : AbstractValidator<PrescriptionRequ
         RuleForEach(m => m.Items).ChildRules(item =>
         {
             item.RuleFor(i => i.MedicationId).NotEmpty().WithMessage("İlaç seçin.");
-            item.RuleFor(i => i.Dose).NotEmpty().MaximumLength(60).WithMessage("Doz zorunludur.");
-            item.RuleFor(i => i.Frequency).NotEmpty().MaximumLength(60).WithMessage("Kullanım sıklığı zorunludur.");
+            item.RuleFor(i => i.Dose).NotEmpty().WithMessage("Doz zorunludur.")
+                .MaximumLength(60).WithMessage("Doz en fazla 60 karakter olabilir.");
+            item.RuleFor(i => i.Frequency).NotEmpty().WithMessage("Kullanım sıklığı zorunludur.")
+                .MaximumLength(60).WithMessage("Kullanım sıklığı en fazla 60 karakter olabilir.");
             item.RuleFor(i => i.DurationDays).InclusiveBetween(1, 365).WithMessage("Süre 1-365 gün olmalıdır.");
             item.RuleFor(i => i.Instructions).MaximumLength(300).WithMessage("Kullanım talimatı çok uzun.");
         });

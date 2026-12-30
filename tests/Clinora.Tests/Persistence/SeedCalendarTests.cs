@@ -12,6 +12,7 @@ namespace Clinora.Tests.Persistence;
 public sealed class SeedCalendarTests
 {
     [Theory]
+    [InlineData("2026-12-31T07:00:00Z")] // Thursday, the day before a public holiday.
     [InlineData("2027-01-02T00:30:00Z")] // Saturday, just after the new year.
     [InlineData("2027-03-01T06:00:00Z")] // Monday, clinic opening.
     [InlineData("2027-06-13T22:30:00Z")] // Sunday UTC, already Monday in Istanbul.
@@ -29,6 +30,11 @@ public sealed class SeedCalendarTests
         Assert.True(await context.Appointments.CountAsync(a => a.StartAt > utc, cancellationToken) > 20);
         Assert.False(await context.Appointments.AnyAsync(
             a => a.StartAt > utc && a.Status == AppointmentStatus.Completed, cancellationToken));
+
+        // Nobody works on New Year's Day.
+        Assert.False(await context.Appointments.AnyAsync(
+            a => a.StartAt >= new DateTime(2026, 12, 31, 21, 0, 0, DateTimeKind.Utc)
+                && a.StartAt < new DateTime(2027, 1, 1, 21, 0, 0, DateTimeKind.Utc), cancellationToken));
 
         var statuses = await context.Treatments.OfType<MultiSessionTherapyPlan>()
             .Select(p => p.Status)
