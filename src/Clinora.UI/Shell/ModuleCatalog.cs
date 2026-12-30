@@ -22,7 +22,7 @@ internal static class ModuleCatalog
         new("calendar", "Randevu Takvimi", "Klinik randevuları", "Klinik", Permission.ViewAppointments, typeof(SchedulerModule)),
         new("treatments", "Muayene ve Tedavi", "Kayıtlar ve planlar", "Klinik", Permission.ViewClinical, typeof(TreatmentListControl)),
         new("laboratory", "Laboratuvar", "Tetkik istemleri ve sonuçları", "Klinik", Permission.ViewClinical, typeof(LabListControl)),
-        new("imaging", "Röntgen ve MR", "Röntgen, MR, tomografi ve ultrason", "Klinik", Permission.ViewClinical, typeof(ImagingListControl)),
+        new("imaging", "Görüntüleme", "Röntgen, MR, tomografi ve ultrason", "Klinik", Permission.ViewClinical, typeof(ImagingListControl)),
         new("aireports", "AI Rapor Geçmişi", "Analizler ve onaylar", "Klinik", Permission.ViewAiReports, typeof(AiReportListControl)),
         new("doctors", "Hekimler", "Kartlar ve giriş hesapları", "Yönetim", Permission.ManageOrganization, typeof(DoctorListControl)),
         new("departments", "Bölümler", "Poliklinikler ve süreler", "Yönetim", Permission.ManageOrganization, typeof(DepartmentListControl)),
